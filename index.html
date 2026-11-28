@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101828">
+  <meta name="description" content="My Login Portal - securely access your website accounts from one place.">
+  <title>My Login Portal</title>
+  <link rel="icon" href="./assets/default-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main id="authScreen" class="auth-screen">
+    <section class="auth-card">
+      <div class="brand brand-auth">
+        <img id="authLogo" class="brand-logo" src="./assets/default-icon.svg" alt="My Login Portal logo">
+        <div><h1 id="authAppName">My Login Portal</h1><p>Your websites. One secure place.</p></div>
+      </div>
+
+      <div class="auth-intro">
+        <span class="eyebrow">SECURE ACCESS</span>
+        <h2 id="authTitle">Welcome back</h2>
+        <p id="authDescription">Sign in to open your personal website dashboard.</p>
+      </div>
+
+      <button id="googleBtn" class="btn btn-google" type="button">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.9c-.58 2.96-2.25 5.48-4.73 7.18l7.62 5.91c4.45-4.11 7.19-10.16 7.19-17.56z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.55 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.89l-7.62-5.91c-2.12 1.42-4.84 2.26-8.28 2.26-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Continue with Google
+      </button>
+
+      <div class="or-divider"><span>or continue with email</span></div>
+
+      <form id="authForm" class="auth-form">
+        <label for="authEmail">Email address</label>
+        <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <label for="authPassword">Password</label>
+        <input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters" minlength="6" required>
+        <button id="emailSubmitBtn" class="btn btn-primary" type="submit">Sign in</button>
+      </form>
+
+      <div class="auth-links">
+        <button id="forgotBtn" class="link-btn" type="button">Forgot password?</button>
+        <span id="authSwitchText">New here?</span>
+        <button id="authSwitchBtn" class="link-btn" type="button">Create account</button>
+      </div>
+      <p class="auth-note">Your account and website list are protected by Firebase Authentication.</p>
+    </section>
+  </main>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <img id="sideLogo" class="brand-logo" src="./assets/default-icon.svg" alt="Portal logo">
+        <div><strong id="sideAppName">My Login Portal</strong><small>ACCOUNT DASHBOARD</small></div>
+      </div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span> Dashboard</button>
+        <button class="nav-item" data-view="websites"><span class="nav-icon">▦</span> My websites</button>
+        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span> Settings</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="user-mini"><div id="userAvatar" class="avatar">U</div><div class="user-mini-text"><strong id="sideUserName">User</strong><small id="sideUserEmail">user@example.com</small></div></div>
+        <button id="sidebarSignOut" class="signout-btn" type="button">↪ Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <button id="menuBtn" class="icon-btn menu-btn" type="button" aria-label="Open menu">☰</button>
+        <div class="topbar-title"><span class="eyebrow">PERSONAL WORKSPACE</span><strong id="pageHeading">Dashboard</strong></div>
+        <div class="topbar-actions">
+          <span class="secure-pill"><span></span> Secure session</span>
+          <button id="topSettingsBtn" class="icon-btn" type="button" aria-label="Settings">⚙</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section id="view-home" class="view">
+          <div class="welcome-row">
+            <div><span class="eyebrow">YOUR DIGITAL WORKSPACE</span><h1>Welcome, <span id="welcomeName">there</span> 👋</h1><p>Everything you need, organized in one place.</p></div>
+            <button class="btn btn-primary add-top-btn" id="quickAddBtn" type="button">＋ Add website</button>
+          </div>
+          <div class="stat-grid">
+            <article class="stat-card"><div class="stat-icon purple">▦</div><div><span>Saved websites</span><strong id="siteCount">0</strong></div></article>
+            <article class="stat-card"><div class="stat-icon green">✓</div><div><span>Account status</span><strong class="status-text">Protected</strong></div></article>
+            <article class="stat-card"><div class="stat-icon orange">↗</div><div><span>Quick access</span><strong>One click</strong></div></article>
+          </div>
+          <div class="section-heading"><div><h2>Quick access</h2><p>Your saved website login pages</p></div><button class="text-action" data-go="websites" type="button">Manage websites →</button></div>
+          <div id="homeSiteGrid" class="site-grid"></div>
+          <div id="homeEmpty" class="empty-state hidden"><div class="empty-illustration">▦</div><h3>No websites added yet</h3><p>Add your first website to create a quick-access button.</p><button class="btn btn-primary" id="emptyAddBtn" type="button">＋ Add your first website</button></div>
+        </section>
+
+        <section id="view-websites" class="view hidden">
+          <div class="page-title-row"><div><span class="eyebrow">YOUR COLLECTION</span><h1>My websites</h1><p>Save and organize the login pages you use most.</p></div><button id="addSiteBtn" class="btn btn-primary" type="button">＋ Add website</button></div>
+          <div class="toolbar"><div class="search-box"><span>⌕</span><input id="siteSearch" type="search" placeholder="Search websites..." aria-label="Search websites"></div><span id="resultCount" class="muted"></span></div>
+          <div id="allSiteGrid" class="site-grid"></div>
+          <div id="listEmpty" class="empty-state hidden"><div class="empty-illustration">⌕</div><h3>No matching websites</h3><p>Try another search or add a new website.</p></div>
+        </section>
+
+        <section id="view-settings" class="view hidden">
+          <div class="page-title-row"><div><span class="eyebrow">PREFERENCES</span><h1>Settings</h1><p>Personalize your portal and manage your account.</p></div></div>
+          <div class="settings-grid">
+            <article class="settings-card">
+              <div class="settings-card-head"><div><h2>Portal appearance</h2><p>Customize the logo and footer shown in your dashboard.</p></div><span class="settings-symbol">✦</span></div>
+              <label for="logoUpload">Custom header logo</label>
+              <div class="logo-upload-row"><img id="settingsLogoPreview" src="./assets/default-icon.svg" alt="Logo preview"><div><input id="logoUpload" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>PNG, JPG, WEBP or SVG. Saved in this browser.</small></div></div>
+              <label for="footerText">Footer information</label>
+              <input id="footerText" type="text" maxlength="140" placeholder="© 2026 My Login Portal">
+              <button id="saveAppearanceBtn" class="btn btn-primary" type="button">Save appearance</button>
+            </article>
+            <article class="settings-card">
+              <div class="settings-card-head"><div><h2>Account information</h2><p>Manage the email address connected to your account.</p></div><span class="settings-symbol">♙</span></div>
+              <div class="account-line"><span class="muted">Signed in as</span><strong id="settingsCurrentEmail">—</strong></div>
+              <label for="newAccountEmail">Change account email</label>
+              <input id="newAccountEmail" type="email" placeholder="new-email@example.com">
+              <button id="changeEmailBtn" class="btn btn-secondary" type="button">Send verification to new email</button>
+              <p class="help-text">Firebase sends a verification link to the new address. Your email changes after you complete verification. You may need to sign in again.</p>
+              <div class="settings-divider"></div>
+              <label for="resetEmail">Password reset</label>
+              <input id="resetEmail" type="email" placeholder="Your account email">
+              <button id="resetPasswordBtn" class="btn btn-secondary" type="button">Send password reset email</button>
+            </article>
+            <article class="settings-card account-security-card">
+              <div class="settings-card-head"><div><h2>Security & session</h2><p>Your personal data is stored under your Firebase user ID.</p></div><span class="settings-symbol">♧</span></div>
+              <div class="security-row"><span class="security-check">✓</span><div><strong>Firebase Authentication</strong><small>Google and email/password sign-in</small></div></div>
+              <div class="security-row"><span class="security-check">✓</span><div><strong>Private website collection</strong><small>Each user can only access their own saved websites</small></div></div>
+              <button id="settingsSignOut" class="btn btn-danger-outline" type="button">Sign out of this account</button>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer"><span id="footerLabel">© 2026 My Login Portal</span><span>Made for simpler, secure access.</span></footer>
+    </div>
+  </div>
+
+  <div id="siteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head"><div><span class="eyebrow">WEBSITE MANAGER</span><h2 id="modalTitle">Add a website</h2></div><button id="closeModalBtn" class="icon-btn" type="button" aria-label="Close">×</button></div>
+      <form id="siteForm">
+        <input id="editSiteId" type="hidden">
+        <label for="siteName">Website name</label><input id="siteName" type="text" maxlength="60" placeholder="e.g. My Admin Panel" required>
+        <label for="siteUrl">Website URL</label><input id="siteUrl" type="url" placeholder="https://example.com/login" required>
+        <label for="siteNote">Short note <span class="muted">(optional)</span></label><input id="siteNote" type="text" maxlength="100" placeholder="e.g. Company website admin">
+        <div class="modal-actions"><button id="cancelModalBtn" class="btn btn-secondary" type="button">Cancel</button><button id="saveSiteBtn" class="btn btn-primary" type="submit">Save website</button></div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

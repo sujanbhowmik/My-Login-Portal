@@ -1,0 +1,287 @@
+// My Login Portal - Firebase modular browser SDK
+// 1) Copy your Firebase web-app config into firebase-config.js.
+// 2) Enable Google + Email/Password providers and create a Firestore database.
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+  getAuth, GoogleAuthProvider, setPersistence, browserLocalPersistence,
+  signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  sendEmailVerification, sendPasswordResetEmail, verifyBeforeUpdateEmail,
+  signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+  getFirestore, collection, doc, addDoc, getDocs, updateDoc, deleteDoc,
+  query, orderBy, serverTimestamp, setDoc, getDoc
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: "select_account" });
+await setPersistence(auth, browserLocalPersistence);
+
+const $ = (id) => document.getElementById(id);
+let currentUser = null;
+let sites = [];
+let authMode = "signin";
+let toastTimer = null;
+let settings = { footerText: "© 2026 My Login Portal" };
+let logoData = localStorage.getItem("mlp_custom_logo") || "./assets/default-icon.svg";
+
+function toast(message, type = "success") {
+  const el = $("toast");
+  el.textContent = message;
+  el.className = `toast show ${type === "error" ? "error" : ""}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.className = "toast", 3600);
+}
+function friendlyError(error) {
+  const map = {
+    "auth/email-already-in-use": "This email is already registered. Try signing in.",
+    "auth/invalid-email": "Please enter a valid email address.",
+    "auth/weak-password": "Password is too weak. Use at least 6 characters.",
+    "auth/invalid-credential": "Email or password is incorrect.",
+    "auth/user-not-found": "No account found for this email.",
+    "auth/wrong-password": "Email or password is incorrect.",
+    "auth/popup-closed-by-user": "Google sign-in was closed before completion.",
+    "auth/popup-blocked": "Your browser blocked the sign-in popup. Allow popups and try again.",
+    "auth/requires-recent-login": "For security, sign out and sign in again, then retry.",
+    "auth/operation-not-allowed": "This sign-in method is not enabled in Firebase Authentication.",
+    "permission-denied": "Firestore denied access. Check that the Firestore security rules are installed.",
+    "unavailable": "The service is temporarily unavailable. Check your connection and try again."
+  };
+  return map[error?.code] || error?.message || "Something went wrong. Please try again.";
+}
+function setAuthMode(mode) {
+  authMode = mode;
+  const signup = mode === "signup";
+  $("authTitle").textContent = signup ? "Create your account" : "Welcome back";
+  $("authDescription").textContent = signup ? "Create a secure account to get started." : "Sign in to open your personal website dashboard.";
+  $("emailSubmitBtn").textContent = signup ? "Create account" : "Sign in";
+  $("authSwitchText").textContent = signup ? "Already registered?" : "New here?";
+  $("authSwitchBtn").textContent = signup ? "Sign in" : "Create account";
+  $("authPassword").autocomplete = signup ? "new-password" : "current-password";
+}
+function applyBranding() {
+  $("authLogo").src = logoData;
+  $("sideLogo").src = logoData;
+  $("settingsLogoPreview").src = logoData;
+  $("footerLabel").textContent = settings.footerText || "© 2026 My Login Portal";
+}
+function switchView(view) {
+  document.querySelectorAll(".view").forEach(el => el.classList.add("hidden"));
+  $(`view-${view}`).classList.remove("hidden");
+  document.querySelectorAll(".nav-item").forEach(el => el.classList.toggle("active", el.dataset.view === view));
+  $("pageHeading").textContent = ({home:"Dashboard",websites:"My websites",settings:"Settings"})[view] || "Dashboard";
+  $("sidebar").classList.remove("open");
+  if (view === "websites") renderSites();
+  if (view === "settings") fillSettings();
+}
+function showApp(user) {
+  $("authScreen").classList.add("hidden");
+  $("appShell").classList.remove("hidden");
+  const name = user.displayName || (user.email || "User").split("@")[0];
+  $("welcomeName").textContent = name.split(" ")[0];
+  $("sideUserName").textContent = name;
+  $("sideUserEmail").textContent = user.email || "Google account";
+  $("settingsCurrentEmail").textContent = user.email || "—";
+  $("resetEmail").value = user.email || "";
+  $("userAvatar").textContent = (name[0] || "U").toUpperCase();
+  applyBranding();
+  switchView("home");
+}
+function hideApp() {
+  $("appShell").classList.add("hidden");
+  $("authScreen").classList.remove("hidden");
+  sites = [];
+  $("homeSiteGrid").innerHTML = "";
+  $("allSiteGrid").innerHTML = "";
+}
+function sitesRef() { return collection(db, "users", currentUser.uid, "sites"); }
+async function loadSettings() {
+  const ref = doc(db, "users", currentUser.uid, "private", "settings");
+  const snap = await getDoc(ref);
+  settings = snap.exists() ? { ...settings, ...snap.data() } : settings;
+  $("footerText").value = settings.footerText || "";
+  applyBranding();
+}
+async function loadSites() {
+  const q = query(sitesRef(), orderBy("createdAt", "desc"));
+  const snap = await getDocs(q);
+  sites = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  renderSites();
+}
+function faviconFor(url) {
+  return `https://www.google.com/s2/favicons?domain_url=${encodeURIComponent(url)}&sz=128`;
+}
+function safeHost(url) {
+  try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; }
+}
+function siteCard(site) {
+  const card = document.createElement("article");
+  card.className = "site-card";
+  const top = document.createElement("div"); top.className = "site-card-top";
+  const img = document.createElement("img"); img.className = "site-favicon"; img.alt = ""; img.loading = "lazy";
+  img.src = site.iconUrl || faviconFor(site.url);
+  img.onerror = () => { img.src = "./assets/default-icon.svg"; };
+  const info = document.createElement("div"); info.style.minWidth = "0";
+  const name = document.createElement("div"); name.className = "site-name"; name.textContent = site.name;
+  const domain = document.createElement("div"); domain.className = "site-domain"; domain.textContent = safeHost(site.url);
+  info.append(name, domain); top.append(img, info);
+  const note = document.createElement("div"); note.className = "site-note"; note.textContent = site.note || "Website login shortcut";
+  const actions = document.createElement("div"); actions.className = "site-actions";
+  const open = document.createElement("a"); open.className = "open-site"; open.href = site.url; open.target = "_blank"; open.rel = "noopener noreferrer"; open.textContent = "Open website ↗";
+  const edit = document.createElement("button"); edit.className = "small-action"; edit.type = "button"; edit.title = "Edit website"; edit.textContent = "✎"; edit.addEventListener("click", () => openSiteModal(site));
+  const del = document.createElement("button"); del.className = "small-action"; del.type = "button"; del.title = "Delete website"; del.textContent = "⌫"; del.addEventListener("click", () => removeSite(site));
+  actions.append(open, edit, del); card.append(top, note, actions);
+  return card;
+}
+function renderSites() {
+  const search = ($("siteSearch")?.value || "").trim().toLowerCase();
+  const filtered = sites.filter(s => `${s.name} ${s.url} ${s.note || ""}`.toLowerCase().includes(search));
+  $("siteCount").textContent = sites.length;
+  $("homeSiteGrid").innerHTML = "";
+  $("allSiteGrid").innerHTML = "";
+  sites.slice(0, 6).forEach(s => $("homeSiteGrid").append(siteCard(s)));
+  filtered.forEach(s => $("allSiteGrid").append(siteCard(s)));
+  $("homeEmpty").classList.toggle("hidden", sites.length > 0);
+  $("listEmpty").classList.toggle("hidden", filtered.length > 0);
+  $("resultCount").textContent = `${filtered.length} website${filtered.length === 1 ? "" : "s"}`;
+}
+function openSiteModal(site = null) {
+  $("siteForm").reset();
+  $("editSiteId").value = site?.id || "";
+  $("modalTitle").textContent = site ? "Edit website" : "Add a website";
+  $("saveSiteBtn").textContent = site ? "Update website" : "Save website";
+  if (site) { $("siteName").value = site.name; $("siteUrl").value = site.url; $("siteNote").value = site.note || ""; }
+  $("siteModal").classList.remove("hidden");
+  $("siteName").focus();
+}
+function closeSiteModal() { $("siteModal").classList.add("hidden"); }
+async function removeSite(site) {
+  if (!confirm(`Delete "${site.name}" from your portal?`)) return;
+  try {
+    await deleteDoc(doc(db, "users", currentUser.uid, "sites", site.id));
+    sites = sites.filter(s => s.id !== site.id);
+    renderSites(); toast("Website deleted.");
+  } catch (e) { toast(friendlyError(e), "error"); }
+}
+function fillSettings() {
+  $("settingsCurrentEmail").textContent = currentUser.email || "—";
+  $("resetEmail").value = currentUser.email || "";
+  $("footerText").value = settings.footerText || "";
+  $("settingsLogoPreview").src = logoData;
+}
+async function refreshUserData() {
+  await Promise.all([loadSettings(), loadSites()]);
+  showApp(currentUser);
+}
+$("authSwitchBtn").addEventListener("click", () => setAuthMode(authMode === "signin" ? "signup" : "signin"));
+$("authForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("authEmail").value.trim();
+  const password = $("authPassword").value;
+  $("emailSubmitBtn").disabled = true;
+  try {
+    if (authMode === "signup") {
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      await sendEmailVerification(cred.user);
+      toast("Account created. A verification email has been sent.");
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+      toast("Signed in successfully.");
+    }
+  } catch (err) { toast(friendlyError(err), "error"); }
+  finally { $("emailSubmitBtn").disabled = false; }
+});
+$("googleBtn").addEventListener("click", async () => {
+  try { await signInWithPopup(auth, googleProvider); }
+  catch (e) { toast(friendlyError(e), "error"); }
+});
+$("forgotBtn").addEventListener("click", async () => {
+  const email = $("authEmail").value.trim();
+  if (!email) return toast("Enter your email address first.", "error");
+  try { await sendPasswordResetEmail(auth, email); toast("Password reset email sent. Check your inbox."); }
+  catch (e) { toast(friendlyError(e), "error"); }
+});
+document.querySelectorAll(".nav-item").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => switchView(b.dataset.go)));
+$("topSettingsBtn").addEventListener("click", () => switchView("settings"));
+$("menuBtn").addEventListener("click", () => $("sidebar").classList.toggle("open"));
+$("addSiteBtn").addEventListener("click", () => openSiteModal());
+$("quickAddBtn").addEventListener("click", () => openSiteModal());
+$("emptyAddBtn").addEventListener("click", () => openSiteModal());
+$("closeModalBtn").addEventListener("click", closeSiteModal);
+$("cancelModalBtn").addEventListener("click", closeSiteModal);
+$("siteModal").addEventListener("click", e => { if (e.target === $("siteModal")) closeSiteModal(); });
+$("siteSearch").addEventListener("input", renderSites);
+$("siteForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = $("siteName").value.trim();
+  let url = $("siteUrl").value.trim();
+  const note = $("siteNote").value.trim();
+  if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+  try {
+    const parsed = new URL(url);
+    if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Only HTTP and HTTPS website addresses are allowed.");
+    const payload = { name, url: parsed.href, note, updatedAt: serverTimestamp() };
+    const id = $("editSiteId").value;
+    if (id) {
+      await updateDoc(doc(db, "users", currentUser.uid, "sites", id), payload);
+      sites = sites.map(s => s.id === id ? { ...s, ...payload } : s);
+      toast("Website updated.");
+    } else {
+      const ref = await addDoc(sitesRef(), { ...payload, createdAt: serverTimestamp() });
+      sites.unshift({ id: ref.id, ...payload });
+      toast("Website added.");
+    }
+    closeSiteModal(); renderSites();
+  } catch (err) { toast(friendlyError(err), "error"); }
+});
+$("logoUpload").addEventListener("change", e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) return toast("Please choose an image file.", "error");
+  if (file.size > 500 * 1024) return toast("Please use a logo smaller than 500 KB.", "error");
+  const reader = new FileReader();
+  reader.onload = () => { logoData = reader.result; $("settingsLogoPreview").src = logoData; };
+  reader.readAsDataURL(file);
+});
+$("saveAppearanceBtn").addEventListener("click", async () => {
+  try {
+    settings.footerText = $("footerText").value.trim() || "© 2026 My Login Portal";
+    await setDoc(doc(db, "users", currentUser.uid, "private", "settings"), { footerText: settings.footerText }, { merge: true });
+    localStorage.setItem("mlp_custom_logo", logoData);
+    applyBranding(); toast("Appearance settings saved.");
+  } catch (e) { toast(friendlyError(e), "error"); }
+});
+$("changeEmailBtn").addEventListener("click", async () => {
+  const newEmail = $("newAccountEmail").value.trim();
+  if (!newEmail) return toast("Enter your new email address.", "error");
+  if (newEmail.toLowerCase() === (currentUser.email || "").toLowerCase()) return toast("This is already your current email.", "error");
+  try {
+    await verifyBeforeUpdateEmail(currentUser, newEmail);
+    toast("Verification link sent to your new email. Complete it before using the new address.");
+  } catch (e) { toast(friendlyError(e), "error"); }
+});
+$("resetPasswordBtn").addEventListener("click", async () => {
+  const email = $("resetEmail").value.trim();
+  if (!email) return toast("Enter your account email.", "error");
+  try { await sendPasswordResetEmail(auth, email); toast("Password reset email sent."); }
+  catch (e) { toast(friendlyError(e), "error"); }
+});
+async function doSignOut() { try { await signOut(auth); toast("Signed out."); } catch (e) { toast(friendlyError(e), "error"); } }
+$("sidebarSignOut").addEventListener("click", doSignOut);
+$("settingsSignOut").addEventListener("click", doSignOut);
+
+onAuthStateChanged(auth, async user => {
+  currentUser = user;
+  if (!user) { hideApp(); return; }
+  try {
+    await refreshUserData();
+  } catch (e) {
+    hideApp();
+    toast(friendlyError(e), "error");
+  }
+});

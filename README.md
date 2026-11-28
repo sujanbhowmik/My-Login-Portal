@@ -1,2 +1,71 @@
-# my-login-portal
-my-login-portal
+# My Login Portal
+
+A mobile-friendly website shortcut dashboard hosted on GitHub Pages. Firebase Authentication provides Google and email/password sign-in. Cloud Firestore stores each user's own website shortcuts and footer preference.
+
+## Included
+- Responsive dashboard for mobile, tablet and desktop
+- Google sign-in and email/password registration/sign-in
+- Password reset email
+- Email change with verification link
+- Add, edit, delete and search website shortcuts
+- Website favicon lookup based on each site's URL
+- Custom header logo upload (saved in the current browser)
+- Per-user Firestore data isolation
+- Opens saved websites in a new browser tab
+
+## 1. Create and configure Firebase
+
+1. Open https://console.firebase.google.com/ and create a Firebase project.
+2. In **Project settings > General > Your apps**, add a **Web app** and copy its Firebase configuration.
+3. Replace the placeholder values in `firebase-config.js` with the config values from Firebase.
+4. Open **Authentication > Sign-in method** and enable:
+   - Google
+   - Email/Password
+5. In **Authentication > Settings > Authorized domains**, add your GitHub Pages domain, for example `YOUR_GITHUB_USERNAME.github.io`. If you use a custom domain, add that domain too.
+6. Open **Firestore Database**, create a database, then open its **Rules** tab.
+7. Replace the rules with the contents of `firestore.rules` and publish them.
+
+Firebase web configuration is not a server secret. The actual protection comes from Firebase Authentication and the Firestore security rules. Never put a Firebase Admin SDK private key or service-account JSON in this repository.
+
+## 2. Upload to GitHub
+
+1. Create a new GitHub repository, for example `my-login-portal`.
+2. Upload all files and folders from this project. Keep `index.html`, `app.js`, `style.css`, `firebase-config.js`, `firestore.rules`, `.nojekyll`, and `assets/` at the repository root.
+3. In the repository, open **Settings > Pages**.
+4. Under **Build and deployment**, select **Deploy from a branch**.
+5. Choose branch `main` and folder `/ (root)`, then save.
+6. Wait for GitHub Pages to publish the site. Open the URL shown in the Pages settings.
+7. Add that exact deployed host to Firebase Authentication's authorized domains if it is not already there.
+
+## 3. First use
+
+- Choose **Create account** to register the first email/password account, or use Google sign-in.
+- Email/password registration sends a verification email. Google sign-in can be used immediately.
+- Each authenticated user sees their own website list. A user cannot read or modify another user's saved sites under the included rules.
+- Add website names and login URLs from **My websites > Add website**.
+- The favicon is fetched from Google's favicon service using the website URL. Some websites may not publish a favicon; the default portal icon is used as a fallback.
+- A custom logo is stored in that browser's local storage, so upload it separately on each device/browser where you want it displayed. The footer preference is stored in that user's Firestore settings.
+
+## 4. Important notes
+
+- **Multiple users:** This version allows anyone who can reach the public page to register an account. Each user's data is private to their Firebase UID. If you want invitation-only access, disable public sign-up and add a trusted invite/allowlist workflow before launch.
+- **Email changes:** Firebase sends a verification link to the new email. The change is not complete until the user follows that link. Firebase may require a recent sign-in for sensitive account changes.
+- **Google sign-in popup:** If the browser blocks popups, allow popups for the site or use a full browser.
+- **New tab behavior:** Websites open in a new tab. Some third-party sites block being embedded in iframes, which is why this project uses a new tab.
+- **No password vault:** The portal stores website URLs and labels only. It does not store the usernames/passwords for those external websites.
+- **Static hosting:** GitHub Pages serves the frontend. Firebase handles authentication and cloud data. Do not treat hiding a page with CSS or JavaScript as security; Firestore rules enforce the data boundary.
+
+## 5. Troubleshooting
+
+- `auth/unauthorized-domain`: add your exact GitHub Pages host under Firebase Authentication > Settings > Authorized domains.
+- `auth/operation-not-allowed`: enable the corresponding sign-in provider.
+- `permission-denied`: publish the supplied Firestore rules and confirm Firestore Database has been created.
+- Blank page: check that `firebase-config.js` contains the real config and that the repository paths and filename capitalization match.
+- Google popup closes or is blocked: allow popups and third-party sign-in for the site, then try again.
+
+## Firebase documentation
+
+- Web setup: https://firebase.google.com/docs/web/setup
+- CDN setup: https://firebase.google.com/docs/web/alt-setup
+- Email/password authentication: https://firebase.google.com/docs/auth/web/password-auth
+- Firestore security rules: https://firebase.google.com/docs/firestore/security/get-started
