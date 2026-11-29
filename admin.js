@@ -286,29 +286,56 @@ async function loadAds() {
     setPreview(card, a.imageData || (isHttp(a.imageUrl) ? a.imageUrl : ""));
   }
 }
-// Resize and compress an uploaded image so it fits in a Firestore document (max ~900 KB).
-function compressImage(file) {
+// Prepare an uploaded image for a Firestore document (max ~900 KB).
+// GIFs/SVGs (up to ~650 KB) and other files under ~220 KB are kept exactly as uploaded (animated GIFs keep moving);
+// larger ones are resized to 1400 px wide (2x the 700 px banner, sharp on phones) and compressed.
+const MAX_DATA = 900000;
+function readAsDataURL(file) {
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Could not read the image."));
-    reader.onload = () => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(new Error("Could not read the image."));
+    r.readAsDataURL(file);
+  });
+}
+async function prepareImage(file) {
+  const original = await readAsDataURL(file);
+  // Some formats arrive without a proper type; label them as images so they display.
+  const data = original.startsWith("data:image/") ? original : original.replace(/^data:[^;,]*/, `data:${guessImageType(file.name)}`);
+  const keepAsIs = /^data:image\/(gif|svg\+xml)/.test(data) ? data.length <= MAX_DATA : data.length <= 300000;
+  if (keepAsIs) {
+    await new Promise((resolve, reject) => { const i = new Image(); i.onload = resolve; i.onerror = () => reject(new Error("This image format can't be shown in your browser. Please convert it to JPG or PNG.")); i.src = data; });
+    return data;
+  }
+  return compressImage(data);
+}
+function guessImageType(name) {
+  const ext = String(name).split(".").pop().toLowerCase();
+  return ({ jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml", bmp: "image/bmp", ico: "image/x-icon", avif: "image/avif", heic: "image/heic", heif: "image/heif", tif: "image/tiff", tiff: "image/tiff" })[ext] || "image/png";
+}
+function isImageFile(file) {
+  return file.type.startsWith("image/") || /\.(jpe?g|png|gif|webp|svg|bmp|ico|avif|heic|heif|tiff?)$/i.test(file.name);
+}
+function compressImage(src) {
+  return new Promise((resolve, reject) => {
       const img = new Image();
-      img.onerror = () => reject(new Error("This file is not a valid image."));
+      img.onerror = () => reject(new Error("This image format can't be opened in your browser. Please convert it to JPG or PNG."));
       img.onload = () => {
-        const maxW = 1200, scale = Math.min(1, maxW / img.width);
+        const w = img.naturalWidth || 1400, h = img.naturalHeight || 440; // SVGs may have no size
+        const scale = Math.min(1, 1400 / w);
         const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+        canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
         const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        let q = 0.85, out = canvas.toDataURL("image/jpeg", q);
-        while (out.length > 900000 && q > 0.4) { q -= 0.1; out = canvas.toDataURL("image/jpeg", q); }
-        if (out.length > 900000) return reject(new Error("Image is too large. Please use a smaller image."));
+        // WEBP keeps transparency and is small; browsers that can't make WEBP fall back to JPEG.
+        let q = 0.85, out = canvas.toDataURL("image/webp", q);
+        const fmt = out.startsWith("data:image/webp") ? "image/webp" : "image/jpeg";
+        if (fmt === "image/jpeg") { ctx.globalCompositeOperation = "destination-over"; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height); out = canvas.toDataURL(fmt, q); }
+        while (out.length > MAX_DATA && q > 0.35) { q -= 0.1; out = canvas.toDataURL(fmt, q); }
+        if (out.length > MAX_DATA) return reject(new Error("Image is too large. Please use a smaller image."));
         resolve(out);
       };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
+      img.src = src;
   });
 }
 document.querySelectorAll(".ad-slot-card").forEach(card => {
@@ -316,9 +343,9 @@ document.querySelectorAll(".ad-slot-card").forEach(card => {
   card.querySelector(".ad-file").addEventListener("change", async e => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith("image/")) return toast("Please choose an image file.", "error");
+    if (!isImageFile(file)) return toast("Please choose an image file.", "error");
     try {
-      adDraft[id] = await compressImage(file);
+      adDraft[id] = await prepareImage(file);
       card.querySelector(".ad-image-url").value = "";
       setPreview(card, adDraft[id]);
     } catch (err) { toast(err.message, "error"); e.target.value = ""; }
