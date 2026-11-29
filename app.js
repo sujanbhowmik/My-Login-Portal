@@ -10,7 +10,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   getFirestore, collection, doc, addDoc, getDocs, updateDoc, deleteDoc,
-  query, orderBy, serverTimestamp, setDoc, getDoc
+  query, orderBy, where, serverTimestamp, setDoc, getDoc
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -27,6 +27,7 @@ let sites = [];
 let authMode = "signin";
 let toastTimer = null;
 let settings = { footerText: "© 2026 My Login Portal" };
+let contactInfo = null;
 let logoData = localStorage.getItem("mlp_custom_logo") || "./assets/default-icon.svg";
 
 function toast(message, type = "success") {
@@ -96,6 +97,8 @@ function showApp(user) {
 function hideApp() {
   $("appShell").classList.add("hidden");
   $("authScreen").classList.remove("hidden");
+  $("contactModal").classList.add("hidden");
+  $("siteModal").classList.add("hidden");
   sites = [];
   $("homeSiteGrid").innerHTML = "";
   $("allSiteGrid").innerHTML = "";
@@ -106,6 +109,7 @@ async function loadSettings() {
   const snap = await getDoc(ref);
   settings = snap.exists() ? { ...settings, ...snap.data() } : settings;
   $("footerText").value = settings.footerText || "";
+  if (settings.textSize) window.MLPTextSize?.set(settings.textSize, true);
   applyBranding();
 }
 async function loadSites() {
@@ -175,10 +179,93 @@ function fillSettings() {
   $("footerText").value = settings.footerText || "";
   $("settingsLogoPreview").src = logoData;
 }
+// ---- Text size (saved per browser by textsize.js, and to the account here) ----
+window.addEventListener("mlp:textsize", async e => {
+  const labels = { small: "Small", medium: "Medium", large: "Large" };
+  toast(`Text size: ${labels[e.detail] || e.detail}`);
+  if (!currentUser) return;
+  settings.textSize = e.detail;
+  try { await setDoc(doc(db, "users", currentUser.uid, "private", "settings"), { textSize: e.detail }, { merge: true }); }
+  catch (err) { console.warn("Could not save text size:", err); }
+});
+
+// ---- Contact admin ----
+const EMAIL_RE = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
+async function loadContactInfo() {
+  try {
+    const snap = await getDoc(doc(db, "config", "contact"));
+    contactInfo = snap.exists() ? snap.data() : null;
+  } catch (e) { contactInfo = null; console.warn("Contact info unavailable:", e); }
+  renderContactLinks();
+}
+function renderContactLinks() {
+  const email = String(contactInfo?.email || "").trim();
+  const wa = String(contactInfo?.whatsapp || "").replace(/\D/g, "");
+  const hasEmail = EMAIL_RE.test(email);
+  const hasWa = wa.length >= 8;
+  $("contactEmailLink").classList.toggle("hidden", !hasEmail);
+  $("contactWhatsappLink").classList.toggle("hidden", !hasWa);
+  $("contactDirect").classList.toggle("hidden", !hasEmail && !hasWa);
+  if (hasEmail) $("contactEmailLink").href = `mailto:${email}?subject=${encodeURIComponent("My Login Portal - Support")}`;
+  if (hasWa) $("contactWhatsappLink").href = `https://wa.me/${wa}`;
+}
+function toDate(v) { return v && typeof v.toDate === "function" ? v.toDate() : null; }
+async function loadMyMessages() {
+  const box = $("myMessages");
+  try {
+    const snap = await getDocs(query(collection(db, "messages"), where("uid", "==", currentUser.uid)));
+    const list = snap.docs.map(d => d.data())
+      .sort((a, b) => (toDate(b.createdAt)?.getTime() || 0) - (toDate(a.createdAt)?.getTime() || 0))
+      .slice(0, 5);
+    box.innerHTML = "";
+    if (!list.length) { box.innerHTML = '<p class="muted">No messages yet.</p>'; return; }
+    list.forEach(m => {
+      const item = document.createElement("div"); item.className = "my-message";
+      const top = document.createElement("div"); top.className = "my-message-top";
+      const subj = document.createElement("strong"); subj.textContent = m.subject || "(No subject)";
+      const status = document.createElement("span");
+      status.className = `msg-status ${m.read ? "seen" : ""}`;
+      status.textContent = m.read ? "✓ Seen by admin" : "Sent";
+      top.append(subj, status);
+      const body = document.createElement("p"); body.textContent = m.body;
+      const date = document.createElement("small");
+      date.textContent = toDate(m.createdAt)?.toLocaleString() || "Just now";
+      item.append(top, body, date); box.append(item);
+    });
+  } catch (e) {
+    console.warn(e);
+    box.innerHTML = '<p class="muted">Could not load your messages.</p>';
+  }
+}
+function openContactModal() {
+  $("contactForm").reset();
+  $("sidebar").classList.remove("open");
+  $("contactModal").classList.remove("hidden");
+  $("contactBody").focus();
+  loadMyMessages();
+  loadContactInfo();
+}
+function closeContactModal() { $("contactModal").classList.add("hidden"); }
+
+// Saves a small public profile so the admin panel can count and list users.
+// Only these fields are allowed by firestore.rules; no role/admin flag lives here.
+async function saveUserProfile(user) {
+  const provider = user.providerData?.[0]?.providerId === "google.com" ? "google" : "email";
+  const joined = user.metadata?.creationTime ? new Date(user.metadata.creationTime) : new Date();
+  await setDoc(doc(db, "users", user.uid), {
+    email: user.email || "",
+    name: user.displayName || "",
+    provider,
+    emailVerified: !!user.emailVerified,
+    joinedAt: joined,
+    lastLoginAt: serverTimestamp()
+  }, { merge: true });
+}
 async function refreshUserData() {
   // Show the dashboard immediately; load data in the background.
   showApp(currentUser);
-  const results = await Promise.allSettled([loadSettings(), loadSites()]);
+  loadContactInfo();
+  const results = await Promise.allSettled([loadSettings(), loadSites(), saveUserProfile(currentUser)]);
   const failed = results.find(r => r.status === "rejected");
   if (failed) {
     console.error("Firestore load failed:", failed.reason);
@@ -214,7 +301,7 @@ $("forgotBtn").addEventListener("click", async () => {
   try { await sendPasswordResetEmail(auth, email); toast("Password reset email sent. Check your inbox."); }
   catch (e) { toast(friendlyError(e), "error"); }
 });
-document.querySelectorAll(".nav-item").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+document.querySelectorAll(".nav-item[data-view]").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
 document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => switchView(b.dataset.go)));
 $("topSettingsBtn").addEventListener("click", () => switchView("settings"));
 $("menuBtn").addEventListener("click", () => $("sidebar").classList.toggle("open"));
@@ -225,6 +312,30 @@ $("closeModalBtn").addEventListener("click", closeSiteModal);
 $("cancelModalBtn").addEventListener("click", closeSiteModal);
 $("siteModal").addEventListener("click", e => { if (e.target === $("siteModal")) closeSiteModal(); });
 $("siteSearch").addEventListener("input", renderSites);
+["navContactBtn", "topContactBtn", "settingsContactBtn"].forEach(id => $(id).addEventListener("click", openContactModal));
+$("closeContactBtn").addEventListener("click", closeContactModal);
+$("cancelContactBtn").addEventListener("click", closeContactModal);
+$("contactModal").addEventListener("click", e => { if (e.target === $("contactModal")) closeContactModal(); });
+$("contactForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const subject = $("contactSubject").value.trim().slice(0, 120);
+  const body = $("contactBody").value.trim().slice(0, 2000);
+  if (!body) return toast("Please write a message.", "error");
+  const btn = $("sendMessageBtn");
+  btn.disabled = true; btn.textContent = "Sending…";
+  try {
+    await addDoc(collection(db, "messages"), {
+      uid: currentUser.uid,
+      email: currentUser.email || "",
+      name: (currentUser.displayName || (currentUser.email || "User").split("@")[0]).slice(0, 100),
+      subject, body, read: false, createdAt: serverTimestamp()
+    });
+    $("contactForm").reset();
+    toast("Message sent to the admin.");
+    loadMyMessages();
+  } catch (err) { toast(friendlyError(err), "error"); }
+  finally { btn.disabled = false; btn.textContent = "Send message"; }
+});
 $("siteForm").addEventListener("submit", async e => {
   e.preventDefault();
   const name = $("siteName").value.trim();

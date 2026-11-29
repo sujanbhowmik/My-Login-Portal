@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101828">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Admin Panel · My Login Portal</title>
+  <link rel="icon" href="./assets/default-icon.svg" type="image/svg+xml">
+  <script src="./textsize.js"></script>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Loading -->
+  <main id="loadingScreen" class="auth-screen">
+    <section class="auth-card" style="text-align:center"><p class="muted">Checking access…</p></section>
+  </main>
+
+  <!-- Admin sign-in -->
+  <main id="authScreen" class="auth-screen hidden">
+    <section class="auth-card">
+      <div class="brand brand-auth">
+        <img class="brand-logo" src="./assets/default-icon.svg" alt="">
+        <div><h1>My Login Portal</h1><p>Administrator access</p></div>
+      </div>
+      <div class="auth-intro">
+        <span class="eyebrow">ADMIN PANEL</span>
+        <h2>Admin sign in</h2>
+        <p>Only accounts listed as administrators can open this panel.</p>
+      </div>
+      <button id="googleBtn" class="btn btn-google" type="button">Continue with Google</button>
+      <div class="or-divider"><span>or sign in with email</span></div>
+      <form id="authForm" class="auth-form">
+        <label for="authEmail">Email address</label>
+        <input id="authEmail" type="email" autocomplete="email" required>
+        <label for="authPassword">Password</label>
+        <input id="authPassword" type="password" autocomplete="current-password" required>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+      </form>
+      <p class="auth-note"><a href="./">← Back to user portal</a></p>
+    </section>
+  </main>
+
+  <!-- Not an admin -->
+  <main id="deniedScreen" class="auth-screen hidden">
+    <section class="auth-card" style="text-align:center">
+      <div class="empty-illustration">⛔</div>
+      <h2 style="font:800 22px Manrope,sans-serif;margin:6px 0">Access denied</h2>
+      <p class="muted" id="deniedText">This account is not an administrator.</p>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap">
+        <a class="btn btn-secondary" href="./" style="text-decoration:none">Open user portal</a>
+        <button class="btn btn-primary" type="button" data-signout>Sign in with another account</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Admin dashboard -->
+  <div id="adminShell" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <img class="brand-logo" src="./assets/default-icon.svg" alt="">
+        <div><strong>My Login Portal</strong><small>ADMIN PANEL</small></div>
+      </div>
+      <nav class="side-nav" aria-label="Admin navigation">
+        <button class="nav-item active" type="button" data-view="users"><span class="nav-icon">👥</span> Users</button>
+        <button class="nav-item" type="button" data-view="messages"><span class="nav-icon">✉</span> Messages <span id="unreadBadge" class="nav-badge hidden">0</span></button>
+        <button class="nav-item" type="button" data-view="settings"><span class="nav-icon">⚙</span> Settings</button>
+        <a class="nav-item" href="./" style="text-decoration:none"><span class="nav-icon">⌂</span> User portal</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="user-mini"><div id="adminAvatar" class="avatar">A</div><div class="user-mini-text"><strong id="adminName">Admin</strong><small id="adminEmail"></small></div></div>
+        <button class="signout-btn" type="button" data-signout>↪ Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <button id="menuBtn" class="icon-btn menu-btn" type="button" aria-label="Open menu">☰</button>
+        <div class="topbar-title"><span class="eyebrow">ADMINISTRATION</span><strong id="pageHeading">Users</strong></div>
+        <div class="topbar-actions"><div class="text-size-switch" role="group" aria-label="Text size"><button type="button" data-text-size-btn="small" title="Small text" aria-label="Small text">A</button><button type="button" data-text-size-btn="medium" title="Medium text" aria-label="Medium text">A</button><button type="button" data-text-size-btn="large" title="Large text" aria-label="Large text">A</button></div><button id="refreshBtn" class="icon-btn" type="button" title="Refresh" aria-label="Refresh">↻</button></div>
+      </header>
+
+      <main class="content">
+       <section id="view-users" class="view">
+        <div class="page-title-row">
+          <div><span class="eyebrow">OVERVIEW</span><h1>Registered users</h1><p>Everyone who has created an account and signed in to the portal.</p></div>
+        </div>
+
+        <div class="stat-grid admin-stats">
+          <article class="stat-card"><div class="stat-icon purple">👥</div><div><span>Total users</span><strong id="statTotal">–</strong></div></article>
+          <article class="stat-card"><div class="stat-icon green">＋</div><div><span>New (last 7 days)</span><strong id="statNew">–</strong></div></article>
+          <article class="stat-card"><div class="stat-icon orange">↗</div><div><span>Active (last 7 days)</span><strong id="statActive">–</strong></div></article>
+          <article class="stat-card"><div class="stat-icon purple">G</div><div><span>Google / Email</span><strong id="statProviders">–</strong></div></article>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box"><span>⌕</span><input id="userSearch" type="search" placeholder="Search by name or email…" aria-label="Search users"></div>
+          <span id="userResultCount" class="muted"></span>
+        </div>
+
+        <div class="table-card">
+          <table class="user-table">
+            <thead><tr><th>#</th><th>User</th><th>Sign-in</th><th>Joined</th><th>Last login</th></tr></thead>
+            <tbody id="userRows"></tbody>
+          </table>
+          <div id="usersEmpty" class="empty-state hidden" style="border:0"><h3>No users found</h3><p>Users appear here after they sign in to the portal.</p></div>
+        </div>
+        <p class="help-text" style="margin-top:12px">Users who registered before this panel was added appear after their next sign-in. The exact total of all accounts is always in Firebase Console → Authentication → Users.</p>
+       </section>
+
+       <section id="view-messages" class="view hidden">
+        <div class="page-title-row"><div><span class="eyebrow">INBOX</span><h1>Messages</h1><p>Messages users sent with the "Contact admin" button.</p></div></div>
+        <div class="toolbar">
+          <div class="filter-tabs" role="group" aria-label="Filter messages">
+            <button type="button" class="filter-tab active" data-filter="all">All</button>
+            <button type="button" class="filter-tab" data-filter="unread">Unread</button>
+          </div>
+          <span id="messageCount" class="muted"></span>
+        </div>
+        <div id="messageList" class="message-list"></div>
+        <div id="messagesEmpty" class="empty-state hidden"><div class="empty-illustration">✉</div><h3>No messages</h3><p>New messages from users will appear here.</p></div>
+       </section>
+
+       <section id="view-settings" class="view hidden">
+        <div class="page-title-row"><div><span class="eyebrow">PREFERENCES</span><h1>Settings</h1><p>Contact details users see, and your display preferences.</p></div></div>
+        <div class="settings-grid">
+          <article class="settings-card">
+            <div class="settings-card-head"><div><h2>Admin contact details</h2><p>Shown to users in the "Contact admin" window. Leave a field empty to hide it.</p></div><span class="settings-symbol">✉</span></div>
+            <label for="contactEmail">Admin email</label>
+            <input id="contactEmail" type="email" placeholder="admin@example.com">
+            <label for="contactWhatsapp">WhatsApp number <span class="muted">(with country code)</span></label>
+            <input id="contactWhatsapp" type="tel" placeholder="8801XXXXXXXXX">
+            <button id="saveContactBtn" class="btn btn-primary" type="button">Save contact details</button>
+          </article>
+          <article class="settings-card">
+            <div class="settings-card-head"><div><h2>Text size</h2><p>Choose the text size that is most comfortable to read.</p></div><span class="settings-symbol">Aa</span></div>
+            <div class="text-size-options" role="group" aria-label="Text size">
+              <button type="button" data-text-size-btn="small"><span style="font-size:13px">A</span>Small</button>
+              <button type="button" data-text-size-btn="medium"><span style="font-size:17px">A</span>Medium</button>
+              <button type="button" data-text-size-btn="large"><span style="font-size:22px">A</span>Large</button>
+            </div>
+          </article>
+        </div>
+       </section>
+      </main>
+
+      <footer class="app-footer"><span>© 2026 My Login Portal</span><span>Admin panel</span></footer>
+    </div>
+  </div>
+
+  <script type="module" src="./admin.js"></script>
+</body>
+</html>

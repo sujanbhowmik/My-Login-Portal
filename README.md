@@ -69,3 +69,26 @@ Firebase web configuration is not a server secret. The actual protection comes f
 - CDN setup: https://firebase.google.com/docs/web/alt-setup
 - Email/password authentication: https://firebase.google.com/docs/auth/web/password-auth
 - Firestore security rules: https://firebase.google.com/docs/firestore/security/get-started
+
+## Admin panel
+
+`admin.html` is a separate admin page that shows how many users have registered, with name, email, sign-in method, join date and last login. Users' saved websites stay private and are never shown to admins.
+
+1. Publish the latest `firestore.rules` (Firestore Database → Rules → Publish).
+2. Sign in once at `admin.html`. You will see "Access denied" with your **User ID**. Copy it (also shown in Authentication → Users).
+3. In Firestore Database → Data, click **Start collection**, name it `admins`, use your User ID as the **Document ID**, and add any field (for example `role` = `admin`). Save.
+4. Reload `admin.html`. The admin dashboard opens.
+
+Each user is added to the list when they sign in to the portal, so older users appear after their next sign-in. Firebase Console → Authentication → Users always shows the exact total.
+
+## Text size
+
+Users (and admins) can choose **Small / Medium / Large** text from the `A A A` switch in the top bar or in Settings. The choice is remembered in the browser and saved to the user's account.
+
+## Contact admin
+
+Users can click **Contact admin** (sidebar, top bar ✉, or Settings) to:
+- send a message, which appears in the admin panel under **Messages** (unread badge, mark read, reply by email, delete); users see whether the admin has seen their message;
+- email or WhatsApp the admin directly. The admin sets the email and WhatsApp number in **admin.html → Settings**. Leave a field empty to hide that button.
+
+Publish the latest `firestore.rules` after updating; the `messages` and `config` rules are required.

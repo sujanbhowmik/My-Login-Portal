@@ -7,6 +7,7 @@
   <meta name="description" content="My Login Portal - securely access your website accounts from one place.">
   <title>My Login Portal</title>
   <link rel="icon" href="./assets/default-icon.svg" type="image/svg+xml">
+  <script src="./textsize.js"></script>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -59,6 +60,7 @@
         <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span> Dashboard</button>
         <button class="nav-item" data-view="websites"><span class="nav-icon">▦</span> My websites</button>
         <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span> Settings</button>
+        <button class="nav-item" id="navContactBtn" type="button"><span class="nav-icon">✉</span> Contact admin</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="user-mini"><div id="userAvatar" class="avatar">U</div><div class="user-mini-text"><strong id="sideUserName">User</strong><small id="sideUserEmail">user@example.com</small></div></div>
@@ -72,6 +74,8 @@
         <div class="topbar-title"><span class="eyebrow">PERSONAL WORKSPACE</span><strong id="pageHeading">Dashboard</strong></div>
         <div class="topbar-actions">
           <span class="secure-pill"><span></span> Secure session</span>
+          <div class="text-size-switch" role="group" aria-label="Text size"><button type="button" data-text-size-btn="small" title="Small text" aria-label="Small text">A</button><button type="button" data-text-size-btn="medium" title="Medium text" aria-label="Medium text">A</button><button type="button" data-text-size-btn="large" title="Large text" aria-label="Large text">A</button></div>
+          <button id="topContactBtn" class="icon-btn" type="button" aria-label="Contact admin" title="Contact admin">✉</button>
           <button id="topSettingsBtn" class="icon-btn" type="button" aria-label="Settings">⚙</button>
         </div>
       </header>
@@ -122,6 +126,18 @@
               <input id="resetEmail" type="email" placeholder="Your account email">
               <button id="resetPasswordBtn" class="btn btn-secondary" type="button">Send password reset email</button>
             </article>
+            <article class="settings-card">
+              <div class="settings-card-head"><div><h2>Text size</h2><p>Choose the text size that is most comfortable to read. Saved to your account.</p></div><span class="settings-symbol">Aa</span></div>
+              <div class="text-size-options" role="group" aria-label="Text size">
+                <button type="button" data-text-size-btn="small"><span style="font-size:13px">A</span>Small</button>
+                <button type="button" data-text-size-btn="medium"><span style="font-size:17px">A</span>Medium</button>
+                <button type="button" data-text-size-btn="large"><span style="font-size:22px">A</span>Large</button>
+              </div>
+              <div class="settings-divider"></div>
+              <h2 style="font:800 calc(15px*var(--fs)) Manrope,sans-serif;margin:4px 0 0">Need help?</h2>
+              <p class="help-text" style="margin:0">Send a message to the portal administrator.</p>
+              <button id="settingsContactBtn" class="btn btn-secondary" type="button">✉ Contact admin</button>
+            </article>
             <article class="settings-card account-security-card">
               <div class="settings-card-head"><div><h2>Security & session</h2><p>Your personal data is stored under your Firebase user ID.</p></div><span class="settings-symbol">♧</span></div>
               <div class="security-row"><span class="security-check">✓</span><div><strong>Firebase Authentication</strong><small>Google and email/password sign-in</small></div></div>
@@ -146,6 +162,30 @@
         <label for="siteNote">Short note <span class="muted">(optional)</span></label><input id="siteNote" type="text" maxlength="100" placeholder="e.g. Company website admin">
         <div class="modal-actions"><button id="cancelModalBtn" class="btn btn-secondary" type="button">Cancel</button><button id="saveSiteBtn" class="btn btn-primary" type="submit">Save website</button></div>
       </form>
+    </div>
+  </div>
+
+  <div id="contactModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="contactTitle">
+    <div class="modal-card">
+      <div class="modal-head"><div><span class="eyebrow">SUPPORT</span><h2 id="contactTitle">Contact admin</h2></div><button id="closeContactBtn" class="icon-btn" type="button" aria-label="Close">×</button></div>
+      <form id="contactForm">
+        <label for="contactSubject">Subject <span class="muted">(optional)</span></label>
+        <input id="contactSubject" type="text" maxlength="120" placeholder="e.g. Problem adding a website">
+        <label for="contactBody">Message</label>
+        <textarea id="contactBody" rows="5" maxlength="2000" placeholder="Write your message to the admin…" required></textarea>
+        <div class="modal-actions"><button id="cancelContactBtn" class="btn btn-secondary" type="button">Cancel</button><button id="sendMessageBtn" class="btn btn-primary" type="submit">Send message</button></div>
+      </form>
+      <div id="contactDirect" class="hidden">
+        <div class="or-divider"><span>or contact the admin directly</span></div>
+        <div class="contact-links">
+          <a id="contactEmailLink" class="btn btn-secondary hidden" href="#">✉ Send email</a>
+          <a id="contactWhatsappLink" class="btn btn-whatsapp hidden" href="#" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
+        </div>
+      </div>
+      <div class="my-messages">
+        <h3>Your recent messages</h3>
+        <div id="myMessages"><p class="muted">No messages yet.</p></div>
+      </div>
     </div>
   </div>
 

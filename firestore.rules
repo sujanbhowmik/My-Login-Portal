@@ -1,15 +1,62 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Each signed-in user can read/write only their own website shortcuts
-    // and private settings. No user can access another user's data.
+
+    function signedIn() { return request.auth != null; }
+    function isOwner(userId) { return signedIn() && request.auth.uid == userId; }
+    // A user is an admin only if a document admins/{their uid} exists.
+    // Create that document by hand in the Firebase Console; the website can never write it.
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Basic profile (email, name, join date, last login) used for the admin user list.
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(
+             ['email', 'name', 'provider', 'emailVerified', 'joinedAt', 'lastLoginAt']);
+      allow delete: if false;
+    }
+
+    // Each user's saved websites and settings stay private, even from admins.
     match /users/{userId}/sites/{siteId} {
-      allow read, create, update, delete: if request.auth != null
-        && request.auth.uid == userId;
+      allow read, create, update, delete: if isOwner(userId);
     }
     match /users/{userId}/private/{documentId} {
-      allow read, create, update, delete: if request.auth != null
-        && request.auth.uid == userId;
+      allow read, create, update, delete: if isOwner(userId);
+    }
+
+    // Admin list: a user may only check whether they themselves are an admin.
+    match /admins/{adminId} {
+      allow read: if isOwner(adminId);
+      allow write: if false;
+    }
+
+    // Admin contact details (email, WhatsApp) shown in the "Contact admin" window.
+    match /config/{docId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // Messages from users to the admin.
+    match /messages/{messageId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'subject', 'body', 'read', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.subject is string && request.resource.data.subject.size() <= 120
+        && request.resource.data.body is string
+        && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 2000
+        && request.resource.data.read == false
+        && request.resource.data.createdAt == request.time;
+      // A user can see their own messages; the admin can see all.
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      // Only the admin can mark messages read/unread or delete them.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow delete: if isAdmin();
     }
   }
 }
