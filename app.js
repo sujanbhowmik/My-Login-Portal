@@ -125,14 +125,14 @@ async function loadSites() {
   sites = snap.docs.map(d => ({ id: d.id, ...d.data() }));
   renderSites();
 }
-// Ad banners set by the admin (two slots, shown side by side above the recommended websites).
+// Ad banners set by the admin (three slots, shown in one row above the recommended websites).
 function adImageSrc(ad) {
   if (typeof ad.imageData === "string" && ad.imageData.startsWith("data:image/")) return ad.imageData;
   if (isWebUrl(ad.imageUrl)) return ad.imageUrl;
   return "";
 }
 async function loadAds() {
-  const snaps = await Promise.all(["slot1", "slot2"].map(id => getDoc(doc(db, "ads", id))));
+  const snaps = await Promise.all(["slot1", "slot2", "slot3"].map(id => getDoc(doc(db, "ads", id))));
   ads = snaps.filter(s => s.exists()).map(s => ({ id: s.id, ...s.data() }))
     .filter(a => a.active !== false && adImageSrc(a));
   renderAds();
@@ -152,7 +152,8 @@ function renderAds() {
     el.append(img, tag);
     box.append(el);
   });
-  box.classList.toggle("ad-single", ads.length === 1);
+  // Always size banners as in a 3-column row; with fewer banners they stay the same size, centred.
+  box.style.setProperty("--ad-count", Math.max(1, ads.length));
   box.classList.toggle("hidden", ads.length === 0);
 }
 

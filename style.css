@@ -63,3 +63,10 @@ html[data-text-size=small]{--fs:.9}html[data-text-size=large]{--fs:1.2}html{font
 /* Banner size 675 x 450 */
 .ad-banner,.ad-preview{aspect-ratio:675/450}.ad-banner img,.ad-preview img{object-fit:cover;object-position:center}
 @media(max-width:700px){.ad-banner{border-radius:10px}.ad-tag{font-size:8px;top:4px;left:4px}}
+/* Three banners in one row; size adapts automatically to the screen */
+.ad-row{--ad-count:3;grid-template-columns:repeat(var(--ad-count),minmax(0,1fr));gap:14px;max-width:calc((100% + 14px) * var(--ad-count) / 3 - 14px);margin-left:auto;margin-right:auto}
+.ad-banner{border-radius:16px}
+@media(max-width:700px){.ad-row{gap:8px;max-width:calc((100% + 8px) * var(--ad-count) / 3 - 8px)}.ad-banner{border-radius:10px}}
+.ad-slot-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1100px){.ad-slot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.ad-slot-grid{grid-template-columns:1fr}}
