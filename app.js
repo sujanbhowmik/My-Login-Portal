@@ -147,8 +147,12 @@ function presetCard(site) {
   const name = document.createElement("div"); name.className = "preset-tile-name"; name.textContent = site.name; name.title = site.name;
   const view = document.createElement("a"); view.className = "preset-tile-btn";
   view.href = isWebUrl(site.url) ? site.url : "#"; view.target = "_blank"; view.rel = "noopener noreferrer";
-  view.textContent = "View ↗"; view.setAttribute("aria-label", `View ${site.name}`);
-  card.append(img, name, view);
+  view.setAttribute("aria-label", `View ${site.name}`);
+  const label = document.createElement("span"); label.textContent = "View";
+  const arrow = document.createElement("span"); arrow.className = "preset-tile-arrow"; arrow.setAttribute("aria-hidden", "true"); arrow.textContent = "↗";
+  view.append(label, arrow);
+  const logoWrap = document.createElement("div"); logoWrap.className = "preset-tile-logo-wrap"; logoWrap.append(img);
+  card.append(logoWrap, name, view);
   return card;
 }
 function siteCard(site, preset = false) {
