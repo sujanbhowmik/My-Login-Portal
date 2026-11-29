@@ -48,7 +48,9 @@ function friendlyError(error) {
     "auth/popup-blocked": "Your browser blocked the sign-in popup. Allow popups and try again.",
     "auth/requires-recent-login": "For security, sign out and sign in again, then retry.",
     "auth/operation-not-allowed": "This sign-in method is not enabled in Firebase Authentication.",
-    "permission-denied": "Firestore denied access. Check that the Firestore security rules are installed.",
+    "permission-denied": "Firestore denied access. Publish firestore.rules in Firebase Console → Firestore → Rules.",
+    "not-found": "Firestore database not found. Create it in Firebase Console → Firestore Database.",
+    "failed-precondition": "Firestore is not set up yet. Create the database in Firebase Console.",
     "unavailable": "The service is temporarily unavailable. Check your connection and try again."
   };
   return map[error?.code] || error?.message || "Something went wrong. Please try again.";
@@ -174,8 +176,15 @@ function fillSettings() {
   $("settingsLogoPreview").src = logoData;
 }
 async function refreshUserData() {
-  await Promise.all([loadSettings(), loadSites()]);
+  // Show the dashboard immediately; load data in the background.
   showApp(currentUser);
+  const results = await Promise.allSettled([loadSettings(), loadSites()]);
+  const failed = results.find(r => r.status === "rejected");
+  if (failed) {
+    console.error("Firestore load failed:", failed.reason);
+    renderSites();
+    toast(friendlyError(failed.reason), "error");
+  }
 }
 $("authSwitchBtn").addEventListener("click", () => setAuthMode(authMode === "signin" ? "signup" : "signin"));
 $("authForm").addEventListener("submit", async e => {
@@ -281,7 +290,7 @@ onAuthStateChanged(auth, async user => {
   try {
     await refreshUserData();
   } catch (e) {
-    hideApp();
+    console.error(e);
     toast(friendlyError(e), "error");
   }
 });
