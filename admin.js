@@ -288,7 +288,7 @@ async function loadAds() {
 }
 // Prepare an uploaded image for a Firestore document (max ~900 KB).
 // GIFs/SVGs (up to ~650 KB) and other files under ~220 KB are kept exactly as uploaded (animated GIFs keep moving);
-// larger ones are resized to 1400 px wide (2x the 700 px banner, sharp on phones) and compressed.
+// larger ones are resized to 1350 px wide (2x the 675 px banner, sharp on phones) and compressed.
 const MAX_DATA = 900000;
 function readAsDataURL(file) {
   return new Promise((resolve, reject) => {
@@ -321,8 +321,8 @@ function compressImage(src) {
       const img = new Image();
       img.onerror = () => reject(new Error("This image format can't be opened in your browser. Please convert it to JPG or PNG."));
       img.onload = () => {
-        const w = img.naturalWidth || 1400, h = img.naturalHeight || 440; // SVGs may have no size
-        const scale = Math.min(1, 1400 / w);
+        const w = img.naturalWidth || 1350, h = img.naturalHeight || 900; // SVGs may have no size
+        const scale = Math.min(1, 1350 / w);
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
         const ctx = canvas.getContext("2d");
