@@ -24,6 +24,7 @@ await setPersistence(auth, browserLocalPersistence);
 const $ = (id) => document.getElementById(id);
 let currentUser = null;
 let sites = [];
+let presets = [];
 let authMode = "signin";
 let toastTimer = null;
 let settings = { footerText: "© 2026 My Login Portal" };
@@ -100,6 +101,9 @@ function hideApp() {
   $("contactModal").classList.add("hidden");
   $("siteModal").classList.add("hidden");
   sites = [];
+  presets = [];
+  $("homePresetGrid").innerHTML = "";
+  $("allPresetGrid").innerHTML = "";
   $("homeSiteGrid").innerHTML = "";
   $("allSiteGrid").innerHTML = "";
 }
@@ -118,15 +122,24 @@ async function loadSites() {
   sites = snap.docs.map(d => ({ id: d.id, ...d.data() }));
   renderSites();
 }
+// Websites added by the admin for every user (read-only for users).
+async function loadPresets() {
+  const snap = await getDocs(collection(db, "presetSites"));
+  presets = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+    .filter(s => isWebUrl(s.url))
+    .sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || String(a.name).localeCompare(String(b.name)));
+  renderSites();
+}
 function faviconFor(url) {
   return `https://www.google.com/s2/favicons?domain_url=${encodeURIComponent(url)}&sz=128`;
 }
 function safeHost(url) {
   try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; }
 }
-function siteCard(site) {
+function isWebUrl(url) { return /^https?:\/\//i.test(String(url || "")); }
+function siteCard(site, preset = false) {
   const card = document.createElement("article");
-  card.className = "site-card";
+  card.className = preset ? "site-card preset-card" : "site-card";
   const top = document.createElement("div"); top.className = "site-card-top";
   const img = document.createElement("img"); img.className = "site-favicon"; img.alt = ""; img.loading = "lazy";
   img.src = site.iconUrl || faviconFor(site.url);
@@ -135,12 +148,15 @@ function siteCard(site) {
   const name = document.createElement("div"); name.className = "site-name"; name.textContent = site.name;
   const domain = document.createElement("div"); domain.className = "site-domain"; domain.textContent = safeHost(site.url);
   info.append(name, domain); top.append(img, info);
+  if (preset) { const badge = document.createElement("span"); badge.className = "preset-badge"; badge.textContent = "★ Admin"; badge.title = "Added by the portal admin"; top.append(badge); }
   const note = document.createElement("div"); note.className = "site-note"; note.textContent = site.note || "Website login shortcut";
   const actions = document.createElement("div"); actions.className = "site-actions";
-  const open = document.createElement("a"); open.className = "open-site"; open.href = site.url; open.target = "_blank"; open.rel = "noopener noreferrer"; open.textContent = "Open website ↗";
+  const open = document.createElement("a"); open.className = "open-site"; open.href = isWebUrl(site.url) ? site.url : "#"; open.target = "_blank"; open.rel = "noopener noreferrer"; open.textContent = "Open website ↗";
+  if (preset) { actions.append(open); card.append(top, note, actions); return card; }
   const edit = document.createElement("button"); edit.className = "small-action"; edit.type = "button"; edit.title = "Edit website"; edit.textContent = "✎"; edit.addEventListener("click", () => openSiteModal(site));
   const del = document.createElement("button"); del.className = "small-action"; del.type = "button"; del.title = "Delete website"; del.textContent = "⌫"; del.addEventListener("click", () => removeSite(site));
-  actions.append(open, edit, del); card.append(top, note, actions);
+  actions.append(open, edit, del);
+  card.append(top, note, actions);
   return card;
 }
 function renderSites() {
@@ -153,7 +169,15 @@ function renderSites() {
   filtered.forEach(s => $("allSiteGrid").append(siteCard(s)));
   $("homeEmpty").classList.toggle("hidden", sites.length > 0);
   $("listEmpty").classList.toggle("hidden", filtered.length > 0);
-  $("resultCount").textContent = `${filtered.length} website${filtered.length === 1 ? "" : "s"}`;
+  const presetMatches = presets.filter(s => `${s.name} ${s.url} ${s.note || ""}`.toLowerCase().includes(search));
+  $("homePresetGrid").innerHTML = "";
+  $("allPresetGrid").innerHTML = "";
+  presets.forEach(s => $("homePresetGrid").append(siteCard(s, true)));
+  presetMatches.forEach(s => $("allPresetGrid").append(siteCard(s, true)));
+  $("homePresetSection").classList.toggle("hidden", presets.length === 0);
+  $("listPresetSection").classList.toggle("hidden", presetMatches.length === 0);
+  $("listEmpty").classList.toggle("hidden", filtered.length > 0 || (search === "" && presets.length > 0) || presetMatches.length > 0);
+  $("resultCount").textContent = `${filtered.length} website${filtered.length === 1 ? "" : "s"}${presetMatches.length ? ` + ${presetMatches.length} recommended` : ""}`;
 }
 function openSiteModal(site = null) {
   $("siteForm").reset();
@@ -265,7 +289,7 @@ async function refreshUserData() {
   // Show the dashboard immediately; load data in the background.
   showApp(currentUser);
   loadContactInfo();
-  const results = await Promise.allSettled([loadSettings(), loadSites(), saveUserProfile(currentUser)]);
+  const results = await Promise.allSettled([loadSettings(), loadSites(), loadPresets(), saveUserProfile(currentUser)]);
   const failed = results.find(r => r.status === "rejected");
   if (failed) {
     console.error("Firestore load failed:", failed.reason);
