@@ -137,6 +137,20 @@ function safeHost(url) {
   try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; }
 }
 function isWebUrl(url) { return /^https?:\/\//i.test(String(url || "")); }
+// Compact tile for admin-recommended websites: logo, name and a View button only.
+function presetCard(site) {
+  const card = document.createElement("article");
+  card.className = "preset-tile";
+  const img = document.createElement("img"); img.className = "preset-tile-logo"; img.alt = ""; img.loading = "lazy";
+  img.src = site.iconUrl || faviconFor(site.url);
+  img.onerror = () => { img.src = "./assets/default-icon.svg"; };
+  const name = document.createElement("div"); name.className = "preset-tile-name"; name.textContent = site.name; name.title = site.name;
+  const view = document.createElement("a"); view.className = "preset-tile-btn";
+  view.href = isWebUrl(site.url) ? site.url : "#"; view.target = "_blank"; view.rel = "noopener noreferrer";
+  view.textContent = "View ↗"; view.setAttribute("aria-label", `View ${site.name}`);
+  card.append(img, name, view);
+  return card;
+}
 function siteCard(site, preset = false) {
   const card = document.createElement("article");
   card.className = preset ? "site-card preset-card" : "site-card";
@@ -172,8 +186,8 @@ function renderSites() {
   const presetMatches = presets.filter(s => `${s.name} ${s.url} ${s.note || ""}`.toLowerCase().includes(search));
   $("homePresetGrid").innerHTML = "";
   $("allPresetGrid").innerHTML = "";
-  presets.forEach(s => $("homePresetGrid").append(siteCard(s, true)));
-  presetMatches.forEach(s => $("allPresetGrid").append(siteCard(s, true)));
+  presets.forEach(s => $("homePresetGrid").append(presetCard(s)));
+  presetMatches.forEach(s => $("allPresetGrid").append(presetCard(s)));
   $("homePresetSection").classList.toggle("hidden", presets.length === 0);
   $("listPresetSection").classList.toggle("hidden", presetMatches.length === 0);
   $("ownSitesHeading").classList.toggle("hidden", presetMatches.length === 0 || filtered.length === 0);
