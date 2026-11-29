@@ -25,6 +25,7 @@ const $ = (id) => document.getElementById(id);
 let currentUser = null;
 let sites = [];
 let presets = [];
+let ads = [];
 let authMode = "signin";
 let toastTimer = null;
 let settings = { footerText: "© 2026 My Login Portal" };
@@ -102,6 +103,8 @@ function hideApp() {
   $("siteModal").classList.add("hidden");
   sites = [];
   presets = [];
+  ads = [];
+  $("adSection").innerHTML = "";
   $("homePresetGrid").innerHTML = "";
   $("allPresetGrid").innerHTML = "";
   $("homeSiteGrid").innerHTML = "";
@@ -122,6 +125,37 @@ async function loadSites() {
   sites = snap.docs.map(d => ({ id: d.id, ...d.data() }));
   renderSites();
 }
+// Ad banners set by the admin (two slots, shown side by side above the recommended websites).
+function adImageSrc(ad) {
+  if (typeof ad.imageData === "string" && ad.imageData.startsWith("data:image/")) return ad.imageData;
+  if (isWebUrl(ad.imageUrl)) return ad.imageUrl;
+  return "";
+}
+async function loadAds() {
+  const snaps = await Promise.all(["slot1", "slot2"].map(id => getDoc(doc(db, "ads", id))));
+  ads = snaps.filter(s => s.exists()).map(s => ({ id: s.id, ...s.data() }))
+    .filter(a => a.active !== false && adImageSrc(a));
+  renderAds();
+}
+function renderAds() {
+  const box = $("adSection");
+  box.innerHTML = "";
+  ads.forEach(ad => {
+    const link = isWebUrl(ad.link);
+    const el = document.createElement(link ? "a" : "div");
+    el.className = "ad-banner";
+    if (link) { el.href = ad.link; el.target = "_blank"; el.rel = "noopener noreferrer sponsored"; }
+    const img = document.createElement("img");
+    img.src = adImageSrc(ad); img.alt = ad.title || "Advertisement"; img.loading = "lazy";
+    img.onerror = () => el.remove();
+    const tag = document.createElement("span"); tag.className = "ad-tag"; tag.textContent = "Ad";
+    el.append(img, tag);
+    box.append(el);
+  });
+  box.classList.toggle("ad-single", ads.length === 1);
+  box.classList.toggle("hidden", ads.length === 0);
+}
+
 // Websites added by the admin for every user (read-only for users).
 async function loadPresets() {
   const snap = await getDocs(collection(db, "presetSites"));
@@ -308,7 +342,7 @@ async function refreshUserData() {
   // Show the dashboard immediately; load data in the background.
   showApp(currentUser);
   loadContactInfo();
-  const results = await Promise.allSettled([loadSettings(), loadSites(), loadPresets(), saveUserProfile(currentUser)]);
+  const results = await Promise.allSettled([loadSettings(), loadSites(), loadPresets(), loadAds(), saveUserProfile(currentUser)]);
   const failed = results.find(r => r.status === "rejected");
   if (failed) {
     console.error("Firestore load failed:", failed.reason);

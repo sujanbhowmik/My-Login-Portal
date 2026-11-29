@@ -47,6 +47,22 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Ad banners: two fixed slots, readable by users, managed by admins.
+    match /ads/{slotId} {
+      allow read: if signedIn();
+      allow create, update: if isAdmin()
+        && slotId in ['slot1', 'slot2']
+        && request.resource.data.keys().hasOnly(['imageData', 'imageUrl', 'link', 'title', 'active', 'updatedAt'])
+        && request.resource.data.imageData is string && request.resource.data.imageData.size() < 950000
+        && request.resource.data.imageUrl is string
+        && (request.resource.data.imageUrl == '' || request.resource.data.imageUrl.matches('https?://.+'))
+        && request.resource.data.link is string
+        && (request.resource.data.link == '' || request.resource.data.link.matches('https?://.+'))
+        && request.resource.data.title is string && request.resource.data.title.size() <= 100
+        && request.resource.data.active is bool;
+      allow delete: if isAdmin();
+    }
+
     // Admin contact details (email, WhatsApp) shown in the "Contact admin" window.
     match /config/{docId} {
       allow read: if signedIn();

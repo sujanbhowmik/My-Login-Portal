@@ -96,3 +96,7 @@ Publish the latest `firestore.rules` after updating; the `messages` and `config`
 ## Recommended websites (added by admin)
 
 In **admin.html → Recommended sites** the admin can add, edit, reorder (display order number) and delete website buttons. They appear on every user's dashboard under **Recommended websites** and in **My websites**, marked "★ Admin". Users can open them but cannot edit or delete them. Requires the latest `firestore.rules` (the `presetSites` rule).
+
+## Ad banners
+
+In **admin.html → Ad banners** the admin manages two banners shown side by side at the top of every user's dashboard (above the recommended websites), marked "Ad". For each banner: upload an image (auto-resized to 1200 px wide and compressed, stored in Firestore — no Firebase Storage needed) or paste an image URL, set an optional click-through link and title, and switch it on/off. Recommended size 1200 × 600 px (2:1). Requires the latest `firestore.rules` (the `ads` rule).
