@@ -176,6 +176,7 @@ function renderSites() {
   presetMatches.forEach(s => $("allPresetGrid").append(siteCard(s, true)));
   $("homePresetSection").classList.toggle("hidden", presets.length === 0);
   $("listPresetSection").classList.toggle("hidden", presetMatches.length === 0);
+  $("ownSitesHeading").classList.toggle("hidden", presetMatches.length === 0 || filtered.length === 0);
   $("listEmpty").classList.toggle("hidden", filtered.length > 0 || (search === "" && presets.length > 0) || presetMatches.length > 0);
   $("resultCount").textContent = `${filtered.length} website${filtered.length === 1 ? "" : "s"}${presetMatches.length ? ` + ${presetMatches.length} recommended` : ""}`;
 }
