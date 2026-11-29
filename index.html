@@ -91,6 +91,10 @@
             <article class="stat-card"><div class="stat-icon green">✓</div><div><span>Account status</span><strong class="status-text">Protected</strong></div></article>
             <article class="stat-card"><div class="stat-icon orange">↗</div><div><span>Quick access</span><strong>One click</strong></div></article>
           </div>
+          <div id="homePresetSection" class="preset-section hidden">
+            <div class="section-heading"><div><h2>Recommended websites</h2><p>Added by the portal admin for all users</p></div></div>
+            <div id="homePresetGrid" class="site-grid"></div>
+          </div>
           <div class="section-heading"><div><h2>Quick access</h2><p>Your saved website login pages</p></div><button class="text-action" data-go="websites" type="button">Manage websites →</button></div>
           <div id="homeSiteGrid" class="site-grid"></div>
           <div id="homeEmpty" class="empty-state hidden"><div class="empty-illustration">▦</div><h3>No websites added yet</h3><p>Add your first website to create a quick-access button.</p><button class="btn btn-primary" id="emptyAddBtn" type="button">＋ Add your first website</button></div>
@@ -101,6 +105,10 @@
           <div class="toolbar"><div class="search-box"><span>⌕</span><input id="siteSearch" type="search" placeholder="Search websites..." aria-label="Search websites"></div><span id="resultCount" class="muted"></span></div>
           <div id="allSiteGrid" class="site-grid"></div>
           <div id="listEmpty" class="empty-state hidden"><div class="empty-illustration">⌕</div><h3>No matching websites</h3><p>Try another search or add a new website.</p></div>
+          <div id="listPresetSection" class="preset-section preset-section-bottom hidden">
+            <div class="section-heading"><div><h2>Recommended by admin</h2><p>Available to everyone. Only the admin can change these.</p></div></div>
+            <div id="allPresetGrid" class="site-grid"></div>
+          </div>
         </section>
 
         <section id="view-settings" class="view hidden">

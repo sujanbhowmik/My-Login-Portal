@@ -6,7 +6,7 @@ import {
   signInWithPopup, signInWithEmailAndPassword, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
-  getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, serverTimestamp
+  getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -20,6 +20,7 @@ await setPersistence(auth, browserLocalPersistence);
 const $ = (id) => document.getElementById(id);
 let users = [];
 let messages = [];
+let presets = [];
 let messageFilter = "all";
 const EMAIL_RE = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
 let toastTimer = null;
@@ -111,7 +112,7 @@ function renderUsers() {
 function switchView(view) {
   document.querySelectorAll(".view").forEach(el => el.classList.toggle("hidden", el.id !== `view-${view}`));
   document.querySelectorAll(".nav-item[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
-  $("pageHeading").textContent = ({ users: "Users", messages: "Messages", settings: "Settings" })[view] || "Users";
+  $("pageHeading").textContent = ({ users: "Users", messages: "Messages", presets: "Recommended websites", settings: "Settings" })[view] || "Users";
   $("sidebar").classList.remove("open");
 }
 
@@ -178,6 +179,89 @@ async function removeMessage(m) {
   } catch (e) { toast(friendlyError(e), "error"); }
 }
 
+// ---- Recommended (preset) websites shown to all users ----
+async function loadPresets() {
+  const snap = await getDocs(collection(db, "presetSites"));
+  presets = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+    .sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || String(a.name).localeCompare(String(b.name)));
+  renderPresets();
+}
+function hostOf(url) { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; } }
+function renderPresets() {
+  const box = $("presetList");
+  box.innerHTML = "";
+  presets.forEach((p, i) => {
+    const row = document.createElement("article"); row.className = "preset-row";
+    const num = document.createElement("span"); num.className = "preset-order"; num.textContent = p.order ?? i + 1;
+    const img = document.createElement("img"); img.className = "site-favicon"; img.alt = ""; img.loading = "lazy";
+    img.src = `https://www.google.com/s2/favicons?domain_url=${encodeURIComponent(p.url)}&sz=128`;
+    img.onerror = () => { img.src = "./assets/default-icon.svg"; };
+    const info = document.createElement("div"); info.className = "user-cell preset-info";
+    const name = document.createElement("strong"); name.textContent = p.name;
+    const url = document.createElement("small"); url.textContent = hostOf(p.url) + (p.note ? ` · ${p.note}` : "");
+    info.append(name, url);
+    const actions = document.createElement("div"); actions.className = "preset-actions";
+    const open = document.createElement("a"); open.className = "small-action"; open.href = /^https?:\/\//i.test(p.url) ? p.url : "#";
+    open.target = "_blank"; open.rel = "noopener noreferrer"; open.title = "Open"; open.textContent = "↗";
+    const edit = document.createElement("button"); edit.type = "button"; edit.className = "small-action"; edit.title = "Edit"; edit.textContent = "✎";
+    edit.addEventListener("click", () => openPresetModal(p));
+    const del = document.createElement("button"); del.type = "button"; del.className = "small-action"; del.title = "Delete"; del.textContent = "⌫";
+    del.addEventListener("click", () => removePreset(p));
+    actions.append(open, edit, del);
+    row.append(num, img, info, actions);
+    box.append(row);
+  });
+  $("presetsEmpty").classList.toggle("hidden", presets.length > 0);
+  $("presetCount").textContent = `${presets.length} recommended website${presets.length === 1 ? "" : "s"} shown to all users`;
+}
+function openPresetModal(p = null) {
+  $("presetForm").reset();
+  $("presetId").value = p?.id || "";
+  $("presetModalTitle").textContent = p ? "Edit website" : "Add a website";
+  $("savePresetBtn").textContent = p ? "Update website" : "Save website";
+  $("presetName").value = p?.name || "";
+  $("presetUrl").value = p?.url || "";
+  $("presetNote").value = p?.note || "";
+  $("presetOrder").value = p?.order ?? presets.length + 1;
+  $("presetModal").classList.remove("hidden");
+  $("presetName").focus();
+}
+function closePresetModal() { $("presetModal").classList.add("hidden"); }
+async function removePreset(p) {
+  if (!confirm(`Remove "${p.name}" from all users' dashboards?`)) return;
+  try {
+    await deleteDoc(doc(db, "presetSites", p.id));
+    presets = presets.filter(x => x.id !== p.id); renderPresets(); toast("Website removed for all users.");
+  } catch (e) { toast(friendlyError(e), "error"); }
+}
+$("presetForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = $("presetName").value.trim().slice(0, 60);
+  let url = $("presetUrl").value.trim();
+  const note = $("presetNote").value.trim().slice(0, 100);
+  const order = Math.min(999, Math.max(1, parseInt($("presetOrder").value, 10) || presets.length + 1));
+  if (!name) return toast("Enter a website name.", "error");
+  if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+  let parsed;
+  try { parsed = new URL(url); } catch { return toast("Enter a valid website address.", "error"); }
+  if (!["http:", "https:"].includes(parsed.protocol) || !parsed.hostname.includes(".")) return toast("Enter a valid website address.", "error");
+  const btn = $("savePresetBtn"); btn.disabled = true;
+  const id = $("presetId").value;
+  const payload = { name, url: parsed.href, note, order, updatedAt: serverTimestamp() };
+  try {
+    if (id) await updateDoc(doc(db, "presetSites", id), payload);
+    else await addDoc(collection(db, "presetSites"), { ...payload, createdAt: serverTimestamp() });
+    closePresetModal();
+    await loadPresets();
+    toast(id ? "Website updated for all users." : "Website added to all users' dashboards.");
+  } catch (err) { toast(friendlyError(err), "error"); }
+  finally { btn.disabled = false; }
+});
+["addPresetBtn", "emptyAddPresetBtn"].forEach(id => $(id).addEventListener("click", () => openPresetModal()));
+$("closePresetBtn").addEventListener("click", closePresetModal);
+$("cancelPresetBtn").addEventListener("click", closePresetModal);
+$("presetModal").addEventListener("click", e => { if (e.target === $("presetModal")) closePresetModal(); });
+
 // ---- Contact settings ----
 async function loadContactSettings() {
   const snap = await getDoc(doc(db, "config", "contact"));
@@ -217,7 +301,7 @@ document.querySelectorAll("[data-signout]").forEach(b => b.addEventListener("cli
 $("userSearch").addEventListener("input", renderUsers);
 $("menuBtn").addEventListener("click", () => $("sidebar").classList.toggle("open"));
 $("refreshBtn").addEventListener("click", async () => {
-  const r = await Promise.allSettled([loadUsers(), loadMessages()]);
+  const r = await Promise.allSettled([loadUsers(), loadMessages(), loadPresets()]);
   const bad = r.find(x => x.status === "rejected");
   bad ? toast(friendlyError(bad.reason), "error") : toast("Refreshed.");
 });
@@ -237,7 +321,7 @@ onAuthStateChanged(auth, async user => {
     $("adminEmail").textContent = user.email || "";
     $("adminAvatar").textContent = (name[0] || "A").toUpperCase();
     show("adminShell");
-    const r = await Promise.allSettled([loadUsers(), loadMessages(), loadContactSettings()]);
+    const r = await Promise.allSettled([loadUsers(), loadMessages(), loadPresets(), loadContactSettings()]);
     const bad = r.find(x => x.status === "rejected");
     if (bad) { console.error(bad.reason); toast(friendlyError(bad.reason), "error"); }
   } catch (e) {

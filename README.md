@@ -92,3 +92,7 @@ Users can click **Contact admin** (sidebar, top bar ✉, or Settings) to:
 - email or WhatsApp the admin directly. The admin sets the email and WhatsApp number in **admin.html → Settings**. Leave a field empty to hide that button.
 
 Publish the latest `firestore.rules` after updating; the `messages` and `config` rules are required.
+
+## Recommended websites (added by admin)
+
+In **admin.html → Recommended sites** the admin can add, edit, reorder (display order number) and delete website buttons. They appear on every user's dashboard under **Recommended websites** and in **My websites**, marked "★ Admin". Users can open them but cannot edit or delete them. Requires the latest `firestore.rules` (the `presetSites` rule).

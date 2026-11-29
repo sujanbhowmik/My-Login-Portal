@@ -33,6 +33,20 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Recommended websites the admin adds for every user. Users can only read them.
+    match /presetSites/{siteId} {
+      allow read: if signedIn();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['name', 'url', 'note', 'order', 'createdAt', 'updatedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+        && request.resource.data.url is string && request.resource.data.url.size() <= 2000
+        && request.resource.data.url.matches('https?://.+')
+        && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 100))
+        && (!('order' in request.resource.data) || request.resource.data.order is int);
+      allow delete: if isAdmin();
+    }
+
     // Admin contact details (email, WhatsApp) shown in the "Contact admin" window.
     match /config/{docId} {
       allow read: if signedIn();
