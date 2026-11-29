@@ -112,7 +112,7 @@ function renderUsers() {
 function switchView(view) {
   document.querySelectorAll(".view").forEach(el => el.classList.toggle("hidden", el.id !== `view-${view}`));
   document.querySelectorAll(".nav-item[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
-  $("pageHeading").textContent = ({ users: "Users", messages: "Messages", presets: "Recommended websites", settings: "Settings" })[view] || "Users";
+  $("pageHeading").textContent = ({ users: "Users", messages: "Messages", presets: "Recommended websites", ads: "Ad banners", settings: "Settings" })[view] || "Users";
   $("sidebar").classList.remove("open");
 }
 
@@ -262,6 +262,99 @@ $("closePresetBtn").addEventListener("click", closePresetModal);
 $("cancelPresetBtn").addEventListener("click", closePresetModal);
 $("presetModal").addEventListener("click", e => { if (e.target === $("presetModal")) closePresetModal(); });
 
+// ---- Ad banners (two fixed slots) ----
+const adDraft = {}; // slotId -> new image data URL chosen but not yet saved
+function isHttp(u) { return /^https?:\/\//i.test(String(u || "")); }
+function slotEl(id) { return document.querySelector(`.ad-slot-card[data-slot="${id}"]`); }
+function setPreview(card, src) {
+  const img = card.querySelector(".ad-preview-img");
+  img.classList.toggle("hidden", !src);
+  card.querySelector(".ad-preview-empty").classList.toggle("hidden", !!src);
+  if (src) img.src = src; else img.removeAttribute("src");
+}
+async function loadAds() {
+  for (const id of ["slot1", "slot2"]) {
+    const snap = await getDoc(doc(db, "ads", id));
+    const a = snap.exists() ? snap.data() : {};
+    const card = slotEl(id);
+    delete adDraft[id];
+    card.querySelector(".ad-file").value = "";
+    card.querySelector(".ad-image-url").value = a.imageUrl || "";
+    card.querySelector(".ad-link").value = a.link || "";
+    card.querySelector(".ad-title").value = a.title || "";
+    card.querySelector(".ad-active").checked = a.active !== false;
+    setPreview(card, a.imageData || (isHttp(a.imageUrl) ? a.imageUrl : ""));
+  }
+}
+// Resize and compress an uploaded image so it fits in a Firestore document (max ~900 KB).
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read the image."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("This file is not a valid image."));
+      img.onload = () => {
+        const maxW = 1200, scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        let q = 0.85, out = canvas.toDataURL("image/jpeg", q);
+        while (out.length > 900000 && q > 0.4) { q -= 0.1; out = canvas.toDataURL("image/jpeg", q); }
+        if (out.length > 900000) return reject(new Error("Image is too large. Please use a smaller image."));
+        resolve(out);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+document.querySelectorAll(".ad-slot-card").forEach(card => {
+  const id = card.dataset.slot;
+  card.querySelector(".ad-file").addEventListener("change", async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) return toast("Please choose an image file.", "error");
+    try {
+      adDraft[id] = await compressImage(file);
+      card.querySelector(".ad-image-url").value = "";
+      setPreview(card, adDraft[id]);
+    } catch (err) { toast(err.message, "error"); e.target.value = ""; }
+  });
+  card.querySelector(".ad-image-url").addEventListener("input", e => {
+    const u = e.target.value.trim();
+    if (isHttp(u)) { delete adDraft[id]; card.querySelector(".ad-file").value = ""; setPreview(card, u); }
+  });
+  card.querySelector(".ad-save").addEventListener("click", async () => {
+    const imageUrl = card.querySelector(".ad-image-url").value.trim();
+    let link = card.querySelector(".ad-link").value.trim();
+    if (link && !isHttp(link)) link = "https://" + link;
+    if (imageUrl && !isHttp(imageUrl)) return toast("Image URL must start with https://", "error");
+    const btn = card.querySelector(".ad-save"); btn.disabled = true;
+    try {
+      const existing = (await getDoc(doc(db, "ads", id))).data() || {};
+      const imageData = adDraft[id] ?? (imageUrl ? "" : (existing.imageData || ""));
+      if (!imageData && !imageUrl) { btn.disabled = false; return toast("Upload an image or enter an image URL.", "error"); }
+      await setDoc(doc(db, "ads", id), {
+        imageData, imageUrl: imageData ? "" : imageUrl, link,
+        title: card.querySelector(".ad-title").value.trim().slice(0, 100),
+        active: card.querySelector(".ad-active").checked,
+        updatedAt: serverTimestamp()
+      });
+      await loadAds();
+      toast("Banner saved. Users will see it on their dashboard.");
+    } catch (err) { toast(friendlyError(err), "error"); }
+    finally { btn.disabled = false; }
+  });
+  card.querySelector(".ad-clear").addEventListener("click", async () => {
+    if (!confirm("Remove this banner from all users' dashboards?")) return;
+    try { await deleteDoc(doc(db, "ads", id)); await loadAds(); toast("Banner removed."); }
+    catch (err) { toast(friendlyError(err), "error"); }
+  });
+});
+
 // ---- Contact settings ----
 async function loadContactSettings() {
   const snap = await getDoc(doc(db, "config", "contact"));
@@ -321,7 +414,7 @@ onAuthStateChanged(auth, async user => {
     $("adminEmail").textContent = user.email || "";
     $("adminAvatar").textContent = (name[0] || "A").toUpperCase();
     show("adminShell");
-    const r = await Promise.allSettled([loadUsers(), loadMessages(), loadPresets(), loadContactSettings()]);
+    const r = await Promise.allSettled([loadUsers(), loadMessages(), loadPresets(), loadAds(), loadContactSettings()]);
     const bad = r.find(x => x.status === "rejected");
     if (bad) { console.error(bad.reason); toast(friendlyError(bad.reason), "error"); }
   } catch (e) {
