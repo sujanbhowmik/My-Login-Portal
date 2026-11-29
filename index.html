@@ -103,12 +103,13 @@
         <section id="view-websites" class="view hidden">
           <div class="page-title-row"><div><span class="eyebrow">YOUR COLLECTION</span><h1>My websites</h1><p>Save and organize the login pages you use most.</p></div><button id="addSiteBtn" class="btn btn-primary" type="button">＋ Add website</button></div>
           <div class="toolbar"><div class="search-box"><span>⌕</span><input id="siteSearch" type="search" placeholder="Search websites..." aria-label="Search websites"></div><span id="resultCount" class="muted"></span></div>
-          <div id="allSiteGrid" class="site-grid"></div>
-          <div id="listEmpty" class="empty-state hidden"><div class="empty-illustration">⌕</div><h3>No matching websites</h3><p>Try another search or add a new website.</p></div>
-          <div id="listPresetSection" class="preset-section preset-section-bottom hidden">
+          <div id="listPresetSection" class="preset-section hidden">
             <div class="section-heading"><div><h2>Recommended by admin</h2><p>Available to everyone. Only the admin can change these.</p></div></div>
             <div id="allPresetGrid" class="site-grid"></div>
           </div>
+          <div id="ownSitesHeading" class="section-heading hidden"><div><h2>Your websites</h2><p>Websites you added. Only you can see these.</p></div></div>
+          <div id="allSiteGrid" class="site-grid"></div>
+          <div id="listEmpty" class="empty-state hidden"><div class="empty-illustration">⌕</div><h3>No matching websites</h3><p>Try another search or add a new website.</p></div>
         </section>
 
         <section id="view-settings" class="view hidden">
