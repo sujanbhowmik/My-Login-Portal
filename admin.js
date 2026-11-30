@@ -9,6 +9,7 @@ import {
   getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
+import { validUrl } from "./url-helper.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -237,17 +238,15 @@ async function removePreset(p) {
 $("presetForm").addEventListener("submit", async e => {
   e.preventDefault();
   const name = $("presetName").value.trim().slice(0, 60);
-  let url = $("presetUrl").value.trim();
+  const url = validUrl($("presetUrl").value);
   const note = $("presetNote").value.trim().slice(0, 100);
   const order = Math.min(999, Math.max(1, parseInt($("presetOrder").value, 10) || presets.length + 1));
   if (!name) return toast("Enter a website name.", "error");
-  if (!/^https?:\/\//i.test(url)) url = "https://" + url;
-  let parsed;
-  try { parsed = new URL(url); } catch { return toast("Enter a valid website address.", "error"); }
-  if (!["http:", "https:"].includes(parsed.protocol) || !parsed.hostname.includes(".")) return toast("Enter a valid website address.", "error");
+  if (!url) { $("presetUrl").focus(); return toast("Enter a valid website address, e.g. example.com/login", "error"); }
+  $("presetUrl").value = url;
   const btn = $("savePresetBtn"); btn.disabled = true;
   const id = $("presetId").value;
-  const payload = { name, url: parsed.href, note, order, updatedAt: serverTimestamp() };
+  const payload = { name, url, note, order, updatedAt: serverTimestamp() };
   try {
     if (id) await updateDoc(doc(db, "presetSites", id), payload);
     else await addDoc(collection(db, "presetSites"), { ...payload, createdAt: serverTimestamp() });
@@ -305,9 +304,9 @@ function adSlotCard(id, position) {
     <label>Upload image</label>
     <input type="file" class="ad-file" accept="image/*">
     <label>…or image URL</label>
-    <input type="text" class="ad-image-url" inputmode="url" placeholder="https://example.com/banner.jpg">
+    <input type="text" class="ad-image-url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="example.com/banner.jpg" data-auto-https>
     <label>Link when clicked <span class="muted">(optional)</span></label>
-    <input type="text" class="ad-link" inputmode="url" placeholder="https://advertiser-website.com">
+    <input type="text" class="ad-link" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="advertiser-website.com" data-auto-https>
     <label>Banner title <span class="muted">(for accessibility)</span></label>
     <input type="text" class="ad-title" maxlength="100" placeholder="e.g. 50% off this week">
     <div class="ad-slot-actions"><button type="button" class="btn btn-primary ad-save">Save banner</button><button type="button" class="btn btn-danger-soft ad-clear">Remove</button></div>`;
@@ -398,10 +397,12 @@ function wireAdCard(card, id) {
     if (isHttp(u)) { delete adDraft[id]; card.querySelector(".ad-file").value = ""; setPreview(card, u); }
   });
   card.querySelector(".ad-save").addEventListener("click", async () => {
-    const imageUrl = card.querySelector(".ad-image-url").value.trim();
-    let link = card.querySelector(".ad-link").value.trim();
-    if (link && !isHttp(link)) link = "https://" + link;
-    if (imageUrl && !isHttp(imageUrl)) return toast("Image URL must start with https://", "error");
+    const rawImage = card.querySelector(".ad-image-url").value.trim();
+    const rawLink = card.querySelector(".ad-link").value.trim();
+    const imageUrl = rawImage ? validUrl(rawImage) : "";
+    const link = rawLink ? validUrl(rawLink) : "";
+    if (rawImage && !imageUrl) return toast("Enter a valid image address, e.g. example.com/banner.jpg", "error");
+    if (rawLink && !link) return toast("Enter a valid link address, e.g. advertiser-website.com", "error");
     const existing = adData[id] || {};
     const imageData = adDraft[id] ?? (imageUrl ? "" : (existing.imageData || ""));
     if (!imageData && !imageUrl) return toast("Upload an image or enter an image URL.", "error");

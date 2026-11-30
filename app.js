@@ -15,6 +15,7 @@ import {
 import { firebaseConfig } from "./firebase-config.js";
 import { startNewsTicker, stopNewsTicker } from "./news-ticker.js";
 import { renderEmergencyContacts } from "./emergency-contacts.js";
+import { validUrl } from "./url-helper.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -490,13 +491,12 @@ $("contactForm").addEventListener("submit", async e => {
 $("siteForm").addEventListener("submit", async e => {
   e.preventDefault();
   const name = $("siteName").value.trim();
-  let url = $("siteUrl").value.trim();
+  const url = validUrl($("siteUrl").value);
   const note = $("siteNote").value.trim();
-  if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+  if (!url) { $("siteUrl").focus(); return toast("Please enter a valid website address, e.g. example.com/login", "error"); }
+  $("siteUrl").value = url;
   try {
-    const parsed = new URL(url);
-    if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Only HTTP and HTTPS website addresses are allowed.");
-    const payload = { name, url: parsed.href, note, updatedAt: serverTimestamp() };
+    const payload = { name, url, note, updatedAt: serverTimestamp() };
     const id = $("editSiteId").value;
     if (id) {
       await updateDoc(doc(db, "users", currentUser.uid, "sites", id), payload);
