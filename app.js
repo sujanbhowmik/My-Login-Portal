@@ -104,7 +104,10 @@ function hideApp() {
   sites = [];
   presets = [];
   ads = [];
-  $("adSection").innerHTML = "";
+  adStop();
+  $("adTrack").innerHTML = "";
+  $("adDots").innerHTML = "";
+  $("adSection").classList.add("hidden");
   $("homePresetGrid").innerHTML = "";
   $("allPresetGrid").innerHTML = "";
   $("homeSiteGrid").innerHTML = "";
@@ -125,37 +128,102 @@ async function loadSites() {
   sites = snap.docs.map(d => ({ id: d.id, ...d.data() }));
   renderSites();
 }
-// Ad banners set by the admin (three slots, shown in one row above the recommended websites).
+// Ad banners set by the admin (up to 10, shown as a slider above the recommended websites).
 function adImageSrc(ad) {
   if (typeof ad.imageData === "string" && ad.imageData.startsWith("data:image/")) return ad.imageData;
   if (isWebUrl(ad.imageUrl)) return ad.imageUrl;
   return "";
 }
 async function loadAds() {
-  const snaps = await Promise.all(["slot1", "slot2", "slot3"].map(id => getDoc(doc(db, "ads", id))));
-  ads = snaps.filter(s => s.exists()).map(s => ({ id: s.id, ...s.data() }))
-    .filter(a => a.active !== false && adImageSrc(a));
+  const snap = await getDocs(collection(db, "ads"));
+  const slotNo = id => parseInt(String(id).replace("slot", ""), 10) || 99;
+  ads = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+    .filter(a => a.active !== false && adImageSrc(a))
+    .sort((a, b) => slotNo(a.id) - slotNo(b.id))
+    .slice(0, 10);
   renderAds();
 }
+
+// ---- Banner slider: 3 banners visible, slides when there are more than 3 ----
+const AD_VISIBLE = 3;
+const AD_INTERVAL = 4000;
+const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+let adTimer = null, adPaused = false, adResume = null;
 function renderAds() {
-  const box = $("adSection");
-  box.innerHTML = "";
-  ads.forEach(ad => {
+  const box = $("adSection"), track = $("adTrack"), dots = $("adDots");
+  track.innerHTML = ""; dots.innerHTML = "";
+  ads.forEach((ad, i) => {
     const link = isWebUrl(ad.link);
     const el = document.createElement(link ? "a" : "div");
     el.className = "ad-banner";
+    el.setAttribute("role", "group");
+    el.setAttribute("aria-roledescription", "slide");
+    el.setAttribute("aria-label", `${i + 1} of ${ads.length}`);
     if (link) { el.href = ad.link; el.target = "_blank"; el.rel = "noopener noreferrer sponsored"; }
     const img = document.createElement("img");
-    img.src = adImageSrc(ad); img.alt = ad.title || "Advertisement"; img.loading = "lazy";
-    img.onerror = () => el.remove();
+    img.src = adImageSrc(ad); img.alt = ad.title || "Advertisement"; img.loading = i < AD_VISIBLE ? "eager" : "lazy";
+    img.onerror = () => { el.remove(); };
     const tag = document.createElement("span"); tag.className = "ad-tag"; tag.textContent = "Ad";
     el.append(img, tag);
-    box.append(el);
+    track.append(el);
   });
-  // Always size banners as in a 3-column row; with fewer banners they stay the same size, centred.
-  box.style.setProperty("--ad-count", Math.max(1, ads.length));
+  const sliding = ads.length > AD_VISIBLE;
+  box.style.setProperty("--ad-count", Math.min(AD_VISIBLE, Math.max(1, ads.length)));
+  box.classList.toggle("is-sliding", sliding);
   box.classList.toggle("hidden", ads.length === 0);
+  if (sliding) {
+    for (let i = 0; i <= ads.length - AD_VISIBLE; i++) {
+      const dot = document.createElement("button");
+      dot.type = "button"; dot.className = "ad-dot"; dot.setAttribute("aria-label", `Go to banner ${i + 1}`);
+      dot.addEventListener("click", () => { adGoTo(i); adRestart(); });
+      dots.append(dot);
+    }
+  }
+  track.scrollLeft = 0;
+  adUpdateDots();
+  adRestart();
 }
+function adStep() {
+  const track = $("adTrack"), first = track.children[0];
+  if (!first) return 0;
+  const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+  return first.getBoundingClientRect().width + gap;
+}
+function adIndex() { const s = adStep(); return s ? Math.round($("adTrack").scrollLeft / s) : 0; }
+function adMax() { return Math.max(0, $("adTrack").children.length - AD_VISIBLE); }
+function adGoTo(i) {
+  const max = adMax();
+  if (i > max) i = 0;
+  if (i < 0) i = max;
+  $("adTrack").scrollTo({ left: i * adStep(), behavior: reduceMotion ? "auto" : "smooth" });
+}
+function adUpdateDots() {
+  const i = adIndex();
+  [...$("adDots").children].forEach((d, n) => { d.classList.toggle("active", n === i); d.setAttribute("aria-current", n === i ? "true" : "false"); });
+}
+function adStop() { clearInterval(adTimer); adTimer = null; }
+function adRestart() {
+  adStop();
+  if (reduceMotion || ads.length <= AD_VISIBLE) return;
+  adTimer = setInterval(() => { if (!adPaused && !document.hidden) adGoTo(adIndex() + 1); }, AD_INTERVAL);
+}
+function adPause(ms) {
+  adPaused = true; clearTimeout(adResume);
+  if (ms) adResume = setTimeout(() => { adPaused = false; }, ms);
+}
+(function setupAdSlider() {
+  const box = $("adSection"), track = $("adTrack");
+  $("adPrev").addEventListener("click", () => { adGoTo(adIndex() - 1); adRestart(); });
+  $("adNext").addEventListener("click", () => { adGoTo(adIndex() + 1); adRestart(); });
+  let raf = 0;
+  track.addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(adUpdateDots); }, { passive: true });
+  box.addEventListener("mouseenter", () => adPause());
+  box.addEventListener("mouseleave", () => { adPaused = false; });
+  box.addEventListener("focusin", () => adPause());
+  box.addEventListener("focusout", () => { adPaused = false; });
+  track.addEventListener("touchstart", () => adPause(6000), { passive: true });
+  window.addEventListener("resize", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => adGoTo(adIndex())); });
+})();
 
 // Websites added by the admin for every user (read-only for users).
 async function loadPresets() {

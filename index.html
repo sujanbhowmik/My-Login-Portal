@@ -82,7 +82,12 @@
 
       <main class="content">
         <section id="view-home" class="view">
-          <div id="adSection" class="ad-row hidden" aria-label="Advertisements"></div>
+          <div id="adSection" class="ad-slider hidden" role="region" aria-roledescription="carousel" aria-label="Advertisements">
+            <div id="adTrack" class="ad-track"></div>
+            <button id="adPrev" class="ad-nav ad-prev" type="button" aria-label="Previous banner">‹</button>
+            <button id="adNext" class="ad-nav ad-next" type="button" aria-label="Next banner">›</button>
+            <div id="adDots" class="ad-dots"></div>
+          </div>
           <div id="homePresetSection" class="preset-section preset-top hidden" aria-label="Recommended websites">
             <div id="homePresetGrid" class="preset-grid"></div>
           </div>
