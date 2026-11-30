@@ -185,7 +185,7 @@
       <form id="siteForm">
         <input id="editSiteId" type="hidden">
         <label for="siteName">Website name</label><input id="siteName" type="text" maxlength="60" placeholder="e.g. My Admin Panel" required>
-        <label for="siteUrl">Website URL</label><input id="siteUrl" type="url" placeholder="https://example.com/login" required>
+        <label for="siteUrl">Website URL</label><input id="siteUrl" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" maxlength="2000" placeholder="example.com/login" data-auto-https required aria-describedby="siteUrlHint"><small id="siteUrlHint" class="field-hint">https:// is added automatically</small>
         <label for="siteNote">Short note <span class="muted">(optional)</span></label><input id="siteNote" type="text" maxlength="100" placeholder="e.g. Company website admin">
         <div class="modal-actions"><button id="cancelModalBtn" class="btn btn-secondary" type="button">Cancel</button><button id="saveSiteBtn" class="btn btn-primary" type="submit">Save website</button></div>
       </form>

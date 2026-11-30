@@ -126,3 +126,4 @@ html[data-text-size=small]{--fs:.9}html[data-text-size=large]{--fs:1.2}html{font
 .emg-toggle{display:block;margin:10px auto 0;border:1px solid var(--line);background:#fff;color:#4b566b;border-radius:999px;padding:7px 18px;font:600 calc(13px*var(--fs)) 'Hind Siliguri','DM Sans',sans-serif}
 .emg-toggle:hover{border-color:#cbd2ff;color:var(--primary)}
 @media(max-width:700px){.emg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.emg-btn{padding:8px 9px;gap:8px;min-height:54px;border-radius:12px}.emg-icon{width:30px;height:30px;font-size:14px}.emg-name{font-size:calc(12px*var(--fs))}.emg-number{font-size:calc(16px*var(--fs))}.emg-hint{display:none}}
+.field-hint{display:block;margin:-6px 0 10px;font-size:calc(11px*var(--fs));color:var(--muted)}

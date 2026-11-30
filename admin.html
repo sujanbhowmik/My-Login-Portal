@@ -172,7 +172,7 @@
       <form id="presetForm">
         <input id="presetId" type="hidden">
         <label for="presetName">Website name</label><input id="presetName" type="text" maxlength="60" placeholder="e.g. Company Email" required>
-        <label for="presetUrl">Website URL</label><input id="presetUrl" type="text" inputmode="url" maxlength="2000" placeholder="https://example.com/login" required>
+        <label for="presetUrl">Website URL</label><input id="presetUrl" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="2000" placeholder="example.com/login" data-auto-https required><small class="field-hint">https:// is added automatically</small>
         <label for="presetNote">Short note <span class="muted">(optional)</span></label><input id="presetNote" type="text" maxlength="100" placeholder="e.g. Official webmail login">
         <label for="presetOrder">Display order <span class="muted">(1 = first)</span></label><input id="presetOrder" type="number" min="1" max="999" step="1" placeholder="1">
         <div class="modal-actions"><button id="cancelPresetBtn" class="btn btn-secondary" type="button">Cancel</button><button id="savePresetBtn" class="btn btn-primary" type="submit">Save website</button></div>
