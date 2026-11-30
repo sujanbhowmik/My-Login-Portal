@@ -262,8 +262,11 @@ $("closePresetBtn").addEventListener("click", closePresetModal);
 $("cancelPresetBtn").addEventListener("click", closePresetModal);
 $("presetModal").addEventListener("click", e => { if (e.target === $("presetModal")) closePresetModal(); });
 
-// ---- Ad banners (two fixed slots) ----
-const adDraft = {}; // slotId -> new image data URL chosen but not yet saved
+// ---- Ad banners (up to 10 slots: slot1 … slot10, shown in slot order) ----
+const AD_SLOTS = Array.from({ length: 10 }, (_, i) => `slot${i + 1}`);
+const adDraft = {};   // slotId -> new image data URL chosen but not yet saved
+let adData = {};      // slotId -> saved banner data
+let adOpen = new Set(); // slots shown in the editor (saved ones + newly added)
 function isHttp(u) { return /^https?:\/\//i.test(String(u || "")); }
 function slotEl(id) { return document.querySelector(`.ad-slot-card[data-slot="${id}"]`); }
 function setPreview(card, src) {
@@ -273,19 +276,60 @@ function setPreview(card, src) {
   if (src) img.src = src; else img.removeAttribute("src");
 }
 async function loadAds() {
-  for (const id of ["slot1", "slot2", "slot3"]) {
-    const snap = await getDoc(doc(db, "ads", id));
-    const a = snap.exists() ? snap.data() : {};
-    const card = slotEl(id);
-    delete adDraft[id];
-    card.querySelector(".ad-file").value = "";
-    card.querySelector(".ad-image-url").value = a.imageUrl || "";
-    card.querySelector(".ad-link").value = a.link || "";
-    card.querySelector(".ad-title").value = a.title || "";
-    card.querySelector(".ad-active").checked = a.active !== false;
-    setPreview(card, a.imageData || (isHttp(a.imageUrl) ? a.imageUrl : ""));
-  }
+  const snap = await getDocs(collection(db, "ads"));
+  adData = {};
+  snap.docs.forEach(d => { if (AD_SLOTS.includes(d.id)) adData[d.id] = d.data(); });
+  adOpen = new Set(Object.keys(adData));
+  Object.keys(adDraft).forEach(k => delete adDraft[k]);
+  renderAdSlots();
 }
+function renderAdSlots() {
+  const box = $("adSlots");
+  box.innerHTML = "";
+  const open = AD_SLOTS.filter(id => adOpen.has(id));
+  open.forEach((id, n) => box.append(adSlotCard(id, n + 1)));
+  const saved = Object.keys(adData).length;
+  $("adsEmpty").classList.toggle("hidden", open.length > 0);
+  $("addAdBtn").disabled = open.length >= AD_SLOTS.length;
+  $("addAdBtn").textContent = open.length >= AD_SLOTS.length ? "Maximum 10 banners" : "＋ Add banner";
+  $("adCount").textContent = `${saved} of 10 banners saved${saved > 3 ? " · slider is on" : ""}`;
+}
+function adSlotCard(id, position) {
+  const a = adData[id] || {};
+  const card = document.createElement("article");
+  card.className = "settings-card ad-slot-card"; card.dataset.slot = id;
+  card.innerHTML = `
+    <div class="settings-card-head"><div><h2>Banner ${position}${adData[id] ? "" : ' <span class="muted">(new)</span>'}</h2><p>675 × 450 px · any image type</p></div>
+      <label class="switch"><input type="checkbox" class="ad-active"><span></span> Show</label></div>
+    <div class="ad-preview"><img class="ad-preview-img hidden" alt=""><span class="ad-preview-empty">No image</span></div>
+    <label>Upload image</label>
+    <input type="file" class="ad-file" accept="image/*">
+    <label>…or image URL</label>
+    <input type="text" class="ad-image-url" inputmode="url" placeholder="https://example.com/banner.jpg">
+    <label>Link when clicked <span class="muted">(optional)</span></label>
+    <input type="text" class="ad-link" inputmode="url" placeholder="https://advertiser-website.com">
+    <label>Banner title <span class="muted">(for accessibility)</span></label>
+    <input type="text" class="ad-title" maxlength="100" placeholder="e.g. 50% off this week">
+    <div class="ad-slot-actions"><button type="button" class="btn btn-primary ad-save">Save banner</button><button type="button" class="btn btn-danger-soft ad-clear">Remove</button></div>`;
+  card.querySelector(".ad-active").checked = a.active !== false;
+  card.querySelector(".ad-image-url").value = a.imageUrl || "";
+  card.querySelector(".ad-link").value = a.link || "";
+  card.querySelector(".ad-title").value = a.title || "";
+  setPreview(card, adDraft[id] || a.imageData || (isHttp(a.imageUrl) ? a.imageUrl : ""));
+  wireAdCard(card, id);
+  return card;
+}
+function addBannerSlot() {
+  const free = AD_SLOTS.find(id => !adOpen.has(id));
+  if (!free) return toast("You can add up to 10 banners.", "error");
+  adOpen.add(free);
+  renderAdSlots();
+  const card = slotEl(free);
+  card?.scrollIntoView({ behavior: "smooth", block: "center" });
+  card?.querySelector(".ad-file").focus();
+}
+$("addAdBtn").addEventListener("click", addBannerSlot);
+$("emptyAddAdBtn").addEventListener("click", addBannerSlot);
 // Prepare an uploaded image for a Firestore document (max ~900 KB).
 // GIFs/SVGs (up to ~650 KB) and other files under ~220 KB are kept exactly as uploaded (animated GIFs keep moving);
 // larger ones are resized to 1000 px wide (sharp at the size banners are shown, even on high-density screens) and compressed.
@@ -338,8 +382,7 @@ function compressImage(src) {
       img.src = src;
   });
 }
-document.querySelectorAll(".ad-slot-card").forEach(card => {
-  const id = card.dataset.slot;
+function wireAdCard(card, id) {
   card.querySelector(".ad-file").addEventListener("change", async e => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -359,11 +402,11 @@ document.querySelectorAll(".ad-slot-card").forEach(card => {
     let link = card.querySelector(".ad-link").value.trim();
     if (link && !isHttp(link)) link = "https://" + link;
     if (imageUrl && !isHttp(imageUrl)) return toast("Image URL must start with https://", "error");
+    const existing = adData[id] || {};
+    const imageData = adDraft[id] ?? (imageUrl ? "" : (existing.imageData || ""));
+    if (!imageData && !imageUrl) return toast("Upload an image or enter an image URL.", "error");
     const btn = card.querySelector(".ad-save"); btn.disabled = true;
     try {
-      const existing = (await getDoc(doc(db, "ads", id))).data() || {};
-      const imageData = adDraft[id] ?? (imageUrl ? "" : (existing.imageData || ""));
-      if (!imageData && !imageUrl) { btn.disabled = false; return toast("Upload an image or enter an image URL.", "error"); }
       await setDoc(doc(db, "ads", id), {
         imageData, imageUrl: imageData ? "" : imageUrl, link,
         title: card.querySelector(".ad-title").value.trim().slice(0, 100),
@@ -372,15 +415,15 @@ document.querySelectorAll(".ad-slot-card").forEach(card => {
       });
       await loadAds();
       toast("Banner saved. Users will see it on their dashboard.");
-    } catch (err) { toast(friendlyError(err), "error"); }
-    finally { btn.disabled = false; }
+    } catch (err) { toast(friendlyError(err), "error"); btn.disabled = false; }
   });
   card.querySelector(".ad-clear").addEventListener("click", async () => {
+    if (!adData[id]) { delete adDraft[id]; adOpen.delete(id); renderAdSlots(); return; }
     if (!confirm("Remove this banner from all users' dashboards?")) return;
     try { await deleteDoc(doc(db, "ads", id)); await loadAds(); toast("Banner removed."); }
     catch (err) { toast(friendlyError(err), "error"); }
   });
-});
+}
 
 // ---- Contact settings ----
 async function loadContactSettings() {
