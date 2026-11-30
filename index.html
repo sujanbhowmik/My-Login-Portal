@@ -95,6 +95,38 @@
             <div id="emergencyGrid" class="emg-grid"></div>
             <button id="emergencyToggle" class="emg-toggle" type="button" aria-controls="emergencyGrid" aria-expanded="false">সব দেখুন</button>
           </section>
+          <section class="tool-section" aria-labelledby="papersTitle" lang="bn">
+            <div class="emg-head"><h2 id="papersTitle"><span class="emg-head-icon tool-icon-blue" aria-hidden="true">📰</span> বাংলাদেশের পত্রিকা</h2><span class="emg-hint">তালিকা থেকে বেছে "দেখুন" চাপুন</span></div>
+            <div class="paper-grid">
+              <div class="paper-card">
+                <label for="printPaperSelect">প্রিন্ট পত্রিকা</label>
+                <div class="paper-row">
+                  <select id="printPaperSelect"><option value="">পত্রিকা বেছে নিন…</option></select>
+                  <button id="printPaperBtn" class="paper-btn" type="button">দেখুন ↗</button>
+                </div>
+              </div>
+              <div class="paper-card">
+                <label for="onlinePaperSelect">অনলাইন নিউজ পোর্টাল</label>
+                <div class="paper-row">
+                  <select id="onlinePaperSelect"><option value="">নিউজ পোর্টাল বেছে নিন…</option></select>
+                  <button id="onlinePaperBtn" class="paper-btn" type="button">দেখুন ↗</button>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="tool-section" aria-labelledby="videoTitle" lang="bn">
+            <div class="emg-head"><h2 id="videoTitle"><span class="emg-head-icon tool-icon-purple" aria-hidden="true">⬇</span> ভিডিও ডাউনলোড</h2><span class="emg-hint">সরাসরি ভিডিও ফাইলের লিঙ্ক (.mp4, .webm ইত্যাদি)</span></div>
+            <div class="paper-card video-card">
+              <label for="videoUrl">ভিডিওর লিঙ্ক</label>
+              <div class="paper-row">
+                <input id="videoUrl" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="ভিডিওর লিঙ্ক এখানে পেস্ট করুন" data-auto-https>
+                <button id="videoPasteBtn" class="paper-btn paper-btn-light" type="button" title="ক্লিপবোর্ড থেকে পেস্ট">📋 পেস্ট</button>
+                <button id="videoDownloadBtn" class="paper-btn video-btn" type="button">ডাউনলোড</button>
+              </div>
+              <div id="videoProgress" class="video-progress hidden" aria-hidden="true"><span></span></div>
+              <p id="videoStatus" class="video-status hidden" role="status" aria-live="polite"></p>
+            </div>
+          </section>
           <div id="adSection" class="ad-slider hidden" role="region" aria-roledescription="carousel" aria-label="Advertisements">
             <div id="adTrack" class="ad-track"></div>
             <button id="adPrev" class="ad-nav ad-prev" type="button" aria-label="Previous banner">‹</button>

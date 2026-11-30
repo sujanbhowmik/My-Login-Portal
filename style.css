@@ -127,3 +127,21 @@ html[data-text-size=small]{--fs:.9}html[data-text-size=large]{--fs:1.2}html{font
 .emg-toggle:hover{border-color:#cbd2ff;color:var(--primary)}
 @media(max-width:700px){.emg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.emg-btn{padding:8px 9px;gap:8px;min-height:54px;border-radius:12px}.emg-icon{width:30px;height:30px;font-size:14px}.emg-name{font-size:calc(12px*var(--fs))}.emg-number{font-size:calc(16px*var(--fs))}.emg-hint{display:none}}
 .field-hint{display:block;margin:-6px 0 10px;font-size:calc(11px*var(--fs));color:var(--muted)}
+/* বাংলাদেশের পত্রিকা + ভিডিও ডাউনলোড */
+.tool-section{margin:0 0 22px;font-family:'Hind Siliguri','DM Sans',sans-serif}
+.tool-icon-blue{background:#dbeafe;color:#1d4ed8}.tool-icon-purple{background:#ede9fe;color:#6d28d9}
+.paper-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.paper-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.paper-card label{display:block;font-size:calc(13px*var(--fs));font-weight:700;color:#3d475b;margin:0 0 7px}
+.paper-row{display:flex;gap:8px;align-items:stretch}
+.paper-row select,.paper-row input{flex:1;min-width:0;height:42px;border:1px solid #e1e6ef;border-radius:10px;padding:0 12px;font:500 calc(14px*var(--fs)) 'Hind Siliguri','DM Sans',sans-serif;color:var(--ink);background:#fff;outline:none}
+.paper-row select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7280' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:32px}
+.paper-row select:focus,.paper-row input:focus{border-color:#8795f0;box-shadow:0 0 0 3px rgba(82,104,232,.12)}
+.paper-btn{flex-shrink:0;height:42px;border:0;border-radius:10px;padding:0 16px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font:700 calc(14px*var(--fs)) 'Hind Siliguri','DM Sans',sans-serif;cursor:pointer;box-shadow:0 6px 14px -6px rgba(37,99,235,.6);white-space:nowrap}
+.paper-btn:hover{filter:brightness(1.07)}.paper-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.paper-btn-light{background:#f1f4fa;color:#4b566b;box-shadow:none}
+.video-btn{background:linear-gradient(135deg,#7c3aed,#6d28d9);box-shadow:0 6px 14px -6px rgba(124,58,237,.6)}
+.video-progress{height:6px;border-radius:999px;background:#ede9fe;margin-top:10px;overflow:hidden}.video-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#7c3aed,#a855f7);transition:width .2s}
+.video-status{margin:9px 0 0;font-size:calc(13px*var(--fs));line-height:1.5;color:#4b566b}
+.video-status.error{color:#b91c1c}.video-status.success{color:#15803d}.video-status.info{color:#1d4ed8}
+@media(max-width:700px){.paper-grid{grid-template-columns:1fr;gap:10px}.paper-card{padding:11px 12px}.video-card .paper-row{flex-wrap:wrap}.video-card .paper-row input{flex-basis:100%}.video-card .paper-btn{flex:1}}
