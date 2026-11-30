@@ -13,6 +13,7 @@ import {
   query, orderBy, where, serverTimestamp, setDoc, getDoc
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
+import { startNewsTicker, stopNewsTicker } from "./news-ticker.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -84,6 +85,7 @@ function switchView(view) {
   if (view === "settings") fillSettings();
 }
 function showApp(user) {
+  startNewsTicker();
   $("authScreen").classList.add("hidden");
   $("appShell").classList.remove("hidden");
   const name = user.displayName || (user.email || "User").split("@")[0];
@@ -97,6 +99,7 @@ function showApp(user) {
   switchView("home");
 }
 function hideApp() {
+  stopNewsTicker();
   $("appShell").classList.add("hidden");
   $("authScreen").classList.remove("hidden");
   $("contactModal").classList.add("hidden");

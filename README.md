@@ -100,3 +100,9 @@ In **admin.html → Recommended sites** the admin can add, edit, reorder (displa
 ## Ad banners
 
 In **admin.html → Ad banners** the admin manages up to 10 banners shown as a slider (3 visible at a time on mobile and desktop, auto-slides every 4 seconds when there are more than 3, with arrows, dots and swipe) at the top of every user's dashboard (above the recommended websites), marked "Ad". For each banner: upload any type of image (JPG, PNG, GIF, WEBP, SVG, BMP, AVIF…; GIF/SVG files up to ~650 KB and other files under ~220 KB are kept as-is so animated GIFs keep moving; larger ones are resized to 1000 px wide and compressed; stored in Firestore — no Firebase Storage needed) or paste an image URL, set an optional click-through link and title, and switch it on/off. Banner size: **675 × 450 px**. Requires the latest `firestore.rules` (the `ads` rule).
+
+## Bangla news ticker
+
+A scrolling ticker under the top bar of the user panel shows the latest **Google News Bangla** (Bangladesh edition) headlines, each linking to the full story in a new tab. Hovering (or keyboard focus) pauses it; users who prefer reduced motion get a still, swipeable line instead.
+
+Google News RSS can't be read directly by a web page, so `news-ticker.js` fetches it through free public feed services (rss2json.com, then allorigins.win, then codetabs.com as backups). Headlines are cached in the browser for 15 minutes and refreshed every 15 minutes. If every service is down, the last saved headlines are shown, or the ticker hides itself.
