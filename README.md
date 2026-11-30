@@ -106,3 +106,7 @@ In **admin.html → Ad banners** the admin manages up to 10 banners shown as a s
 A scrolling ticker under the top bar of the user panel shows the latest **Google News Bangla** (Bangladesh edition) headlines, each linking to the full story in a new tab. Hovering (or keyboard focus) pauses it; users who prefer reduced motion get a still, swipeable line instead.
 
 Google News RSS can't be read directly by a web page, so `news-ticker.js` fetches it through free public feed services (rss2json.com, then allorigins.win, then codetabs.com as backups). Headlines are cached in the browser for 15 minutes and refreshed every 15 minutes. If every service is down, the last saved headlines are shown, or the ticker hides itself.
+
+## জরুরি যোগাযোগ (emergency contacts)
+
+Below the news ticker, the user dashboard shows 22 Bangladesh emergency and government hotlines as tap-to-call buttons (`tel:` links). 999 is highlighted in red. The first 8 are shown; "সব দেখুন" reveals the rest (remembered per browser). To change names or numbers, edit `emergency-contacts.js`: `number` is what users see, `tel` is what the phone dials.

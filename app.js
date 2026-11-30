@@ -14,6 +14,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 import { startNewsTicker, stopNewsTicker } from "./news-ticker.js";
+import { renderEmergencyContacts } from "./emergency-contacts.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -86,6 +87,7 @@ function switchView(view) {
 }
 function showApp(user) {
   startNewsTicker();
+  renderEmergencyContacts();
   $("authScreen").classList.add("hidden");
   $("appShell").classList.remove("hidden");
   const name = user.displayName || (user.email || "User").split("@")[0];
