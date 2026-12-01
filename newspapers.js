@@ -1,5 +1,43 @@
-// বাংলাদেশের পত্রিকা — pick a newspaper or news portal from a list and open it.
+// টিভি ও পত্রিকা — pick a TV channel, newspaper or news portal from a list and open it.
 // To add or change a paper, edit the lists below: [name shown, website address].
+
+export const TV_CHANNELS = [
+  { group: "সরকারি", items: [
+    ["বিটিভি (বাংলাদেশ টেলিভিশন)", "https://www.btv.gov.bd"]
+  ]},
+  { group: "সংবাদভিত্তিক", items: [
+    ["সময় টিভি", "https://www.somoynews.tv"],
+    ["যমুনা টিভি", "https://jamuna.tv"],
+    ["একাত্তর টিভি", "https://ekattor.tv"],
+    ["চ্যানেল ২৪", "https://www.channel24bd.tv"],
+    ["ইনডিপেনডেন্ট টিভি", "https://www.itvbd.com"],
+    ["এটিএন নিউজ", "https://www.atnnewstv.com"],
+    ["ডিবিসি নিউজ", "https://dbcnews.tv"],
+    ["নিউজ২৪", "https://www.news24bd.tv"],
+    ["এখন টিভি", "https://www.ekhon.tv"]
+  ]},
+  { group: "বিনোদন ও সাধারণ", items: [
+    ["এটিএন বাংলা", "https://www.atnbangla.tv"],
+    ["চ্যানেল আই", "https://www.channelionline.com"],
+    ["একুশে টিভি", "https://www.ekushey-tv.com"],
+    ["এনটিভি", "https://www.ntvbd.com"],
+    ["আরটিভি", "https://www.rtvonline.com"],
+    ["বৈশাখী টিভি", "https://www.boishakhitv.com"],
+    ["বাংলাভিশন", "https://www.banglavision.tv"],
+    ["দেশ টিভি", "https://www.desh.tv"],
+    ["মাছরাঙা টিভি", "https://www.maasranga.tv"],
+    ["মাই টিভি", "https://www.mytvbd.tv"],
+    ["মোহনা টিভি", "https://www.mohona.tv"],
+    ["এশিয়ান টিভি", "https://www.asiantvonline.com"],
+    ["এসএ টিভি", "https://www.satv.tv"],
+    ["দীপ্ত টিভি", "https://www.deeptotv.com"],
+    ["বাংলা টিভি", "https://www.banglatv.tv"]
+  ]},
+  { group: "খেলা ও সিনেমা", items: [
+    ["টি স্পোর্টস", "https://www.tsports.com"],
+    ["বিজয় টিভি", "https://bijoy.tv"]
+  ]}
+];
 
 export const PRINT_PAPERS = [
   { group: "বাংলা দৈনিক", items: [
@@ -71,20 +109,6 @@ export const ONLINE_PORTALS = [
     ["ইউএনবি", "https://unb.com.bd/bangla"],
     ["বিবিসি বাংলা", "https://www.bbc.com/bengali"],
     ["ডয়চে ভেলে বাংলা", "https://www.dw.com/bn"]
-  ]},
-  { group: "টিভি চ্যানেলের নিউজ সাইট", items: [
-    ["সময় টিভি", "https://www.somoynews.tv"],
-    ["যমুনা টিভি", "https://jamuna.tv"],
-    ["চ্যানেল ২৪", "https://www.channel24bd.tv"],
-    ["একাত্তর টিভি", "https://ekattor.tv"],
-    ["এখন টিভি", "https://www.ekhon.tv"],
-    ["ইনডিপেনডেন্ট টিভি", "https://www.independent24.com"],
-    ["নিউজ২৪", "https://www.news24bd.tv"],
-    ["এনটিভি", "https://www.ntvbd.com"],
-    ["আরটিভি", "https://www.rtvonline.com"],
-    ["চ্যানেল আই", "https://www.channelionline.com"],
-    ["ডিবিসি নিউজ", "https://dbcnews.tv"],
-    ["বাংলাভিশন", "https://www.banglavision.tv"]
   ]}
 ];
 
@@ -120,6 +144,7 @@ function setup(selectId, btnId, groups, key) {
 }
 
 export function renderNewspapers() {
+  setup("tvSelect", "tvBtn", TV_CHANNELS, "tv");
   setup("printPaperSelect", "printPaperBtn", PRINT_PAPERS, "print");
   setup("onlinePaperSelect", "onlinePaperBtn", ONLINE_PORTALS, "online");
 }

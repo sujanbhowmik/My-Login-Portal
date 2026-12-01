@@ -1,6 +1,7 @@
 // ভিডিও ডাউনলোড — paste a video link and save it.
-// Works for direct video file links (…/video.mp4, .webm, .mov, …). This is a static website with no
-// server, so videos on YouTube, Facebook, TikTok and similar sites can't be downloaded here.
+// Direct video file links (…/video.mp4, .webm, .mov, …) are downloaded here. Links from YouTube,
+// Facebook, TikTok and other sites are handed to SaveFrom.net in a new tab, because this static website
+// has no server to fetch them.
 import { validUrl } from "./url-helper.js";
 
 const VIDEO_EXT = /\.(mp4|m4v|webm|mov|mkv|avi|3gp|ogv|ogg|flv|wmv|mpg|mpeg)(?:$|[?#])/i;
@@ -15,6 +16,7 @@ const PLATFORMS = [
   [/(^|\.)dailymotion\.com$/i, "Dailymotion"],
   [/(^|\.)(likee\.video|snapchat\.com|threads\.net|linkedin\.com|reddit\.com|pinterest\.com)$/i, "এই সাইট"]
 ];
+const SAVEFROM = "https://en.savefrom.net/#url=";
 const MAX_IN_BROWSER = 1024 * 1024 * 1024; // 1 GB: larger files open directly instead
 
 const $ = id => document.getElementById(id);
@@ -99,24 +101,27 @@ async function download(url) {
   }
 }
 
-function handle() {
+function openSaveFrom(url, why = "") {
+  progress(null);
+  window.open(SAVEFROM + encodeURIComponent(url), "_blank", "noopener,noreferrer");
+  status(`${why}SaveFrom.net নতুন ট্যাবে খোলা হয়েছে। সেখানে ভিডিওর মান (যেমন 720p) বেছে "Download" চাপুন। ট্যাব না খুললে ব্রাউজারে পপ-আপের অনুমতি দিন।`, "info");
+}
+
+function readUrl() {
   const raw = $("videoUrl").value.trim();
-  if (!raw) { status("ভিডিওর লিঙ্ক পেস্ট করুন।", "error"); $("videoUrl").focus(); return; }
+  if (!raw) { status("ভিডিওর লিঙ্ক পেস্ট করুন।", "error"); $("videoUrl").focus(); return null; }
   const url = validUrl(raw);
-  if (!url) { status("লিঙ্কটি সঠিক নয়। পুরো লিঙ্ক কপি করে পেস্ট করুন।", "error"); return; }
+  if (!url) { status("লিঙ্কটি সঠিক নয়। পুরো লিঙ্ক কপি করে পেস্ট করুন।", "error"); return null; }
   $("videoUrl").value = url;
-  const host = new URL(url).hostname;
-  const platform = PLATFORMS.find(([re]) => re.test(host));
-  if (platform) {
-    progress(null);
-    status(`${platform[1]}-এর ভিডিও এখান থেকে ডাউনলোড করা যায় না। এটি সার্ভারবিহীন ওয়েবসাইট, আর এই সাইটগুলো সরাসরি ভিডিও ফাইল দেয় না। সংশ্লিষ্ট অ্যাপে "Download" বা "Save" অপশন থাকলে সেটি ব্যবহার করুন।`, "error");
-    return;
-  }
-  if (STREAM_EXT.test(url)) {
-    progress(null);
-    status("এটি লাইভ/স্ট্রিমিং লিঙ্ক (.m3u8 / .mpd), একটি ফাইল নয়, তাই সরাসরি ডাউনলোড করা যায় না।", "error");
-    return;
-  }
+  return url;
+}
+
+function handle() {
+  const url = readUrl();
+  if (!url) return;
+  const platform = PLATFORMS.find(([re]) => re.test(new URL(url).hostname));
+  if (platform) { openSaveFrom(url, `${platform[1]}-এর ভিডিও: `); return; }
+  if (STREAM_EXT.test(url)) { openSaveFrom(url, "এটি স্ট্রিমিং লিঙ্ক: "); return; }
   download(url);
 }
 
@@ -125,6 +130,7 @@ export function setupVideoDownloader() {
   if (!btn || btn.dataset.ready) return;
   btn.dataset.ready = "1";
   btn.addEventListener("click", handle);
+  $("videoSaveFromBtn")?.addEventListener("click", () => { const url = readUrl(); if (url) openSaveFrom(url); });
   $("videoUrl").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); handle(); } });
   $("videoPasteBtn")?.addEventListener("click", async () => {
     try {

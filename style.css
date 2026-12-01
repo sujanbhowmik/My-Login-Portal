@@ -130,7 +130,7 @@ html[data-text-size=small]{--fs:.9}html[data-text-size=large]{--fs:1.2}html{font
 /* বাংলাদেশের পত্রিকা + ভিডিও ডাউনলোড */
 .tool-section{margin:0 0 22px;font-family:'Hind Siliguri','DM Sans',sans-serif}
 .tool-icon-blue{background:#dbeafe;color:#1d4ed8}.tool-icon-purple{background:#ede9fe;color:#6d28d9}
-.paper-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.paper-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .paper-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .paper-card label{display:block;font-size:calc(13px*var(--fs));font-weight:700;color:#3d475b;margin:0 0 7px}
 .paper-row{display:flex;gap:8px;align-items:stretch}
@@ -143,5 +143,10 @@ html[data-text-size=small]{--fs:.9}html[data-text-size=large]{--fs:1.2}html{font
 .video-btn{background:linear-gradient(135deg,#7c3aed,#6d28d9);box-shadow:0 6px 14px -6px rgba(124,58,237,.6)}
 .video-progress{height:6px;border-radius:999px;background:#ede9fe;margin-top:10px;overflow:hidden}.video-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#7c3aed,#a855f7);transition:width .2s}
 .video-status{margin:9px 0 0;font-size:calc(13px*var(--fs));line-height:1.5;color:#4b566b}
+.video-alt{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.video-alt span{font-size:calc(12px*var(--fs));color:#6b7488}
+.video-alt-btn{background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 6px 14px -6px rgba(22,163,74,.55)}
+.video-note{margin:10px 0 0;font-size:calc(11.5px*var(--fs));color:#8a93a6;line-height:1.5}
 .video-status.error{color:#b91c1c}.video-status.success{color:#15803d}.video-status.info{color:#1d4ed8}
-@media(max-width:700px){.paper-grid{grid-template-columns:1fr;gap:10px}.paper-card{padding:11px 12px}.video-card .paper-row{flex-wrap:wrap}.video-card .paper-row input{flex-basis:100%}.video-card .paper-btn{flex:1}}
+@media(max-width:1000px) and (min-width:701px){.paper-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.video-alt-btn{width:100%}.paper-grid{grid-template-columns:1fr;gap:10px}.paper-card{padding:11px 12px}.video-card .paper-row{flex-wrap:wrap}.video-card .paper-row input{flex-basis:100%}.video-card .paper-btn{flex:1}}
