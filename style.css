@@ -152,9 +152,9 @@ html[data-text-size=small]{--fs:.9}html[data-text-size=large]{--fs:1.2}html{font
 @media(max-width:700px){.video-alt-btn{width:100%}.paper-grid{grid-template-columns:1fr;gap:10px}.paper-card{padding:11px 12px}.video-card .paper-row{flex-wrap:wrap}.video-card .paper-row input{flex-basis:100%}.video-card .paper-btn{flex:1}}
 
 /* হাসপাতাল ও অ্যাম্বুলেন্স */
-.hosp-tabs{display:flex;gap:6px;background:#f1f4f9;border-radius:12px;padding:4px;margin:0 0 12px}
+.hosp-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:#f1f4f9;border-radius:12px;padding:4px;margin:0 0 12px}
 .hosp-tabs button{flex:1;min-width:0;white-space:nowrap;height:38px;border:0;border-radius:9px;background:transparent;color:#4b566b;font:700 calc(14px*var(--fs)) 'Hind Siliguri','DM Sans',sans-serif;cursor:pointer}
-.hosp-tabs button[data-hosp-tab=thana].active{color:#1d4ed8}
+.hosp-tabs button[data-hosp-tab=thana].active{color:#1d4ed8}.hosp-tabs button[data-hosp-tab=fire].active{color:#ea580c}.hosp-tabs button[data-hosp-tab=power].active{color:#ca8a04}.hosp-tabs button[data-hosp-tab=wasa].active{color:#0891b2}
 .hosp-tabs button.active{background:#fff;color:#dc2626;box-shadow:0 2px 8px -2px rgba(15,23,42,.15)}
 .hosp-filter{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
 .hosp-filter input[type=search]{flex:1;min-width:180px;height:40px;border:1px solid #e1e6ef;border-radius:10px;padding:0 12px;font:500 calc(14px*var(--fs)) 'Hind Siliguri','DM Sans',sans-serif;outline:none}
@@ -162,7 +162,8 @@ html[data-text-size=small]{--fs:.9}html[data-text-size=large]{--fs:1.2}html{font
 .paper-card .hosp-check{display:flex;align-items:center;gap:6px;margin:0;font-weight:600;font-size:calc(13px*var(--fs));color:#4b566b;cursor:pointer}
 .hosp-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:10px}
 .hosp-results.loading{opacity:.5}
-.hosp-999{grid-column:1/-1;max-width:340px}
+.hosp-hotlines{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,340px));gap:10px}
+.hosp-999{max-width:340px}
 .hosp-item{border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:5px;background:#fff}
 .hosp-item h3{margin:0;font-size:calc(14.5px*var(--fs));font-weight:700;color:var(--ink);line-height:1.3}
 .hosp-tags{display:flex;gap:5px;flex-wrap:wrap}
@@ -176,4 +177,5 @@ html[data-text-size=small]{--fs:.9}html[data-text-size=large]{--fs:1.2}html{font
 .hosp-nophone{font-size:calc(11.5px*var(--fs));color:#9aa3b5;margin-right:auto}
 .hosp-maps{display:inline-block;margin-top:12px;font-weight:700;font-size:calc(13.5px*var(--fs));color:#2563eb;text-decoration:none}
 .hosp-maps:hover{text-decoration:underline}
-@media(max-width:700px){.hosp-tabs button{font-size:calc(13px*var(--fs))}.hosp-results{grid-template-columns:1fr}.hosp-999{max-width:none}}
+@media(max-width:900px){.hosp-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.hosp-hotlines{grid-template-columns:1fr}.hosp-tabs button{font-size:calc(13px*var(--fs))}.hosp-results{grid-template-columns:1fr}.hosp-999{max-width:none}}

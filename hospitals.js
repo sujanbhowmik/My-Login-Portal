@@ -1,4 +1,5 @@
-// হাসপাতাল, অ্যাম্বুলেন্স ও থানা — pick a district to list its hospitals, ambulance services or police stations.
+// জেলাভিত্তিক সেবা — pick a district to list its hospitals, ambulance services, police stations (থানা),
+// fire stations, electricity offices (বিদ্যুৎ) and water supply offices (ওয়াসা / জনস্বাস্থ্য প্রকৌশল).
 // Data comes live from OpenStreetMap (Overpass API), searched inside the district's boundary.
 // Results are cached in the browser for 7 days. Phone numbers are shown only when OpenStreetMap has them.
 import { DISTRICTS } from "./districts-data.js";
@@ -26,15 +27,51 @@ function status(text, type = "") {
   el.classList.toggle("hidden", !text);
 }
 
+// "য়" can be typed as one letter (U+09DF) or as য + ় (U+09AF U+09BC); match both.
+const Y = "(য়|য়)";
+const NO_SHOP = '[!"shop"][!"power"]';
+
+// Each tab: what to search for in OpenStreetMap, its label, Google Maps search words and hotlines shown on top.
+const TABS = {
+  hospital: {
+    what: "হাসপাতাল/ক্লিনিক", short: "হাসপাতাল", maps: "hospital",
+    filters: [`["amenity"~"^(hospital|clinic)$"]`, `["healthcare"~"^(hospital|clinic)$"]`]
+  },
+  ambulance: {
+    what: "অ্যাম্বুলেন্স সেবা", short: "অ্যাম্বুলেন্স", maps: "ambulance service",
+    filters: [`["emergency"="ambulance_station"]`, `["amenity"="ambulance_station"]`,
+      `["name"~"ambulance|অ্যাম্বুলেন্স|এ্যাম্বুলেন্স|এম্বুলেন্স",i]`],
+    hotlines: () => [["🚑", "জাতীয় জরুরি সেবা (অ্যাম্বুলেন্স)", "৯৯৯", "999"]],
+    empty: d => `${d.bn} জেলার কোনো অ্যাম্বুলেন্স সেবা OpenStreetMap-এ তালিকাভুক্ত নেই। ৯৯৯-এ কল করুন, অথবা "হাসপাতাল" ট্যাবে হাসপাতালের নম্বরে ফোন করে অ্যাম্বুলেন্স চান।`
+  },
+  thana: {
+    what: "থানা/পুলিশ কার্যালয়", short: "থানা", maps: "police station",
+    filters: [`["amenity"="police"]`],
+    hotlines: () => [["👮", "জরুরি পুলিশ সেবা", "৯৯৯", "999"]]
+  },
+  fire: {
+    what: "ফায়ার স্টেশন", short: "ফায়ার সার্ভিস", maps: "fire service station",
+    filters: [`["amenity"="fire_station"]`,
+      `["name"~"fire service|fire station|civil defence|ফা${Y}ার সার্ভিস|ফা${Y}ার স্টেশন|সিভিল ডিফেন্স",i]${NO_SHOP}`],
+    hotlines: () => [["🚒", "জরুরি সেবা (ফায়ার)", "৯৯৯", "999"], ["🔥", "ফায়ার সার্ভিস হটলাইন", "১০২", "102"]]
+  },
+  power: {
+    what: "বিদ্যুৎ অফিস", short: "বিদ্যুৎ অফিস", maps: "electricity office palli bidyut",
+    filters: [`["office"~"^(energy_supplier|utility)$"]`,
+      `["name"~"palli bidyut|pally bidyut|bidyut|bidyu?t unnayan|PBS|BPDB|power development board|DPDC|DESCO|WZPDCO|NESCO|electricity|বিদ্যুৎ|বিদ্যুত",i]${NO_SHOP}`],
+    hotlines: () => [["⚡", "বিদ্যুৎ বিভাগ সেবা সংক্রান্ত হটলাইন", "১৬৯৯৯", "16999"]]
+  },
+  wasa: {
+    what: "ওয়াসা/পানি সরবরাহ অফিস", short: "ওয়াসা/পানি সরবরাহ অফিস", maps: "WASA water supply office",
+    filters: [`["office"="water_utility"]`, `["man_made"="water_works"]`,
+      `["name"~"wasa|water supply|water works|DPHE|public health engineering|ও${Y}াসা|পানি সরবরাহ|জনস্বাস্থ্য প্রকৌশল|পানি শোধনাগার",i]${NO_SHOP}`],
+    hotlines: d => ["Dhaka", "Narayanganj"].includes(d?.en) ? [["💧", "ঢাকা ওয়াসা হেল্পলাইন", "১৬১৬২", "16162"]] : [],
+    empty: d => `${d.bn} জেলার কোনো ওয়াসা বা পানি সরবরাহ অফিস OpenStreetMap-এ পাওয়া যায়নি। ওয়াসা আছে শুধু বড় শহরে; অন্য এলাকায় পৌরসভা বা জনস্বাস্থ্য প্রকৌশল অধিদপ্তর পানি সরবরাহ করে। নিচের Google Maps লিঙ্কে দেখুন।`
+  }
+};
+
 function query(d, kind) {
-  const parts = d.poly.flatMap(ring => {
-    const p = `(poly:"${ring}")`;
-    if (kind === "thana") return [`nwr["amenity"="police"]${p};`];
-    return kind === "hospital"
-      ? [`nwr["amenity"~"^(hospital|clinic)$"]${p};`, `nwr["healthcare"~"^(hospital|clinic)$"]${p};`]
-      : [`nwr["emergency"="ambulance_station"]${p};`, `nwr["amenity"="ambulance_station"]${p};`,
-         `nwr["name"~"ambulance|অ্যাম্বুলেন্স|এ্যাম্বুলেন্স|এম্বুলেন্স|অ্যাম্বুলেন্স",i]${p};`];
-  });
+  const parts = d.poly.flatMap(ring => TABS[kind].filters.map(f => `nwr${f}(poly:"${ring}");`));
   return `[out:json][timeout:60];(${parts.join("")});out center tags 600;`;
 }
 
@@ -78,7 +115,23 @@ function policeKind(t) {
   return "পুলিশ";
 }
 
-function simplify(el) {
+function officeKind(t, kind) {
+  const n = `${t.name || ""} ${t["name:bn"] || ""} ${t["name:en"] || ""}`.toLowerCase();
+  if (kind === "power") {
+    if (/palli|pally|পল্লী|পল্লি|pbs|reb/.test(n)) return "পল্লী বিদ্যুৎ";
+    if (/dpdc|desco|wzpdco|nesco|bpdb|power development|পিডিবি|উন্নয়ন বোর্ড|উন্নয়ন বোর্ড/.test(n)) return "বিদ্যুৎ বিতরণ অফিস";
+    return "বিদ্যুৎ অফিস";
+  }
+  if (kind === "wasa") {
+    if (/wasa|ওয়াসা|ওয়াসা/.test(n)) return "ওয়াসা";
+    if (/dphe|public health|জনস্বাস্থ্য/.test(n)) return "জনস্বাস্থ্য প্রকৌশল";
+    return t.man_made === "water_works" ? "পানি শোধনাগার" : "পানি সরবরাহ";
+  }
+  if (kind === "fire") return /civil defence|সিভিল ডিফেন্স/.test(n) ? "ফায়ার সার্ভিস ও সিভিল ডিফেন্স" : "ফায়ার স্টেশন";
+  return "";
+}
+
+function simplify(el, tabKind) {
   const t = el.tags || {};
   const lat = el.lat ?? el.center?.lat, lon = el.lon ?? el.center?.lon;
   const bn = t["name:bn"], en = t["name:en"], name = t.name;
@@ -91,7 +144,7 @@ function simplify(el) {
   return {
     id: `${el.type}${el.id}`, title, sub, lat, lon, addr,
     phones: phones(t),
-    kind: kind === "clinic" ? "ক্লিনিক" : kind === "hospital" ? "হাসপাতাল" : kind === "police" ? policeKind(t) : "অ্যাম্বুলেন্স",
+    kind: officeKind(t, tabKind) || (kind === "clinic" ? "ক্লিনিক" : kind === "hospital" ? "হাসপাতাল" : kind === "police" ? policeKind(t) : "অ্যাম্বুলেন্স"),
     own: /gov|public|state/.test(own) ? "সরকারি" : /private|commercial/.test(own) ? "বেসরকারি" : /ngo|charit|religious|community/.test(own) ? "এনজিও/দাতব্য" : "",
     emergency: t.emergency === "yes",
     beds: t.beds || ""
@@ -104,10 +157,10 @@ async function load(d, kind) {
     const c = JSON.parse(localStorage.getItem(key) || "null");
     if (c && Date.now() - c.time < CACHE_MS) return c.items;
   } catch {}
-  const list = (await overpass(query(d, kind))).map(simplify).filter(Boolean);
+  const list = (await overpass(query(d, kind))).map(el => simplify(el, kind)).filter(Boolean);
   const uniq = [...new Map(list.map(i => [i.title + "|" + (i.lat?.toFixed(3)), i])).values()];
   uniq.sort((a, b) => (b.phones.length > 0) - (a.phones.length > 0)
-    || (["হাসপাতাল", "থানা"].includes(a.kind) ? 0 : 1) - (["হাসপাতাল", "থানা"].includes(b.kind) ? 0 : 1)
+    || (["হাসপাতাল", "থানা", "ফায়ার স্টেশন", "পল্লী বিদ্যুৎ", "ওয়াসা"].includes(a.kind) ? 0 : 1) - (["হাসপাতাল", "থানা", "ফায়ার স্টেশন", "পল্লী বিদ্যুৎ", "ওয়াসা"].includes(b.kind) ? 0 : 1)
     || (a.own === "সরকারি" ? 0 : 1) - (b.own === "সরকারি" ? 0 : 1)
     || a.title.localeCompare(b.title, "bn"));
   try { localStorage.setItem(key, JSON.stringify({ time: Date.now(), items: uniq })); } catch {}
@@ -149,17 +202,15 @@ function card(i) {
   return el;
 }
 
-function ambulanceTop() {
+function hotline([icon, name, number, tel]) {
   const a = document.createElement("a");
-  a.className = "emg-btn emg-urgent hosp-999"; a.href = "tel:999";
-  a.innerHTML = '<span class="emg-icon" aria-hidden="true">🚑</span><span class="emg-text"><span class="emg-name">জাতীয় জরুরি সেবা (অ্যাম্বুলেন্স)</span><span class="emg-number">৯৯৯</span></span>';
-  return a;
-}
-
-function policeTop() {
-  const a = document.createElement("a");
-  a.className = "emg-btn emg-urgent hosp-999"; a.href = "tel:999";
-  a.innerHTML = '<span class="emg-icon" aria-hidden="true">👮</span><span class="emg-text"><span class="emg-name">জরুরি পুলিশ সেবা</span><span class="emg-number">৯৯৯</span></span>';
+  a.className = "emg-btn emg-urgent hosp-999"; a.href = "tel:" + tel;
+  a.setAttribute("aria-label", `${name} — কল করুন ${number}`);
+  const ic = document.createElement("span"); ic.className = "emg-icon"; ic.setAttribute("aria-hidden", "true"); ic.textContent = icon;
+  const tx = document.createElement("span"); tx.className = "emg-text";
+  const nm = document.createElement("span"); nm.className = "emg-name"; nm.textContent = name;
+  const nb = document.createElement("span"); nb.className = "emg-number"; nb.textContent = number;
+  tx.append(nm, nb); a.append(ic, tx);
   return a;
 }
 
@@ -167,20 +218,17 @@ function render() {
   const box = $("hospResults");
   box.innerHTML = "";
   const d = district();
-  if (tab === "ambulance") box.append(ambulanceTop());
-  if (tab === "thana") box.append(policeTop());
+  const hot = TABS[tab].hotlines?.(d) || [];
+  if (hot.length) { const row = document.createElement("div"); row.className = "hosp-hotlines"; hot.forEach(h => row.append(hotline(h))); box.append(row); }
   if (!d) return;
   const q = $("hospFilter").value.trim().toLowerCase();
   const onlyPhone = $("hospPhoneOnly").checked;
   const list = items.filter(i => (!onlyPhone || i.phones.length) && (!q || `${i.title} ${i.sub} ${i.addr}`.toLowerCase().includes(q)));
   list.slice(0, shown).forEach(i => box.append(card(i)));
   $("hospMore").classList.toggle("hidden", list.length <= shown);
-  const what = { hospital: "হাসপাতাল/ক্লিনিক", ambulance: "অ্যাম্বুলেন্স সেবা", thana: "থানা/পুলিশ কার্যালয়" }[tab];
-  if (items.length) status(`${d.bn} জেলায় ${toBn(list.length)}টি ${what} পাওয়া গেছে।`, "info");
-  else if (tab === "thana") status(`${d.bn} জেলার কোনো থানা OpenStreetMap-এ পাওয়া যায়নি। নিচের Google Maps লিঙ্কে দেখুন, জরুরি প্রয়োজনে ৯৯৯-এ কল করুন।`, "info");
-  else status(tab === "hospital"
-    ? `${d.bn} জেলার কোনো হাসপাতাল OpenStreetMap-এ পাওয়া যায়নি। নিচের Google Maps লিঙ্কে দেখুন।`
-    : `${d.bn} জেলার কোনো অ্যাম্বুলেন্স সেবা OpenStreetMap-এ তালিকাভুক্ত নেই। ৯৯৯-এ কল করুন, অথবা "হাসপাতাল" ট্যাবে হাসপাতালের নম্বরে ফোন করে অ্যাম্বুলেন্স চান।`, "info");
+  const cfg = TABS[tab];
+  if (items.length) status(`${d.bn} জেলায় ${toBn(list.length)}টি ${cfg.what} পাওয়া গেছে।`, "info");
+  else status(cfg.empty ? cfg.empty(d) : `${d.bn} জেলার কোনো ${cfg.short} OpenStreetMap-এ পাওয়া যায়নি। নিচের Google Maps লিঙ্কে দেখুন${hot.length ? ", অথবা ওপরের হটলাইনে কল করুন" : ""}।`, "info");
 }
 
 async function search() {
@@ -191,8 +239,8 @@ async function search() {
   const link = $("hospMapsLink");
   link.classList.toggle("hidden", !d);
   if (!d) { status(""); render(); return; }
-  link.href = mapsSearch({ hospital: "hospital", ambulance: "ambulance service", thana: "police station" }[tab], d);
-  link.textContent = `Google Maps-এ ${d.bn} জেলার ${{ hospital: "হাসপাতাল", ambulance: "অ্যাম্বুলেন্স", thana: "থানা" }[tab]} খুঁজুন ↗`;
+  link.href = mapsSearch(TABS[tab].maps, d);
+  link.textContent = `Google Maps-এ ${d.bn} জেলার ${TABS[tab].short} খুঁজুন ↗`;
   render();
   status(`${d.bn} জেলার তথ্য খোঁজা হচ্ছে… (প্রথমবার ১০-৩০ সেকেন্ড লাগতে পারে)`);
   $("hospResults").classList.add("loading");
