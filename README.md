@@ -118,3 +118,7 @@ Below জরুরি যোগাযোগ, users pick from three lists, **ট�
 ## ভিডিও ডাউনলোড (video download)
 
 Paste a direct video file link (`.mp4`, `.webm`, `.mov`, …) and press **ডাউনলোড**. The file downloads with a progress bar; if the other site blocks this (or the file is over 1 GB), the video opens in a new tab to save from there. YouTube, Facebook, TikTok and similar links open in SaveFrom.net in a new tab (this static site has no server to fetch them), and the **SaveFrom দিয়ে ডাউনলোড** button sends any link there.
+
+## হাসপাতাল ও অ্যাম্বুলেন্স (hospitals and ambulances by district)
+
+Below জরুরি যোগাযোগ, users pick one of the 64 districts (grouped by division) and switch between **হাসপাতাল** and **অ্যাম্বুলেন্স**. Results come live from OpenStreetMap through the Overpass API, searched inside the district's boundary (`districts-data.js`, simplified from the BBS/OCHA boundaries in [bangladesh-geocode](https://github.com/nuhil/bangladesh-geocode)). Each result shows the name, type (government/private, emergency, beds), address, tap-to-call phone buttons when OpenStreetMap has a number, and a map link. Users can filter by name or show only entries with phone numbers. Results are cached in the browser for 7 days. The ambulance tab always shows 999, and both tabs link to a Google Maps search for the district. Code: `hospitals.js`. No Firebase changes needed.
