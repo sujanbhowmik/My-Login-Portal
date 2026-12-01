@@ -105,16 +105,17 @@
             <button id="emergencyToggle" class="emg-toggle" type="button" aria-controls="emergencyGrid" aria-expanded="false">সব দেখুন</button>
           </section>
           <section class="tool-section" aria-labelledby="hospTitle" lang="bn">
-            <div class="emg-head"><h2 id="hospTitle"><span class="emg-head-icon" aria-hidden="true">🏥</span> হাসপাতাল ও অ্যাম্বুলেন্স</h2><span class="emg-hint">জেলা বেছে নিন</span></div>
+            <div class="emg-head"><h2 id="hospTitle"><span class="emg-head-icon" aria-hidden="true">🏥</span> হাসপাতাল, অ্যাম্বুলেন্স ও থানা</h2><span class="emg-hint">জেলা বেছে নিন</span></div>
             <div class="paper-card hosp-card">
               <div class="hosp-tabs" role="tablist">
                 <button type="button" role="tab" data-hosp-tab="hospital" class="active" aria-selected="true">🏥 হাসপাতাল</button>
                 <button type="button" role="tab" data-hosp-tab="ambulance" aria-selected="false">🚑 অ্যাম্বুলেন্স</button>
+                <button type="button" role="tab" data-hosp-tab="thana" aria-selected="false">👮 থানা</button>
               </div>
               <label for="hospDistrict">জেলা</label>
               <div class="paper-row"><select id="hospDistrict"><option value="">জেলা বেছে নিন…</option></select></div>
               <div id="hospFilterRow" class="hosp-filter hidden">
-                <input id="hospFilter" type="search" placeholder="নাম দিয়ে খুঁজুন (যেমন সদর, মেডিকেল)" aria-label="নাম দিয়ে খুঁজুন">
+                <input id="hospFilter" type="search" placeholder="নাম দিয়ে খুঁজুন…" aria-label="নাম দিয়ে খুঁজুন">
                 <label class="hosp-check"><input id="hospPhoneOnly" type="checkbox"> শুধু ফোন নম্বরসহ</label>
               </div>
               <p id="hospStatus" class="video-status hidden" role="status" aria-live="polite"></p>

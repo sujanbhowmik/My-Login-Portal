@@ -153,7 +153,8 @@ html[data-text-size=small]{--fs:.9}html[data-text-size=large]{--fs:1.2}html{font
 
 /* হাসপাতাল ও অ্যাম্বুলেন্স */
 .hosp-tabs{display:flex;gap:6px;background:#f1f4f9;border-radius:12px;padding:4px;margin:0 0 12px}
-.hosp-tabs button{flex:1;height:38px;border:0;border-radius:9px;background:transparent;color:#4b566b;font:700 calc(14px*var(--fs)) 'Hind Siliguri','DM Sans',sans-serif;cursor:pointer}
+.hosp-tabs button{flex:1;min-width:0;white-space:nowrap;height:38px;border:0;border-radius:9px;background:transparent;color:#4b566b;font:700 calc(14px*var(--fs)) 'Hind Siliguri','DM Sans',sans-serif;cursor:pointer}
+.hosp-tabs button[data-hosp-tab=thana].active{color:#1d4ed8}
 .hosp-tabs button.active{background:#fff;color:#dc2626;box-shadow:0 2px 8px -2px rgba(15,23,42,.15)}
 .hosp-filter{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
 .hosp-filter input[type=search]{flex:1;min-width:180px;height:40px;border:1px solid #e1e6ef;border-radius:10px;padding:0 12px;font:500 calc(14px*var(--fs)) 'Hind Siliguri','DM Sans',sans-serif;outline:none}
@@ -175,4 +176,4 @@ html[data-text-size=small]{--fs:.9}html[data-text-size=large]{--fs:1.2}html{font
 .hosp-nophone{font-size:calc(11.5px*var(--fs));color:#9aa3b5;margin-right:auto}
 .hosp-maps{display:inline-block;margin-top:12px;font-weight:700;font-size:calc(13.5px*var(--fs));color:#2563eb;text-decoration:none}
 .hosp-maps:hover{text-decoration:underline}
-@media(max-width:700px){.hosp-results{grid-template-columns:1fr}.hosp-999{max-width:none}}
+@media(max-width:700px){.hosp-tabs button{font-size:calc(13px*var(--fs))}.hosp-results{grid-template-columns:1fr}.hosp-999{max-width:none}}
