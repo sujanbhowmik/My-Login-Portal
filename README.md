@@ -99,7 +99,7 @@ In **admin.html → Recommended sites** the admin can add, edit, reorder (displa
 
 ## Ad banners
 
-In **admin.html → Ad banners** the admin manages up to 10 banners shown as a slider (3 visible at a time on mobile and desktop, auto-slides every 4 seconds when there are more than 3, with arrows, dots and swipe) at the top of every user's dashboard (above the recommended websites), marked "Ad". For each banner: upload any type of image (JPG, PNG, GIF, WEBP, SVG, BMP, AVIF…; GIF/SVG files up to ~650 KB and other files under ~220 KB are kept as-is so animated GIFs keep moving; larger ones are resized to 1000 px wide and compressed; stored in Firestore — no Firebase Storage needed) or paste an image URL, set an optional click-through link and title, and switch it on/off. Banner size: **675 × 450 px**. Requires the latest `firestore.rules` (the `ads` rule).
+In **admin.html → Ad banners** the admin manages up to 10 banners shown as a slider (3 visible at a time on mobile and desktop, auto-slides every 4 seconds when there are more than 3, with arrows, dots and swipe) right after the সর্বশেষ সংবাদ ticker on every user's dashboard (followed by the recommended websites, then জরুরি যোগাযোগ), marked "Ad". For each banner: upload any type of image (JPG, PNG, GIF, WEBP, SVG, BMP, AVIF…; GIF/SVG files up to ~650 KB and other files under ~220 KB are kept as-is so animated GIFs keep moving; larger ones are resized to 1000 px wide and compressed; stored in Firestore — no Firebase Storage needed) or paste an image URL, set an optional click-through link and title, and switch it on/off. Banner size: **675 × 450 px**. Requires the latest `firestore.rules` (the `ads` rule).
 
 ## Bangla news ticker
 
