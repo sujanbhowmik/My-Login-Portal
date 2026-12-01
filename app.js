@@ -16,6 +16,8 @@ import { firebaseConfig } from "./firebase-config.js";
 import { startNewsTicker, stopNewsTicker } from "./news-ticker.js";
 import { renderEmergencyContacts } from "./emergency-contacts.js";
 import { validUrl } from "./url-helper.js";
+import { renderNewspapers } from "./newspapers.js";
+import { setupVideoDownloader } from "./video-download.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -89,6 +91,8 @@ function switchView(view) {
 function showApp(user) {
   startNewsTicker();
   renderEmergencyContacts();
+  renderNewspapers();
+  setupVideoDownloader();
   $("authScreen").classList.add("hidden");
   $("appShell").classList.remove("hidden");
   const name = user.displayName || (user.email || "User").split("@")[0];

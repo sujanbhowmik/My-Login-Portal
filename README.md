@@ -110,3 +110,11 @@ Google News RSS can't be read directly by a web page, so `news-ticker.js` fetche
 ## জরুরি যোগাযোগ (emergency contacts)
 
 Below the news ticker, the user dashboard shows 22 Bangladesh emergency and government hotlines as tap-to-call buttons (`tel:` links). 999 is highlighted in red. The first 8 are shown; "সব দেখুন" reveals the rest (remembered per browser). To change names or numbers, edit `emergency-contacts.js`: `number` is what users see, `tel` is what the phone dials.
+
+## টিভি ও পত্রিকা (TV channels and newspapers)
+
+Below জরুরি যোগাযোগ, users pick from three lists, **টিভি চ্যানেল**, **প্রিন্ট পত্রিকা** (Bangla and English dailies) and **অনলাইন নিউজ পোর্টাল**, and press **দেখুন** to open it in a new tab. The last choice is remembered. Edit the lists in `newspapers.js`.
+
+## ভিডিও ডাউনলোড (video download)
+
+Paste a direct video file link (`.mp4`, `.webm`, `.mov`, …) and press **ডাউনলোড**. The file downloads with a progress bar; if the other site blocks this (or the file is over 1 GB), the video opens in a new tab to save from there. YouTube, Facebook, TikTok and similar links open in SaveFrom.net in a new tab (this static site has no server to fetch them), and the **SaveFrom দিয়ে ডাউনলোড** button sends any link there.
