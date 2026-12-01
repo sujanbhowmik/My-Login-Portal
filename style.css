@@ -150,3 +150,29 @@ html[data-text-size=small]{--fs:.9}html[data-text-size=large]{--fs:1.2}html{font
 .video-status.error{color:#b91c1c}.video-status.success{color:#15803d}.video-status.info{color:#1d4ed8}
 @media(max-width:1000px) and (min-width:701px){.paper-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.video-alt-btn{width:100%}.paper-grid{grid-template-columns:1fr;gap:10px}.paper-card{padding:11px 12px}.video-card .paper-row{flex-wrap:wrap}.video-card .paper-row input{flex-basis:100%}.video-card .paper-btn{flex:1}}
+
+/* হাসপাতাল ও অ্যাম্বুলেন্স */
+.hosp-tabs{display:flex;gap:6px;background:#f1f4f9;border-radius:12px;padding:4px;margin:0 0 12px}
+.hosp-tabs button{flex:1;height:38px;border:0;border-radius:9px;background:transparent;color:#4b566b;font:700 calc(14px*var(--fs)) 'Hind Siliguri','DM Sans',sans-serif;cursor:pointer}
+.hosp-tabs button.active{background:#fff;color:#dc2626;box-shadow:0 2px 8px -2px rgba(15,23,42,.15)}
+.hosp-filter{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.hosp-filter input[type=search]{flex:1;min-width:180px;height:40px;border:1px solid #e1e6ef;border-radius:10px;padding:0 12px;font:500 calc(14px*var(--fs)) 'Hind Siliguri','DM Sans',sans-serif;outline:none}
+.hosp-filter input[type=search]:focus{border-color:#8795f0;box-shadow:0 0 0 3px rgba(82,104,232,.12)}
+.paper-card .hosp-check{display:flex;align-items:center;gap:6px;margin:0;font-weight:600;font-size:calc(13px*var(--fs));color:#4b566b;cursor:pointer}
+.hosp-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:10px}
+.hosp-results.loading{opacity:.5}
+.hosp-999{grid-column:1/-1;max-width:340px}
+.hosp-item{border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:5px;background:#fff}
+.hosp-item h3{margin:0;font-size:calc(14.5px*var(--fs));font-weight:700;color:var(--ink);line-height:1.3}
+.hosp-tags{display:flex;gap:5px;flex-wrap:wrap}
+.hosp-tags span{font-size:calc(11px*var(--fs));font-weight:600;padding:1px 8px;border-radius:999px;background:#f1f4f9;color:#4b566b}
+.hosp-tags .gov{background:#dcfce7;color:#15803d}.hosp-tags .er{background:#fee2e2;color:#b91c1c}
+.hosp-sub,.hosp-addr{margin:0;font-size:calc(12px*var(--fs));color:#6b7488;line-height:1.4}
+.hosp-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:auto;padding-top:4px}
+.hosp-call,.hosp-map{display:inline-flex;align-items:center;height:32px;padding:0 11px;border-radius:8px;font-size:calc(13px*var(--fs));font-weight:700;text-decoration:none}
+.hosp-call{background:#16a34a;color:#fff}.hosp-call:hover{background:#15803d}
+.hosp-map{background:#eef2ff;color:#4338ca}.hosp-map:hover{background:#e0e7ff}
+.hosp-nophone{font-size:calc(11.5px*var(--fs));color:#9aa3b5;margin-right:auto}
+.hosp-maps{display:inline-block;margin-top:12px;font-weight:700;font-size:calc(13.5px*var(--fs));color:#2563eb;text-decoration:none}
+.hosp-maps:hover{text-decoration:underline}
+@media(max-width:700px){.hosp-results{grid-template-columns:1fr}.hosp-999{max-width:none}}

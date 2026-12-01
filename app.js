@@ -18,6 +18,7 @@ import { renderEmergencyContacts } from "./emergency-contacts.js";
 import { validUrl } from "./url-helper.js";
 import { renderNewspapers } from "./newspapers.js";
 import { setupVideoDownloader } from "./video-download.js";
+import { setupHospitals } from "./hospitals.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -91,6 +92,7 @@ function switchView(view) {
 function showApp(user) {
   startNewsTicker();
   renderEmergencyContacts();
+  setupHospitals();
   renderNewspapers();
   setupVideoDownloader();
   $("authScreen").classList.add("hidden");
