@@ -1,4 +1,4 @@
-# My Login Portal
+# My Portal
 
 A mobile-friendly website shortcut dashboard hosted on GitHub Pages. Firebase Authentication provides Google and email/password sign-in. Cloud Firestore stores each user's own website shortcuts and footer preference.
 
