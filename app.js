@@ -19,6 +19,7 @@ import { validUrl } from "./url-helper.js";
 import { renderNewspapers } from "./newspapers.js";
 import { setupVideoDownloader } from "./video-download.js";
 import { setupHospitals } from "./hospitals.js";
+import { setupAdsense } from "./adsense.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -93,6 +94,7 @@ function showApp(user) {
   startNewsTicker();
   renderEmergencyContacts();
   setupHospitals();
+  setupAdsense();
   renderNewspapers();
   setupVideoDownloader();
   $("authScreen").classList.add("hidden");
