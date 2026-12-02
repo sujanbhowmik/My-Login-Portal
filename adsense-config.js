@@ -4,6 +4,7 @@
 export const ADSENSE = {
   publisherId: "",          // e.g. "ca-pub-1234567890123456"
   slots: {
+    top: "",                // public page: ad at the top
     middle: "",             // ad shown before YOUR DIGITAL WORKSPACE
     bottom: ""              // ad shown above the footer
   }

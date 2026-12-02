@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101828">
+  <meta name="description" content="বাংলাদেশের জরুরি হটলাইন, জেলাভিত্তিক হাসপাতাল, অ্যাম্বুলেন্স, থানা, ফায়ার সার্ভিস, বিদ্যুৎ ও ওয়াসা অফিস, এবং টিভি চ্যানেল ও পত্রিকার তালিকা — এক জায়গায়, বিনামূল্যে।">
+  <title>বাংলাদেশ জরুরি সেবা ও সংবাদ তালিকা — My Login Portal</title>
+  <link rel="icon" href="./assets/default-icon.svg" type="image/svg+xml">
+  <script src="./textsize.js"></script>
+  <link rel="stylesheet" href="./style.css">
+  <style>.pub-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:var(--navy,#101828);color:#fff;font-family:'Hind Siliguri','DM Sans',sans-serif}.pub-top strong{font-size:calc(16px*var(--fs))}.pub-top a{color:#fff;background:#5369e8;padding:8px 16px;border-radius:10px;text-decoration:none;font-weight:700;font-size:calc(14px*var(--fs))}.pub-wrap{max-width:1100px;margin:0 auto;padding:22px 16px 10px}.pub-intro{margin:0 0 20px;color:#3b465e;font-size:calc(15px*var(--fs));line-height:1.7}.pub-guide{margin:8px 0 24px;color:#3b465e;font-size:calc(14.5px*var(--fs));line-height:1.75}.pub-guide h2{font-size:calc(18px*var(--fs));margin:18px 0 6px}.pub-guide ul{padding-left:20px;margin:6px 0}</style>
+</head>
+<body>
+  <header class="pub-top"><strong>🇧🇩 My Login Portal</strong><a href="./">লগইন / সাইন আপ</a></header>
+      <div id="newsTicker" class="news-ticker hidden" role="region" aria-label="সর্বশেষ সংবাদ — Google News">
+        <span class="news-label" lang="bn"><span class="news-dot" aria-hidden="true"></span>সর্বশেষ সংবাদ</span>
+        <div class="news-viewport"><div id="newsTrack" class="news-track" lang="bn"></div></div>
+        <a class="news-attrib" href="https://news.google.com/?hl=bn&amp;gl=BD&amp;ceid=BD:bn" target="_blank" rel="noopener noreferrer" title="Google News বাংলা">Google News</a>
+      </div>
+  <main class="pub-wrap" lang="bn">
+    <h1 style="margin:0 0 8px;font-size:calc(24px*var(--fs))">বাংলাদেশ জরুরি সেবা ও সংবাদ তালিকা</h1>
+    <p class="pub-intro">জরুরি হটলাইন নম্বর, জেলা অনুযায়ী হাসপাতাল, অ্যাম্বুলেন্স, থানা, ফায়ার সার্ভিস, বিদ্যুৎ ও ওয়াসা অফিস, আর বাংলাদেশের টিভি চ্যানেল, পত্রিকা ও নিউজ পোর্টালের তালিকা। কোনো একাউন্ট ছাড়াই ব্যবহার করা যায়।</p>
+    <div class="ad-slot hidden" data-slot="top" aria-label="বিজ্ঞাপন"><small>বিজ্ঞাপন</small></div>
+          <section class="emergency-section" aria-labelledby="emergencyTitle" lang="bn">
+            <div class="emg-head">
+              <h2 id="emergencyTitle"><span class="emg-head-icon" aria-hidden="true">☎</span> জরুরি যোগাযোগ</h2>
+              <span class="emg-hint">নম্বরে চাপ দিলেই কল হবে</span>
+            </div>
+            <div id="emergencyGrid" class="emg-grid"></div>
+            <button id="emergencyToggle" class="emg-toggle" type="button" aria-controls="emergencyGrid" aria-expanded="false">সব দেখুন</button>
+          </section>
+          <section class="tool-section" aria-labelledby="hospTitle" lang="bn">
+            <div class="emg-head"><h2 id="hospTitle"><span class="emg-head-icon" aria-hidden="true">🏥</span> জেলাভিত্তিক জরুরি সেবা</h2><span class="emg-hint">জেলা বেছে নিন</span></div>
+            <div class="paper-card hosp-card">
+              <div class="hosp-tabs" role="tablist">
+                <button type="button" role="tab" data-hosp-tab="hospital" class="active" aria-selected="true">🏥 হাসপাতাল</button>
+                <button type="button" role="tab" data-hosp-tab="ambulance" aria-selected="false">🚑 অ্যাম্বুলেন্স</button>
+                <button type="button" role="tab" data-hosp-tab="thana" aria-selected="false">👮 থানা</button>
+                <button type="button" role="tab" data-hosp-tab="fire" aria-selected="false">🚒 ফায়ার সার্ভিস</button>
+                <button type="button" role="tab" data-hosp-tab="power" aria-selected="false">⚡ বিদ্যুৎ</button>
+                <button type="button" role="tab" data-hosp-tab="wasa" aria-selected="false">💧 ওয়াসা</button>
+              </div>
+              <label for="hospDistrict">জেলা</label>
+              <div class="paper-row"><select id="hospDistrict"><option value="">জেলা বেছে নিন…</option></select></div>
+              <div id="hospFilterRow" class="hosp-filter hidden">
+                <input id="hospFilter" type="search" placeholder="নাম দিয়ে খুঁজুন…" aria-label="নাম দিয়ে খুঁজুন">
+                <label class="hosp-check"><input id="hospPhoneOnly" type="checkbox"> শুধু ফোন নম্বরসহ</label>
+              </div>
+              <p id="hospStatus" class="video-status hidden" role="status" aria-live="polite"></p>
+              <div id="hospResults" class="hosp-results"></div>
+              <button id="hospMore" class="emg-toggle hidden" type="button">আরও দেখুন</button>
+              <a id="hospMapsLink" class="hosp-maps hidden" target="_blank" rel="noopener noreferrer"></a>
+              <p class="video-note">তথ্য: © OpenStreetMap অবদানকারীরা। তালিকা সম্পূর্ণ নাও হতে পারে; কল করার আগে নম্বর যাচাই করে নিন। জরুরি প্রয়োজনে ৯৯৯-এ কল করুন।</p>
+            </div>
+          </section>
+          <section class="tool-section" aria-labelledby="papersTitle" lang="bn">
+            <div class="emg-head"><h2 id="papersTitle"><span class="emg-head-icon tool-icon-blue" aria-hidden="true">📺</span> টিভি ও পত্রিকা</h2><span class="emg-hint">তালিকা থেকে বেছে "দেখুন" চাপুন</span></div>
+            <div class="paper-grid">
+              <div class="paper-card">
+                <label for="tvSelect">📺 টিভি চ্যানেল</label>
+                <div class="paper-row">
+                  <select id="tvSelect"><option value="">টিভি চ্যানেল বেছে নিন…</option></select>
+                  <button id="tvBtn" class="paper-btn" type="button">দেখুন ↗</button>
+                </div>
+              </div>
+              <div class="paper-card">
+                <label for="printPaperSelect">📰 প্রিন্ট পত্রিকা</label>
+                <div class="paper-row">
+                  <select id="printPaperSelect"><option value="">পত্রিকা বেছে নিন…</option></select>
+                  <button id="printPaperBtn" class="paper-btn" type="button">দেখুন ↗</button>
+                </div>
+              </div>
+              <div class="paper-card">
+                <label for="onlinePaperSelect">🌐 অনলাইন নিউজ পোর্টাল</label>
+                <div class="paper-row">
+                  <select id="onlinePaperSelect"><option value="">নিউজ পোর্টাল বেছে নিন…</option></select>
+                  <button id="onlinePaperBtn" class="paper-btn" type="button">দেখুন ↗</button>
+                </div>
+              </div>
+            </div>
+          </section>
+    <div class="ad-slot hidden" data-slot="middle" aria-label="বিজ্ঞাপন"><small>বিজ্ঞাপন</small></div>
+    <section class="pub-guide">
+      <h2>জরুরি অবস্থায় কী করবেন</h2>
+      <ul>
+        <li><strong>৯৯৯</strong> — পুলিশ, ফায়ার সার্ভিস ও অ্যাম্বুলেন্সের জাতীয় জরুরি সেবা। যেকোনো মোবাইল বা ল্যান্ডফোন থেকে বিনা খরচে কল করা যায়।</li>
+        <li><strong>১০৯</strong> — নারী ও শিশু নির্যাতন প্রতিরোধে জাতীয় হেল্পলাইন।</li>
+        <li><strong>১০৯৮</strong> — শিশু সহায়তা লাইন।</li>
+        <li><strong>১৬৯৯৯</strong> — বিদ্যুৎ বিভাগ সেবা সংক্রান্ত হটলাইন।</li>
+        <li><strong>১৬১৬২</strong> — ঢাকা ওয়াসা হেল্পলাইন (ঢাকা ও নারায়ণগঞ্জ)।</li>
+      </ul>
+      <h2>তথ্য সম্পর্কে</h2>
+      <p>হাসপাতাল, থানা ও অন্যান্য অফিসের তালিকা OpenStreetMap-এর অবদানকারীদের দেওয়া তথ্য থেকে আসে, তাই সব তথ্য সম্পূর্ণ নাও হতে পারে। কল করার আগে নম্বর যাচাই করে নিন। সংবাদ শিরোনাম আসে Google News বাংলা থেকে। টিভি চ্যানেল ও পত্রিকার লিঙ্কগুলো তাদের নিজস্ব ওয়েবসাইটে নিয়ে যায়।</p>
+    </section>
+    <div class="ad-slot hidden" data-slot="bottom" aria-label="বিজ্ঞাপন"><small>বিজ্ঞাপন</small></div>
+  </main>
+  <footer class="app-footer"><span>© 2026 My Login Portal</span><span><a href="./privacy.html">Privacy Policy</a> · <a href="./">লগইন</a></span></footer>
+  <script type="module" src="./public.js"></script>
+</body>
+</html>

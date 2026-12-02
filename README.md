@@ -126,3 +126,5 @@ Below জরুরি যোগাযোগ, users pick one of the 64 districts 
 ## Google AdSense (ads)
 
 Ads are off until `adsense-config.js` has a publisher ID (`ca-pub-…`) and ad-unit slot numbers; `adsense.js` then loads AdSense and fills the two slots (before YOUR DIGITAL WORKSPACE, and above the footer). `privacy.html` is the privacy policy AdSense requires. Note the approval requirements in the pull request notes: a custom domain, public content pages, and no ads on login-only pages.
+
+**Public page:** `public.html` (no login) shows the news ticker, জরুরি যোগাযোগ, district services and TV/newspaper lists, with its own AdSense slots (`top`, `middle`, `bottom`). It is the page to use for AdSense; the login-only dashboard should not carry ads once AdSense is approved.
