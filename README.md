@@ -30,7 +30,7 @@ Firebase web configuration is not a server secret. The actual protection comes f
 ## 2. Upload to GitHub
 
 1. Create a new GitHub repository, for example `my-login-portal`.
-2. Upload all files and folders from this project. Keep `index.html`, `app.js`, `style.css`, `firebase-config.js`, `firestore.rules`, `.nojekyll`, and `assets/` at the repository root.
+2. Upload all files and folders from this project. Keep `index.html`, `app.html`, `app.js`, `style.css`, `firebase-config.js`, `firestore.rules`, `.nojekyll`, and `assets/` at the repository root.
 3. In the repository, open **Settings > Pages**.
 4. Under **Build and deployment**, select **Deploy from a branch**.
 5. Choose branch `main` and folder `/ (root)`, then save.
@@ -127,7 +127,7 @@ Below জরুরি যোগাযোগ, users pick one of the 64 districts 
 
 Ads are off until `adsense-config.js` has a publisher ID (`ca-pub-…`) and ad-unit slot numbers; `adsense.js` then loads AdSense and fills the two slots (before YOUR DIGITAL WORKSPACE, and above the footer). `privacy.html` is the privacy policy AdSense requires. Note the approval requirements in the pull request notes: a custom domain, public content pages, and no ads on login-only pages.
 
-**Public page:** `public.html` (no login) shows the news ticker, জরুরি যোগাযোগ, district services and TV/newspaper lists, with its own AdSense slots (`top`, `middle`, `bottom`). It is the page to use for AdSense; the login-only dashboard should not carry ads once AdSense is approved.
+**Home page:** the site opens on the public page; login and the dashboard are at `app.html`.  `index.html` (the home page, no login) shows the news ticker, জরুরি যোগাযোগ, district services and TV/newspaper lists, with its own AdSense slots (`top`, `middle`, `bottom`). It is the page to use for AdSense; the login-only dashboard should not carry ads once AdSense is approved.
 
 ## Subscription (free trial, then bKash)
 
