@@ -13,9 +13,14 @@ service cloud.firestore {
     // Basic profile (email, name, join date, last login) used for the admin user list.
     match /users/{userId} {
       allow read: if isOwner(userId) || isAdmin();
-      allow create, update: if isOwner(userId)
+      allow create: if isOwner(userId)
         && request.resource.data.keys().hasOnly(
              ['email', 'name', 'provider', 'emailVerified', 'joinedAt', 'lastLoginAt']);
+      // The join date starts the free trial, so it can't be changed after it is first saved.
+      allow update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(
+             ['email', 'name', 'provider', 'emailVerified', 'joinedAt', 'lastLoginAt'])
+        && request.resource.data.joinedAt == resource.data.joinedAt;
       allow delete: if false;
     }
 
@@ -60,6 +65,37 @@ service cloud.firestore {
         && (request.resource.data.link == '' || request.resource.data.link.matches('https?://.+'))
         && request.resource.data.title is string && request.resource.data.title.size() <= 100
         && request.resource.data.active is bool;
+      allow delete: if isAdmin();
+    }
+
+    // Subscription settings (price, bKash number, trial days). Public, so the sign-up page can show them.
+    match /config/billing {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Paid-until date per user. Only the admin can set it (after checking the bKash payment).
+    match /subscriptions/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // bKash payments reported by users. The document id is the bKash transaction ID, so one
+    // transaction ID can only be submitted once. The admin approves or rejects it.
+    match /payments/{trxId} {
+      allow create: if signedIn()
+        && trxId.matches('[A-Za-z0-9]{6,20}')
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'sender', 'amount', 'status', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.sender is string && request.resource.data.sender.matches('[0-9+]{8,16}')
+        && request.resource.data.amount is number && request.resource.data.amount > 0 && request.resource.data.amount <= 100000
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedAt']);
       allow delete: if isAdmin();
     }
 
