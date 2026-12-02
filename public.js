@@ -10,3 +10,9 @@ renderEmergencyContacts();
 setupHospitals();
 renderNewspapers();
 setupAdsense();
+
+import { BILLING } from "./billing-config.js";
+const dlg = document.getElementById("trialDialog");
+if (BILLING.price) document.getElementById("trialPrice").textContent = ` (${BILLING.price})`;
+document.querySelectorAll("[data-trial]").forEach(b => b.addEventListener("click", () => dlg.showModal()));
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });

@@ -433,6 +433,7 @@ async function refreshUserData() {
     toast(friendlyError(failed.reason), "error");
   }
 }
+if (location.hash === "#signup") setAuthMode("signup");   // from the public page
 $("authSwitchBtn").addEventListener("click", () => setAuthMode(authMode === "signin" ? "signup" : "signin"));
 $("authForm").addEventListener("submit", async e => {
   e.preventDefault();
