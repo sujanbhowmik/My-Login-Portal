@@ -38,9 +38,9 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Recommended websites the admin adds for every user. Users can only read them.
+    // Recommended websites the admin adds for everyone. Anyone can read them; only admins change them.
     match /presetSites/{siteId} {
-      allow read: if signedIn();
+      allow read: if true;   // also shown on the public home page
       allow create, update: if isAdmin()
         && request.resource.data.keys().hasOnly(['name', 'url', 'note', 'order', 'createdAt', 'updatedAt'])
         && request.resource.data.name is string
@@ -54,7 +54,7 @@ service cloud.firestore {
 
     // Ad banners: up to ten fixed slots (slot1 … slot10), readable by users, managed by admins.
     match /ads/{slotId} {
-      allow read: if signedIn();
+      allow read: if true;   // also shown on the public home page
       allow create, update: if isAdmin()
         && slotId in ['slot1', 'slot2', 'slot3', 'slot4', 'slot5', 'slot6', 'slot7', 'slot8', 'slot9', 'slot10']
         && request.resource.data.keys().hasOnly(['imageData', 'imageUrl', 'link', 'title', 'active', 'updatedAt'])
