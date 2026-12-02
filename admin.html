@@ -66,6 +66,7 @@
       <nav class="side-nav" aria-label="Admin navigation">
         <button class="nav-item active" type="button" data-view="users"><span class="nav-icon">👥</span> Users</button>
         <button class="nav-item" type="button" data-view="messages"><span class="nav-icon">✉</span> Messages <span id="unreadBadge" class="nav-badge hidden">0</span></button>
+        <button class="nav-item" type="button" data-view="payments"><span class="nav-icon">৳</span> Payments <span id="payBadge" class="nav-badge hidden">0</span></button>
         <button class="nav-item" type="button" data-view="ads"><span class="nav-icon">▭</span> Ad banners</button>
         <button class="nav-item" type="button" data-view="presets"><span class="nav-icon">★</span> Recommended sites</button>
         <button class="nav-item" type="button" data-view="settings"><span class="nav-icon">⚙</span> Settings</button>
@@ -139,6 +140,11 @@
         <div id="presetsEmpty" class="empty-state hidden"><div class="empty-illustration">★</div><h3>No recommended websites yet</h3><p>Add a website and it will appear on every user's dashboard.</p><button id="emptyAddPresetBtn" class="btn btn-primary" type="button">＋ Add first website</button></div>
        </section>
 
+       <section id="view-payments" class="view hidden">
+        <div class="page-title-row"><div><span class="eyebrow">SUBSCRIPTIONS</span><h1>Payments</h1><p>bKash payments reported by users. Check the TrxID in your bKash merchant account, then approve to give 30 days of access.</p></div></div>
+        <div id="paymentList" class="message-list"></div>
+        <p id="paymentsEmpty" class="empty hidden">No payments yet.</p>
+       </section>
        <section id="view-settings" class="view hidden">
         <div class="page-title-row"><div><span class="eyebrow">PREFERENCES</span><h1>Settings</h1><p>Contact details users see, and your display preferences.</p></div></div>
         <div class="settings-grid">
@@ -149,6 +155,18 @@
             <label for="contactWhatsapp">WhatsApp number <span class="muted">(with country code)</span></label>
             <input id="contactWhatsapp" type="tel" placeholder="8801XXXXXXXXX">
             <button id="saveContactBtn" class="btn btn-primary" type="button">Save contact details</button>
+          </article>
+          <article class="settings-card">
+            <div class="settings-card-head"><div><h2>Subscription</h2><p>Free trial, then a monthly bKash payment. When switched on, users whose trial has ended see only the public page until you approve their payment.</p></div><span class="settings-symbol">৳</span></div>
+            <label class="check-row"><input id="billEnabled" type="checkbox"> Require subscription (turn on when you are ready)</label>
+            <label for="billPrice">Monthly price (৳)</label>
+            <input id="billPrice" type="number" min="1" step="1" placeholder="10">
+            <label for="billBkash">bKash number to pay</label>
+            <input id="billBkash" type="tel" placeholder="01XXXXXXXXX">
+            <label for="billTrial">Free trial (days)</label>
+            <input id="billTrial" type="number" min="0" max="365" step="1" placeholder="7">
+            <small id="billLaunch" class="muted"></small>
+            <button id="saveBillBtn" class="btn btn-primary" type="button">Save subscription settings</button>
           </article>
           <article class="settings-card">
             <div class="settings-card-head"><div><h2>Text size</h2><p>Choose the text size that is most comfortable to read.</p></div><span class="settings-symbol">Aa</span></div>

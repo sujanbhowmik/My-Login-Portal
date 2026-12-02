@@ -184,3 +184,19 @@ html[data-text-size=small]{--fs:.9}html[data-text-size=large]{--fs:1.2}html{font
 .ad-slot{margin:0 0 22px;min-height:90px;text-align:center;overflow:hidden}
 .ad-slot>small{display:block;font-size:calc(10.5px*var(--fs));color:#9aa3b5;margin-bottom:4px;letter-spacing:.04em}
 .app-footer a{color:inherit;text-decoration:underline}
+
+/* Subscription */
+.sub-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 16px;padding:10px 14px;border-radius:12px;background:#eef2ff;color:#312e81;font:600 calc(13.5px*var(--fs)) 'Hind Siliguri','DM Sans',sans-serif}
+.sub-bar.warn{background:#fff7ed;color:#9a3412}.sub-bar.ok{background:#ecfdf5;color:#166534}
+.sub-bar button{border:0;border-radius:9px;padding:7px 14px;background:#5369e8;color:#fff;font-weight:700;cursor:pointer;font-family:inherit}
+.paywall{position:fixed;inset:0;z-index:30;background:#f5f7fb;overflow:auto;display:grid;place-items:center;padding:18px;font-family:'Hind Siliguri','DM Sans',sans-serif;color:#1c2437}
+.pay-card{position:relative;width:min(100%,480px);background:#fff;border-radius:18px;padding:26px 22px;box-shadow:0 25px 80px -20px rgba(15,23,42,.3)}
+.pay-card h2{margin:0 0 6px;font-size:calc(22px*var(--fs))}.pay-lead{margin:0 0 12px;color:#3b465e;font-size:calc(14.5px*var(--fs));line-height:1.65}
+.pay-steps{margin:0 0 14px;padding-left:20px;color:#3b465e;font-size:calc(14px*var(--fs));line-height:1.7}.pay-number{font-size:calc(17px*var(--fs));color:#e2136e;letter-spacing:.03em}
+.pay-copy{border:0;background:#f1f4f9;border-radius:7px;padding:2px 9px;cursor:pointer;font-family:inherit;font-size:calc(12px*var(--fs))}
+.pay-card form{display:grid;gap:8px}.pay-card label{font-weight:700;font-size:calc(13px*var(--fs))}
+.pay-card input{height:44px;border:1px solid #e1e6ef;border-radius:10px;padding:0 12px;font:500 calc(15px*var(--fs)) inherit;outline:none}.pay-card input:focus{border-color:#8795f0}
+.pay-links{display:flex;justify-content:space-between;margin-top:14px;font-size:calc(13px*var(--fs))}.pay-links a,.pay-links button{color:#2563eb;background:none;border:0;cursor:pointer;font:inherit;text-decoration:underline}
+.pay-close{position:absolute;top:12px;right:14px;border:0;background:#f1f4f9;border-radius:50%;width:32px;height:32px;cursor:pointer}
+.check-row{display:flex;align-items:center;gap:8px;font-weight:600;margin:6px 0}.check-row input{width:auto}
+.settings-card label.check-row{display:flex;justify-content:flex-start;align-items:center;gap:10px;margin:10px 0}.settings-card label.check-row input{width:18px;height:18px;flex:none;margin:0;padding:0}

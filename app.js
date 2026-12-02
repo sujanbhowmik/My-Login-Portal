@@ -20,6 +20,7 @@ import { renderNewspapers } from "./newspapers.js";
 import { setupVideoDownloader } from "./video-download.js";
 import { setupHospitals } from "./hospitals.js";
 import { setupAdsense } from "./adsense.js";
+import { accessState, normalizeBilling, bn } from "./billing.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -110,6 +111,7 @@ function showApp(user) {
   switchView("home");
 }
 function hideApp() {
+  $("paywall").classList.add("hidden");
   stopNewsTicker();
   $("appShell").classList.add("hidden");
   $("authScreen").classList.remove("hidden");
@@ -421,9 +423,97 @@ async function saveUserProfile(user) {
     lastLoginAt: serverTimestamp()
   }, { merge: true });
 }
+
+// ---- Subscription: free trial, then bKash payment approved by the admin ----
+let billing = normalizeBilling();
+let access = { mode: "free" };
+
+async function loadAccess(user) {
+  const [b, sub, adm] = await Promise.allSettled([
+    getDoc(doc(db, "config", "billing")),
+    getDoc(doc(db, "subscriptions", user.uid)),
+    getDoc(doc(db, "admins", user.uid))
+  ]);
+  billing = normalizeBilling(b.status === "fulfilled" && b.value.exists() ? b.value.data() : {});
+  const paidUntil = sub.status === "fulfilled" && sub.value.exists() ? sub.value.data().paidUntil?.toDate?.() : null;
+  const isAdmin = adm.status === "fulfilled" && adm.value.exists();
+  // If the lookups fail (offline), don't lock people out.
+  if (b.status === "rejected") { access = { mode: "free" }; return access; }
+  access = accessState({ billing, joinedAt: user.metadata?.creationTime, paidUntil, isAdmin });
+  return access;
+}
+function payStatus(text, type = "") {
+  const el = $("payStatus"); el.textContent = text; el.className = `video-status ${type}`; el.classList.toggle("hidden", !text);
+}
+async function openPaywall(locked) {
+  $("payAmount").textContent = `৳${bn(billing.price)}`;
+  $("payNumber").textContent = bn(billing.bkash);
+  $("payTitle").textContent = locked ? "ট্রায়াল শেষ — সাবস্ক্রিপশন নিন" : "সাবস্ক্রিপশন";
+  $("payLead").textContent = locked
+    ? `আপনার ${bn(billing.trialDays)} দিনের ফ্রি ট্রায়াল শেষ হয়েছে। সব ফিচার আবার চালু করতে মাসিক ৳${bn(billing.price)} দিন। পেমেন্ট না করা পর্যন্ত শুধু খোলা পাতা দেখা যাবে।`
+    : `প্রতি মাসে ৳${bn(billing.price)}। বিকাশে পেমেন্ট করে TrxID জমা দিলে আপনার সময় ৩০ দিন বাড়বে।`;
+  $("payClose").classList.toggle("hidden", locked);
+  payStatus("");
+  $("paywall").classList.remove("hidden");
+  try {
+    const snap = await getDocs(query(collection(db, "payments"), where("uid", "==", currentUser.uid)));
+    const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+    const pending = list.find(p => p.status === "pending");
+    const rejected = !pending && list[0]?.status === "rejected";
+    if (pending) payStatus(`TrxID ${pending.id} জমা হয়েছে, অ্যাডমিনের যাচাইয়ের অপেক্ষায়। যাচাই হলে পাতা রিফ্রেশ করুন।`, "info");
+    else if (rejected) payStatus(`TrxID ${list[0].id} গ্রহণ করা হয়নি। সঠিক TrxID দিয়ে আবার চেষ্টা করুন, অথবা অ্যাডমিনের সঙ্গে যোগাযোগ করুন।`, "error");
+  } catch (e) { console.warn("payments:", e.message); }
+}
+function renderSubBar() {
+  const bar = $("subBar");
+  const m = access.mode;
+  bar.classList.toggle("hidden", !(m === "trial" || m === "paid"));
+  if (m === "trial") {
+    bar.className = `sub-bar ${access.daysLeft <= 2 ? "warn" : ""}`;
+    $("subBarText").textContent = `ফ্রি ট্রায়ালের আর ${bn(access.daysLeft)} দিন বাকি। এরপর প্রতি মাসে ৳${bn(billing.price)}।`;
+    $("subBarBtn").textContent = "এখনই পেমেন্ট করুন";
+  } else if (m === "paid") {
+    bar.className = `sub-bar ${access.daysLeft <= 5 ? "warn" : "ok"}`;
+    $("subBarText").textContent = `সাবস্ক্রিপশন চালু আছে, আর ${bn(access.daysLeft)} দিন (${access.until.toLocaleDateString("bn-BD")} পর্যন্ত)।`;
+    $("subBarBtn").textContent = "মেয়াদ বাড়ান";
+  }
+}
+$("subBarBtn").addEventListener("click", () => openPaywall(false));
+$("payClose").addEventListener("click", () => $("paywall").classList.add("hidden"));
+$("paySignOut").addEventListener("click", () => signOut(auth));
+$("payCopy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(billing.bkash); $("payCopy").textContent = "কপি হয়েছে"; } catch { /* ignore */ }
+});
+$("payForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const trx = $("payTrx").value.trim().toUpperCase();
+  const sender = $("paySender").value.replace(/[^\d+]/g, "");
+  if (!/^[A-Z0-9]{6,20}$/.test(trx)) return payStatus("TrxID সঠিক নয় (৬-২০টি ইংরেজি অক্ষর/সংখ্যা)।", "error");
+  if (!/^[0-9+]{8,16}$/.test(sender)) return payStatus("বিকাশ নম্বর সঠিক নয়।", "error");
+  $("paySubmit").disabled = true;
+  try {
+    await setDoc(doc(db, "payments", trx), {
+      uid: currentUser.uid, email: currentUser.email || "", name: (currentUser.displayName || "").slice(0, 100),
+      sender, amount: billing.price, status: "pending", createdAt: serverTimestamp()
+    });
+    $("payTrx").value = "";
+    payStatus(`ধন্যবাদ! TrxID ${trx} জমা হয়েছে। অ্যাডমিন যাচাই করলে আপনার সাবস্ক্রিপশন চালু হবে। পরে পাতা রিফ্রেশ করুন।`, "success");
+  } catch (err) {
+    payStatus(err.code === "permission-denied" ? "এই TrxID আগেই জমা দেওয়া হয়েছে, অথবা তথ্য সঠিক নয়।" : friendlyError(err), "error");
+  } finally { $("paySubmit").disabled = false; }
+});
 async function refreshUserData() {
+  // Check the subscription first; when the trial is over, only the paywall (and the public page) is shown.
+  await loadAccess(currentUser).catch(e => console.warn("access:", e.message));
+  if (access.mode === "locked") {
+    $("authScreen").classList.add("hidden");
+    saveUserProfile(currentUser).catch(() => {});
+    await openPaywall(true);
+    return;
+  }
   // Show the dashboard immediately; load data in the background.
   showApp(currentUser);
+  renderSubBar();
   loadContactInfo();
   const results = await Promise.allSettled([loadSettings(), loadSites(), loadPresets(), loadAds(), saveUserProfile(currentUser)]);
   const failed = results.find(r => r.status === "rejected");
@@ -433,6 +523,7 @@ async function refreshUserData() {
     toast(friendlyError(failed.reason), "error");
   }
 }
+if (location.hash === "#signup") setAuthMode("signup");   // from the public page
 $("authSwitchBtn").addEventListener("click", () => setAuthMode(authMode === "signin" ? "signup" : "signin"));
 $("authForm").addEventListener("submit", async e => {
   e.preventDefault();

@@ -128,3 +128,9 @@ Below জরুরি যোগাযোগ, users pick one of the 64 districts 
 Ads are off until `adsense-config.js` has a publisher ID (`ca-pub-…`) and ad-unit slot numbers; `adsense.js` then loads AdSense and fills the two slots (before YOUR DIGITAL WORKSPACE, and above the footer). `privacy.html` is the privacy policy AdSense requires. Note the approval requirements in the pull request notes: a custom domain, public content pages, and no ads on login-only pages.
 
 **Public page:** `public.html` (no login) shows the news ticker, জরুরি যোগাযোগ, district services and TV/newspaper lists, with its own AdSense slots (`top`, `middle`, `bottom`). It is the page to use for AdSense; the login-only dashboard should not carry ads once AdSense is approved.
+
+## Subscription (free trial, then bKash)
+
+Controlled from **Admin → Settings → Subscription** (on/off, monthly price, bKash number, trial days). When switched on, every account gets a free trial (default 7 days; existing accounts start their trial the day you switch it on). After that, users who have not paid see only a payment screen and the public page.
+
+How payment works (there is no automatic charging, bKash needs its own API approval and a server for that): the user sends the monthly price to your bKash number, then submits their bKash number and the TrxID. You check the TrxID in your bKash merchant account and press **Approve (+30 days)** in **Admin → Payments**. Each TrxID can be submitted only once. Admins are never locked out. Publish the updated `firestore.rules` (it adds `config/billing`, `subscriptions`, `payments`). The lock is enforced in the app, not by Firestore rules, so a technical user could bypass it.

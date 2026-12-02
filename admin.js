@@ -113,7 +113,7 @@ function renderUsers() {
 function switchView(view) {
   document.querySelectorAll(".view").forEach(el => el.classList.toggle("hidden", el.id !== `view-${view}`));
   document.querySelectorAll(".nav-item[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
-  $("pageHeading").textContent = ({ users: "Users", messages: "Messages", presets: "Recommended websites", ads: "Ad banners", settings: "Settings" })[view] || "Users";
+  $("pageHeading").textContent = ({ users: "Users", messages: "Messages", payments: "Payments", presets: "Recommended websites", ads: "Ad banners", settings: "Settings" })[view] || "Users";
   $("sidebar").classList.remove("open");
 }
 
@@ -426,6 +426,88 @@ function wireAdCard(card, id) {
   });
 }
 
+// ---- Subscription settings and payments ----
+let payments = [];
+async function loadBillingSettings() {
+  const snap = await getDoc(doc(db, "config", "billing"));
+  const d = snap.exists() ? snap.data() : {};
+  $("billEnabled").checked = d.enabled === true;
+  $("billPrice").value = d.price ?? 10;
+  $("billBkash").value = d.bkash || "01847163404";
+  $("billTrial").value = d.trialDays ?? 7;
+  const l = toDate(d.launchAt);
+  $("billLaunch").textContent = d.enabled && l ? `Subscriptions started on ${fmt(l)}. Accounts created earlier get their free trial from this date.` : "";
+}
+$("saveBillBtn").addEventListener("click", async () => {
+  const price = Number($("billPrice").value), trialDays = Number($("billTrial").value);
+  const bkash = $("billBkash").value.replace(/[^\d+]/g, "");
+  const enabled = $("billEnabled").checked;
+  if (!(price > 0)) return toast("Enter a monthly price above 0.", "error");
+  if (!(trialDays >= 0 && trialDays <= 365)) return toast("Free trial must be 0 to 365 days.", "error");
+  if (bkash.replace(/\D/g, "").length < 10) return toast("Enter the bKash number.", "error");
+  try {
+    const ref = doc(db, "config", "billing");
+    const prev = await getDoc(ref);
+    const wasOn = prev.exists() && prev.data().enabled === true;
+    const data = { enabled, price, bkash, trialDays, updatedAt: serverTimestamp() };
+    if (enabled && !wasOn) data.launchAt = serverTimestamp();   // trial for existing users starts when you switch on
+    await setDoc(ref, data, { merge: true });
+    toast("Subscription settings saved.");
+    loadBillingSettings();
+  } catch (e) { toast(friendlyError(e), "error"); }
+});
+
+async function loadPayments() {
+  const snap = await getDocs(collection(db, "payments"));
+  payments = snap.docs.map(d => ({ id: d.id, ...d.data(), date: toDate(d.data().createdAt) }))
+    .sort((a, b) => ((a.status === "pending" ? 0 : 1) - (b.status === "pending" ? 0 : 1)) || (b.date?.getTime() || 0) - (a.date?.getTime() || 0));
+  renderPayments();
+}
+function renderPayments() {
+  const pending = payments.filter(p => p.status === "pending").length;
+  $("payBadge").textContent = pending; $("payBadge").classList.toggle("hidden", pending === 0);
+  const box = $("paymentList"); box.innerHTML = "";
+  payments.forEach(p => {
+    const card = document.createElement("article"); card.className = `message-card ${p.status === "pending" ? "unread" : ""}`;
+    const head = document.createElement("div"); head.className = "message-head";
+    const who = document.createElement("div"); who.className = "user-cell";
+    const n = document.createElement("strong"); n.textContent = p.name || (p.email || "").split("@")[0] || "User";
+    const em = document.createElement("small"); em.textContent = p.email || "";
+    who.append(n, em);
+    const meta = document.createElement("div"); meta.className = "message-meta";
+    const pill = document.createElement("span"); pill.className = "new-pill"; pill.textContent = p.status === "pending" ? "Pending" : p.status === "approved" ? "Approved" : "Rejected";
+    const dt = document.createElement("small"); dt.textContent = fmt(p.date);
+    meta.append(pill, dt); head.append(who, meta);
+    const h = document.createElement("h3"); h.textContent = `TrxID ${p.id} · ৳${p.amount}`;
+    const body = document.createElement("p"); body.className = "message-body"; body.textContent = `bKash number: ${p.sender}`;
+    const actions = document.createElement("div"); actions.className = "message-actions";
+    if (p.status === "pending") {
+      const ok = document.createElement("button"); ok.type = "button"; ok.className = "btn btn-primary"; ok.textContent = "✓ Approve (+30 days)";
+      ok.addEventListener("click", () => reviewPayment(p, true));
+      const no = document.createElement("button"); no.type = "button"; no.className = "btn btn-danger-soft"; no.textContent = "Reject";
+      no.addEventListener("click", () => reviewPayment(p, false));
+      actions.append(ok, no);
+    }
+    card.append(head, h, body, actions); box.append(card);
+  });
+  $("paymentsEmpty").classList.toggle("hidden", payments.length > 0);
+}
+async function reviewPayment(p, approve) {
+  if (!confirm(approve ? `Approve TrxID ${p.id}? Make sure you received ৳${p.amount} in bKash.` : `Reject TrxID ${p.id}?`)) return;
+  try {
+    if (approve) {
+      const subRef = doc(db, "subscriptions", p.uid);
+      const cur = await getDoc(subRef);
+      const curEnd = cur.exists() ? toDate(cur.data().paidUntil) : null;
+      const base = curEnd && curEnd.getTime() > Date.now() ? curEnd.getTime() : Date.now();
+      await setDoc(subRef, { paidUntil: new Date(base + 30 * DAY), lastTrx: p.id, updatedAt: serverTimestamp() }, { merge: true });
+    }
+    await updateDoc(doc(db, "payments", p.id), { status: approve ? "approved" : "rejected", reviewedAt: serverTimestamp() });
+    p.status = approve ? "approved" : "rejected";
+    renderPayments(); toast(approve ? "Approved. The user now has 30 more days." : "Rejected.");
+  } catch (e) { toast(friendlyError(e), "error"); }
+}
+
 // ---- Contact settings ----
 async function loadContactSettings() {
   const snap = await getDoc(doc(db, "config", "contact"));
@@ -465,7 +547,7 @@ document.querySelectorAll("[data-signout]").forEach(b => b.addEventListener("cli
 $("userSearch").addEventListener("input", renderUsers);
 $("menuBtn").addEventListener("click", () => $("sidebar").classList.toggle("open"));
 $("refreshBtn").addEventListener("click", async () => {
-  const r = await Promise.allSettled([loadUsers(), loadMessages(), loadPresets()]);
+  const r = await Promise.allSettled([loadUsers(), loadMessages(), loadPresets(), loadPayments()]);
   const bad = r.find(x => x.status === "rejected");
   bad ? toast(friendlyError(bad.reason), "error") : toast("Refreshed.");
 });
@@ -485,7 +567,7 @@ onAuthStateChanged(auth, async user => {
     $("adminEmail").textContent = user.email || "";
     $("adminAvatar").textContent = (name[0] || "A").toUpperCase();
     show("adminShell");
-    const r = await Promise.allSettled([loadUsers(), loadMessages(), loadPresets(), loadAds(), loadContactSettings()]);
+    const r = await Promise.allSettled([loadUsers(), loadMessages(), loadPresets(), loadAds(), loadPayments(), loadBillingSettings(), loadContactSettings()]);
     const bad = r.find(x => x.status === "rejected");
     if (bad) { console.error(bad.reason); toast(friendlyError(bad.reason), "error"); }
   } catch (e) {
