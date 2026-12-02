@@ -7,6 +7,7 @@ import { renderEmergencyContacts } from "./emergency-contacts.js";
 import { setupHospitals } from "./hospitals.js";
 import { renderNewspapers } from "./newspapers.js";
 import { setupAdsense } from "./adsense.js";
+import { loadHomeShowcase } from "./public-showcase.js";
 import { normalizeBilling, bn } from "./billing.js";
 
 startNewsTicker();
@@ -14,6 +15,7 @@ renderEmergencyContacts();
 setupHospitals();
 renderNewspapers();
 setupAdsense();
+loadHomeShowcase().catch(e => console.warn("showcase:", e.message));
 
 // The sign-up dialog shows the trial and price the admin has set.
 const dlg = document.getElementById("trialDialog");
