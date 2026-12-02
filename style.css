@@ -179,3 +179,8 @@ html[data-text-size=small]{--fs:.9}html[data-text-size=large]{--fs:1.2}html{font
 .hosp-maps:hover{text-decoration:underline}
 @media(max-width:900px){.hosp-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.hosp-hotlines{grid-template-columns:1fr}.hosp-tabs button{font-size:calc(13px*var(--fs))}.hosp-results{grid-template-columns:1fr}.hosp-999{max-width:none}}
+
+/* Google AdSense */
+.ad-slot{margin:0 0 22px;min-height:90px;text-align:center;overflow:hidden}
+.ad-slot>small{display:block;font-size:calc(10.5px*var(--fs));color:#9aa3b5;margin-bottom:4px;letter-spacing:.04em}
+.app-footer a{color:inherit;text-decoration:underline}

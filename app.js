@@ -19,6 +19,7 @@ import { validUrl } from "./url-helper.js";
 import { renderNewspapers } from "./newspapers.js";
 import { setupVideoDownloader } from "./video-download.js";
 import { setupHospitals } from "./hospitals.js";
+import { setupAdsense } from "./adsense.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -34,7 +35,7 @@ let presets = [];
 let ads = [];
 let authMode = "signin";
 let toastTimer = null;
-let settings = { footerText: "© 2026 My Login Portal" };
+let settings = { footerText: "© 2026 My Portal" };
 let contactInfo = null;
 let logoData = localStorage.getItem("mlp_custom_logo") || "./assets/default-icon.svg";
 
@@ -78,7 +79,7 @@ function applyBranding() {
   $("authLogo").src = logoData;
   $("sideLogo").src = logoData;
   $("settingsLogoPreview").src = logoData;
-  $("footerLabel").textContent = settings.footerText || "© 2026 My Login Portal";
+  $("footerLabel").textContent = settings.footerText || "© 2026 My Portal";
 }
 function switchView(view) {
   document.querySelectorAll(".view").forEach(el => el.classList.add("hidden"));
@@ -93,6 +94,7 @@ function showApp(user) {
   startNewsTicker();
   renderEmergencyContacts();
   setupHospitals();
+  setupAdsense();
   renderNewspapers();
   setupVideoDownloader();
   $("authScreen").classList.add("hidden");
@@ -364,7 +366,7 @@ function renderContactLinks() {
   $("contactEmailLink").classList.toggle("hidden", !hasEmail);
   $("contactWhatsappLink").classList.toggle("hidden", !hasWa);
   $("contactDirect").classList.toggle("hidden", !hasEmail && !hasWa);
-  if (hasEmail) $("contactEmailLink").href = `mailto:${email}?subject=${encodeURIComponent("My Login Portal - Support")}`;
+  if (hasEmail) $("contactEmailLink").href = `mailto:${email}?subject=${encodeURIComponent("My Portal - Support")}`;
   if (hasWa) $("contactWhatsappLink").href = `https://wa.me/${wa}`;
 }
 function toDate(v) { return v && typeof v.toDate === "function" ? v.toDate() : null; }
@@ -527,7 +529,7 @@ $("logoUpload").addEventListener("change", e => {
 });
 $("saveAppearanceBtn").addEventListener("click", async () => {
   try {
-    settings.footerText = $("footerText").value.trim() || "© 2026 My Login Portal";
+    settings.footerText = $("footerText").value.trim() || "© 2026 My Portal";
     await setDoc(doc(db, "users", currentUser.uid, "private", "settings"), { footerText: settings.footerText }, { merge: true });
     localStorage.setItem("mlp_custom_logo", logoData);
     applyBranding(); toast("Appearance settings saved.");
