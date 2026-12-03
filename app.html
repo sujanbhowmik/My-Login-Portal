@@ -134,8 +134,13 @@
             <div class="paper-card hosp-card">
               <div class="hosp-tabs" role="tablist">
                 <button type="button" role="tab" data-trav-tab="spots" class="active" aria-selected="true">🏞 দর্শনীয় স্থান</button>
+                <button type="button" role="tab" data-trav-tab="heritage" aria-selected="false">🏛 হেরিটেজ</button>
+                <button type="button" role="tab" data-trav-tab="parks" aria-selected="false">🎡 পার্ক ও পিকনিক</button>
+                <button type="button" role="tab" data-trav-tab="transport" aria-selected="false">🚉 বিমানবন্দর, বাস, রেল</button>
                 <button type="button" role="tab" data-trav-tab="hotels" aria-selected="false">🏨 থাকার হোটেল</button>
+                <button type="button" role="tab" data-trav-tab="rides" aria-selected="false">🚕 রাইড অ্যাপ ও ভাড়া</button>
               </div>
+              <div id="travMain">
               <label for="travDistrict">জেলা</label>
               <div class="paper-row"><select id="travDistrict"><option value="">জেলা বেছে নিন…</option></select></div>
               <div id="travFilterRow" class="hosp-filter hidden">
@@ -146,6 +151,23 @@
               <div id="travResults" class="hosp-results"></div>
               <button id="travMore" class="emg-toggle hidden" type="button">আরও দেখুন</button>
               <a id="travMapsLink" class="hosp-maps hidden" target="_blank" rel="noopener noreferrer"></a>
+              </div>
+              <div id="travRides" class="hidden">
+                <p class="video-status info">ভাড়া ঢাকার মতো বড় শহরের ভেতরের আনুমানিক হিসাব (জুলাই ২০২৬-এর একটি ভ্রমণ-গাইড অনুযায়ী)। জ্বালানি দাম, যানজট, সময় ও চাহিদায় ভাড়া বদলায়; অ্যাপ খুলে নির্দিষ্ট ভাড়া দেখে নিন।</p>
+                <div class="rides-table">
+                  <div class="rides-row"><b>🚗 কার (Pathao, Uber ইত্যাদি)</b><span>শহরের ভেতরে সাধারণত ১২০–৪০০ টাকা</span></div>
+                  <div class="rides-row"><b>🏍 বাইক (Pathao Bike, Uber Moto, inDrive)</b><span>সাধারণত ৬০–২০০ টাকা; সবচেয়ে সাশ্রয়ী ও যানজটে দ্রুত</span></div>
+                  <div class="rides-row"><b>🛺 সিএনজি অটোরিকশা</b><span>সাধারণত ১০০–৩০০ টাকা; অ্যাপে নয়, উঠার আগে ভাড়া ঠিক করে নিন</span></div>
+                </div>
+                <h3 class="rides-h">জনপ্রিয় অ্যাপ</h3>
+                <div class="rides-apps">
+                  <div class="rides-app"><b>Pathao</b><small>বাইক ও কার, বড় শহরে বেশি চলে</small></div>
+                  <a href="https://www.uber.com/global/bn/cities/dhaka" target="_blank" rel="noopener noreferrer"><b>Uber</b><small>কার ও বাইক (Moto), আগাম ভাড়ার হিসাব</small></a>
+                  <div class="rides-app"><b>inDrive</b><small>ভাড়া নিজে প্রস্তাব করে দরদাম করা যায়</small></div>
+                  <div class="rides-app"><b>Obhai</b><small>সিএনজি ও গাড়ি; আগে থেকে ভাড়া দেখায়</small></div>
+                </div>
+                <p class="video-note">ঢাকার বাইরে ও দূরপাল্লার (আন্তঃজেলা) জন্য অ্যাপ সব জায়গায় নাও থাকতে পারে; বাস, ট্রেন বা লঞ্চের টিকিট ও ভাড়া সংশ্লিষ্ট কাউন্টার/অফিসিয়াল সূত্রে যাচাই করুন। তথ্যসূত্র: <a href="https://starna.app/en/bangladesh/dhaka/ride-hailing" target="_blank" rel="noopener noreferrer">starna.app</a>, <a href="https://arohon.co/compare" target="_blank" rel="noopener noreferrer">arohon.co</a>।</p>
+              </div>
               <p class="video-note">তথ্য: © OpenStreetMap অবদানকারীরা। সময়সূচী ও যোগাযোগ নম্বর শুধু তখনই দেখানো হয় যখন OpenStreetMap-এ আছে; সব স্থানের তথ্য নেই। ভ্রমণের আগে ফোন বা অফিসিয়াল সূত্রে সময়সূচী, টিকিট ও হোটেল বুকিং যাচাই করুন।</p>
             </div>
           </section>
