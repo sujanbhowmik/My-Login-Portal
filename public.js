@@ -28,15 +28,6 @@ getDoc(doc(getFirestore(initializeApp(firebaseConfig)), "config", "billing"))
 document.querySelectorAll("[data-trial]").forEach(b => b.addEventListener("click", () => dlg.showModal()));
 dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
 
-// Language: Google Website Translator (any language). The page is written in Bangla.
-window.gtInit = () => {
-  try { new google.translate.TranslateElement({ pageLanguage: "bn", layout: google.translate.TranslateElement.InlineLayout.SIMPLE, autoDisplay: false }, "gtranslate"); }
-  catch (e) { console.warn("translate:", e.message); }
-};
-const gt = document.createElement("script");
-gt.src = "https://translate.google.com/translate_a/element.js?cb=gtInit"; gt.async = true;
-document.head.append(gt);
-
 // Contact admin: email / WhatsApp from the admin's contact settings (messages can be typed after login).
 const cd = document.getElementById("contactDialog");
 let contactLoaded = false;
@@ -56,5 +47,8 @@ async function loadContact() {
     document.getElementById("contactNone").classList.toggle("hidden", box.children.length > 0);
   } catch (e) { box.innerHTML = ""; document.getElementById("contactNone").classList.remove("hidden"); contactLoaded = false; }
 }
-document.getElementById("contactOpen").addEventListener("click", () => { cd.showModal(); loadContact(); });
+const openContact = () => { if (!cd.open) cd.showModal(); loadContact(); };
+window.addEventListener("sb:contact", e => { e.preventDefault(); openContact(); });
+window.addEventListener("sb:login", e => { e.preventDefault(); dlg.showModal(); });
+if (location.hash === "#contact") openContact();
 cd.addEventListener("click", e => { if (e.target === cd) cd.close(); });
