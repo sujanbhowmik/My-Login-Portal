@@ -98,14 +98,21 @@
           <article class="stat-card"><div class="stat-icon purple">G</div><div><span>Google / Email</span><strong id="statProviders">–</strong></div></article>
         </div>
 
+        <div class="loc-summary" id="locSummary" aria-live="polite">
+          <h3>📍 Users by location (country → division → district)</h3>
+          <div id="locCountries" class="loc-chips"></div>
+          <div id="locDivisions" class="loc-row"></div>
+          <div id="locDistricts" class="loc-row"></div>
+        </div>
+
         <div class="toolbar">
-          <div class="search-box"><span>⌕</span><input id="userSearch" type="search" placeholder="Search by name or email…" aria-label="Search users"></div>
+          <div class="search-box"><span>⌕</span><input id="userSearch" type="search" placeholder="Search by name, email, WhatsApp or place…" aria-label="Search users"></div>
           <span id="userResultCount" class="muted"></span>
         </div>
 
         <div class="table-card">
           <table class="user-table">
-            <thead><tr><th>#</th><th>User</th><th>Sign-in</th><th>Joined</th><th>Last login</th></tr></thead>
+            <thead><tr><th>#</th><th>User</th><th>Location</th><th>Contact</th><th>Sign-in</th><th>Joined</th><th>Last login</th></tr></thead>
             <tbody id="userRows"></tbody>
           </table>
           <div id="usersEmpty" class="empty-state hidden" style="border:0"><h3>No users found</h3><p>Users appear here after they sign in to the portal.</p></div>

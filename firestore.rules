@@ -10,16 +10,26 @@ service cloud.firestore {
       return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
+    function validProfile(d) {
+      return (!('whatsapp' in d) || (d.whatsapp is string && d.whatsapp.matches('^\\+[0-9]{8,15}$')))
+        && (!('countryCode' in d) || (d.countryCode is string && d.countryCode.matches('^[A-Z]{2}$')))
+        && (!('country' in d) || (d.country is string && d.country.size() <= 60))
+        && (!('division' in d) || (d.division is string && d.division.size() <= 60))
+        && (!('district' in d) || (d.district is string && d.district.size() <= 60));
+    }
+
     // Basic profile (email, name, join date, last login) used for the admin user list.
     match /users/{userId} {
       allow read: if isOwner(userId) || isAdmin();
-      allow create: if isOwner(userId)
+      allow create: if isOwner(userId) && validProfile(request.resource.data)
         && request.resource.data.keys().hasOnly(
-             ['email', 'name', 'provider', 'emailVerified', 'joinedAt', 'lastLoginAt']);
+             ['email', 'name', 'provider', 'emailVerified', 'joinedAt', 'lastLoginAt',
+             'whatsapp', 'countryCode', 'country', 'division', 'district']);
       // The join date starts the free trial, so it can't be changed after it is first saved.
-      allow update: if isOwner(userId)
+      allow update: if isOwner(userId) && validProfile(request.resource.data)
         && request.resource.data.keys().hasOnly(
-             ['email', 'name', 'provider', 'emailVerified', 'joinedAt', 'lastLoginAt'])
+             ['email', 'name', 'provider', 'emailVerified', 'joinedAt', 'lastLoginAt',
+             'whatsapp', 'countryCode', 'country', 'division', 'district'])
         && request.resource.data.joinedAt == resource.data.joinedAt;
       allow delete: if false;
     }

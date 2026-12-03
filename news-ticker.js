@@ -2,8 +2,14 @@
 // Google News RSS cannot be read directly from a web page (no CORS), so it is fetched through
 // public feed services, trying each in turn. Headlines are cached for 15 minutes in the browser.
 
-const FEED_URL = "https://news.google.com/rss?hl=bn&gl=BD&ceid=BD:bn";
-const CACHE_KEY = "mlp_news_bn";
+let FEED_URL = "https://news.google.com/rss?hl=bn&gl=BD&ceid=BD:bn";
+let CACHE_KEY = "mlp_news_bn";
+// Other countries get their own Google News edition (English).
+export function setNewsCountry(cc) {
+  cc = /^[A-Z]{2}$/.test(cc || "") ? cc : "BD";
+  if (cc === "BD") { FEED_URL = "https://news.google.com/rss?hl=bn&gl=BD&ceid=BD:bn"; CACHE_KEY = "mlp_news_bn"; }
+  else { FEED_URL = `https://news.google.com/rss?hl=en&gl=${cc}&ceid=${cc}:en`; CACHE_KEY = `mlp_news_${cc}`; }
+}
 const CACHE_MS = 15 * 60 * 1000;      // reuse headlines for 15 minutes
 const REFRESH_MS = 15 * 60 * 1000;    // refresh while the page stays open
 const SPEED_PX_PER_SEC = 55;          // scrolling speed
@@ -29,7 +35,7 @@ function splitTitle(title, source) {
   const i = t.lastIndexOf(" - ");
   return i > 0 ? { headline: t.slice(0, i).trim(), source: source || t.slice(i + 3).trim() } : { headline: t, source: source || "" };
 }
-function safeLink(url) { return /^https?:\/\//i.test(String(url || "")) ? url : "https://news.google.com/?hl=bn&gl=BD&ceid=BD:bn"; }
+function safeLink(url) { return /^https?:\/\//i.test(String(url || "")) ? url : "https://news.google.com/"; }
 
 async function fetchWithTimeout(url, ms = 8000) {
   const ctrl = new AbortController();
