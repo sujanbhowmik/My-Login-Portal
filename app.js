@@ -80,7 +80,7 @@ function applyBranding() {
   $("authLogo").src = logoData;
   $("sideLogo").src = logoData;
   $("settingsLogoPreview").src = logoData;
-  $("footerLabel").textContent = settings.footerText || "© 2026 My Portal";
+  $("footerLabel").textContent = settings.footerText || "© 2026 My Portal · All rights reserved by Creative71 (Sister Concern of Raindrop Group)";
 }
 function switchView(view) {
   document.querySelectorAll(".view").forEach(el => el.classList.add("hidden"));
