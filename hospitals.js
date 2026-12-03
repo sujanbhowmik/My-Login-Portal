@@ -15,17 +15,6 @@ const PAGE = 30;
 
 const $ = id => document.getElementById(id);
 const toBn = s => String(s).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
-let tab = "hospital";
-let items = [];
-let shown = PAGE;
-let reqId = 0;
-
-function status(text, type = "") {
-  const el = $("hospStatus");
-  el.textContent = text;
-  el.className = `video-status ${type}`;
-  el.classList.toggle("hidden", !text);
-}
 
 // "য়" can be typed as one letter (U+09DF) or as য + ় (U+09AF U+09BC); match both.
 const Y = "(য়|য়)";
@@ -60,6 +49,19 @@ const TABS = {
     filters: [`["office"~"^(energy_supplier|utility)$"]`,
       `["name"~"palli bidyut|pally bidyut|bidyut|bidyu?t unnayan|PBS|BPDB|power development board|DPDC|DESCO|WZPDCO|NESCO|electricity|বিদ্যুৎ|বিদ্যুত",i]${NO_SHOP}`],
     hotlines: () => [["⚡", "বিদ্যুৎ বিভাগ সেবা সংক্রান্ত হটলাইন", "১৬৯৯৯", "16999"]]
+  },
+  spots: {
+    what: "দর্শনীয় স্থান", short: "দর্শনীয় স্থান", maps: "tourist attractions",
+    tourism: true,
+    filters: [`["tourism"~"^(attraction|museum|viewpoint|zoo|theme_park|gallery|aquarium|picnic_site)$"]`,
+      `["historic"~"^(monument|castle|ruins|archaeological_site|fort|memorial|building|manor|tomb)$"]["name"]`,
+      `["natural"="beach"]["name"]`, `["boundary"="national_park"]["name"]`, `["leisure"="nature_reserve"]["name"]`],
+    empty: d => `${d.bn} জেলার দর্শনীয় স্থান OpenStreetMap-এ তালিকাভুক্ত নেই। নিচের Google Maps লিঙ্কে দেখুন।`
+  },
+  hotels: {
+    what: "হোটেল/রিসোর্ট/গেস্ট হাউস", short: "হোটেল", maps: "hotels",
+    tourism: true,
+    filters: [`["tourism"~"^(hotel|guest_house|resort|motel|hostel)$"]`]
   },
   wasa: {
     what: "ওয়াসা/পানি সরবরাহ অফিস", short: "ওয়াসা/পানি সরবরাহ অফিস", maps: "WASA water supply office",
@@ -131,6 +133,20 @@ function officeKind(t, kind) {
   return "";
 }
 
+function tourismKind(t) {
+  const m = { attraction: "দর্শনীয় স্থান", museum: "জাদুঘর", viewpoint: "ভিউ পয়েন্ট", zoo: "চিড়িয়াখানা", theme_park: "থিম পার্ক", gallery: "গ্যালারি", aquarium: "অ্যাকুয়ারিয়াম",
+    picnic_site: "পিকনিক স্পট", hotel: "হোটেল", guest_house: "গেস্ট হাউস", resort: "রিসোর্ট", motel: "মোটেল", hostel: "হোস্টেল" };
+  if (m[t.tourism]) return m[t.tourism];
+  if (t.natural === "beach") return "সৈকত";
+  if (t.boundary === "national_park" || t.leisure === "nature_reserve") return "জাতীয় উদ্যান/সংরক্ষিত বন";
+  if (t.historic) return "ঐতিহাসিক স্থান";
+  return "";
+}
+// OSM opening_hours like "Mo-Su 09:00-17:00" → readable Bangla (days and digits); unknown patterns are shown as-is.
+function hoursBn(h) {
+  const days = { Mo: "সোম", Tu: "মঙ্গল", We: "বুধ", Th: "বৃহস্পতি", Fr: "শুক্র", Sa: "শনি", Su: "রবি", PH: "ছুটির দিন" };
+  return toBn(String(h).replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH)\b/g, d => days[d]).replace(/\boff\b/g, "বন্ধ").replace(/24\/7/g, "২৪ ঘণ্টা খোলা")).slice(0, 160);
+}
 function simplify(el, tabKind) {
   const t = el.tags || {};
   const lat = el.lat ?? el.center?.lat, lon = el.lon ?? el.center?.lon;
@@ -139,12 +155,16 @@ function simplify(el, tabKind) {
   if (!title) return null;
   const sub = [name, en].find(n => n && n !== title) || "";
   const own = (t["operator:type"] || "").toLowerCase();
+  const tk = tourismKind(t);
   const kind = (t.amenity || t.healthcare || (t.emergency === "ambulance_station" ? "ambulance" : "")) ;
   const addr = t["addr:full"] || [t["addr:housenumber"], t["addr:street"], t["addr:city"] || t["addr:district"]].filter(Boolean).join(", ");
   return {
-    id: `${el.type}${el.id}`, title, sub, lat, lon, addr,
+    id: `${el.type}${el.id}`, tab: tabKind, title, sub, lat, lon, addr,
     phones: phones(t),
-    kind: officeKind(t, tabKind) || (kind === "clinic" ? "ক্লিনিক" : kind === "hospital" ? "হাসপাতাল" : kind === "police" ? policeKind(t) : "অ্যাম্বুলেন্স"),
+    hours: t.opening_hours ? hoursBn(t.opening_hours) : "", fee: t.fee === "yes" ? "টিকিট লাগে" : t.fee === "no" ? "প্রবেশ বিনামূল্যে" : "",
+    site: /^https?:\/\//i.test(t.website || t["contact:website"] || "") ? (t.website || t["contact:website"]) : "",
+    stars: /^[1-5]$/.test(t.stars || "") ? t.stars : "",
+    kind: TABS[tabKind].tourism ? (tk || "") : officeKind(t, tabKind) || (kind === "clinic" ? "ক্লিনিক" : kind === "hospital" ? "হাসপাতাল" : kind === "police" ? policeKind(t) : "অ্যাম্বুলেন্স"),
     own: /gov|public|state/.test(own) ? "সরকারি" : /private|commercial/.test(own) ? "বেসরকারি" : /ngo|charit|religious|community/.test(own) ? "এনজিও/দাতব্য" : "",
     emergency: t.emergency === "yes",
     beds: t.beds || ""
@@ -167,120 +187,142 @@ async function load(d, kind) {
   return uniq;
 }
 
-const district = () => DISTRICTS.find(d => d.en === $("hospDistrict").value);
-const mapsSearch = (what, d) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${what} in ${d.en} district Bangladesh`)}`;
-
-function card(i) {
-  const el = document.createElement("article");
-  el.className = "hosp-item";
-  const head = document.createElement("div"); head.className = "hosp-head";
-  const h = document.createElement("h3"); h.textContent = i.title;
-  head.append(h);
-  const tags = document.createElement("div"); tags.className = "hosp-tags";
-  [i.kind, i.own, i.emergency ? "জরুরি বিভাগ" : "", i.beds ? `${toBn(i.beds)} শয্যা` : ""].filter(Boolean).forEach(t => {
-    const s = document.createElement("span"); s.textContent = t;
-    if (t === "সরকারি") s.className = "gov"; if (t === "জরুরি বিভাগ") s.className = "er";
-    tags.append(s);
-  });
-  el.append(head, tags);
-  if (i.sub) { const s = document.createElement("p"); s.className = "hosp-sub"; s.textContent = i.sub; el.append(s); }
-  if (i.addr) { const a = document.createElement("p"); a.className = "hosp-addr"; a.textContent = "📍 " + i.addr; el.append(a); }
-  const actions = document.createElement("div"); actions.className = "hosp-actions";
-  i.phones.forEach(p => {
-    const a = document.createElement("a"); a.className = "hosp-call";
-    a.href = "tel:" + p.replace(/[^\d+]/g, ""); a.textContent = "📞 " + p;
-    actions.append(a);
-  });
-  if (i.lat != null) {
-    const m = document.createElement("a"); m.className = "hosp-map"; m.target = "_blank"; m.rel = "noopener noreferrer";
-    m.href = `https://www.google.com/maps/search/?api=1&query=${i.lat},${i.lon}`;
-    m.textContent = "🗺 ম্যাপ";
-    actions.append(m);
+function createTool(P, startTab, districtKey) {
+  let tab = startTab, items = [], shown = PAGE, reqId = 0;
+  function status(text, type = "") {
+    const el = $(P + "Status");
+    el.textContent = text;
+    el.className = `video-status ${type}`;
+    el.classList.toggle("hidden", !text);
   }
-  if (!i.phones.length) { const n = document.createElement("small"); n.className = "hosp-nophone"; n.textContent = "ফোন নম্বর তালিকায় নেই"; actions.prepend(n); }
-  el.append(actions);
-  return el;
-}
-
-function hotline([icon, name, number, tel]) {
-  const a = document.createElement("a");
-  a.className = "emg-btn emg-urgent hosp-999"; a.href = "tel:" + tel;
-  a.setAttribute("aria-label", `${name} — কল করুন ${number}`);
-  const ic = document.createElement("span"); ic.className = "emg-icon"; ic.setAttribute("aria-hidden", "true"); ic.textContent = icon;
-  const tx = document.createElement("span"); tx.className = "emg-text";
-  const nm = document.createElement("span"); nm.className = "emg-name"; nm.textContent = name;
-  const nb = document.createElement("span"); nb.className = "emg-number"; nb.textContent = number;
-  tx.append(nm, nb); a.append(ic, tx);
-  return a;
-}
-
-function render() {
-  const box = $("hospResults");
-  box.innerHTML = "";
-  const d = district();
-  const hot = TABS[tab].hotlines?.(d) || [];
-  if (hot.length) { const row = document.createElement("div"); row.className = "hosp-hotlines"; hot.forEach(h => row.append(hotline(h))); box.append(row); }
-  if (!d) return;
-  const q = $("hospFilter").value.trim().toLowerCase();
-  const onlyPhone = $("hospPhoneOnly").checked;
-  const list = items.filter(i => (!onlyPhone || i.phones.length) && (!q || `${i.title} ${i.sub} ${i.addr}`.toLowerCase().includes(q)));
-  list.slice(0, shown).forEach(i => box.append(card(i)));
-  $("hospMore").classList.toggle("hidden", list.length <= shown);
-  const cfg = TABS[tab];
-  if (items.length) status(`${d.bn} জেলায় ${toBn(list.length)}টি ${cfg.what} পাওয়া গেছে।`, "info");
-  else status(cfg.empty ? cfg.empty(d) : `${d.bn} জেলার কোনো ${cfg.short} OpenStreetMap-এ পাওয়া যায়নি। নিচের Google Maps লিঙ্কে দেখুন${hot.length ? ", অথবা ওপরের হটলাইনে কল করুন" : ""}।`, "info");
-}
-
-async function search() {
-  const d = district();
-  const my = ++reqId;
-  items = []; shown = PAGE;
-  $("hospFilterRow").classList.toggle("hidden", !d);
-  const link = $("hospMapsLink");
-  link.classList.toggle("hidden", !d);
-  if (!d) { status(""); render(); return; }
-  link.href = mapsSearch(TABS[tab].maps, d);
-  link.textContent = `Google Maps-এ ${d.bn} জেলার ${TABS[tab].short} খুঁজুন ↗`;
-  render();
-  status(`${d.bn} জেলার তথ্য খোঁজা হচ্ছে… (প্রথমবার ১০-৩০ সেকেন্ড লাগতে পারে)`);
-  $("hospResults").classList.add("loading");
-  try {
-    const list = await load(d, tab);
-    if (my !== reqId) return;
-    items = list;
-    render();
-  } catch (e) {
-    if (my !== reqId) return;
-    status("তথ্য আনা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন, অথবা নিচের Google Maps লিঙ্ক ব্যবহার করুন।", "error");
-  } finally {
-    if (my === reqId) $("hospResults").classList.remove("loading");
-  }
-}
-
-export function setupHospitals() {
-  const sel = $("hospDistrict");
-  if (!sel || sel.dataset.ready) return;
-  sel.dataset.ready = "1";
-  const groups = {};
-  DISTRICTS.forEach(d => (groups[d.div] ||= []).push(d));
-  Object.entries(groups).sort(([a], [b]) => a.localeCompare(b, "bn")).forEach(([div, list]) => {
-    const og = document.createElement("optgroup"); og.label = `${div} বিভাগ`;
-    list.sort((a, b) => a.bn.localeCompare(b.bn, "bn")).forEach(d => {
-      const o = document.createElement("option"); o.value = d.en; o.textContent = `${d.bn} (${d.en})`; og.append(o);
+  
+  
+  const district = () => DISTRICTS.find(d => d.en === $(P + "District").value);
+  const mapsSearch = (what, d) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${what} in ${d.en} district Bangladesh`)}`;
+  
+  function card(i) {
+    const el = document.createElement("article");
+    el.className = "hosp-item";
+    const head = document.createElement("div"); head.className = "hosp-head";
+    const h = document.createElement("h3"); h.textContent = i.title;
+    head.append(h);
+    const tags = document.createElement("div"); tags.className = "hosp-tags";
+    [i.kind, i.own, i.emergency ? "জরুরি বিভাগ" : "", i.beds ? `${toBn(i.beds)} শয্যা` : ""].filter(Boolean).forEach(t => {
+      const s = document.createElement("span"); s.textContent = t;
+      if (t === "সরকারি") s.className = "gov"; if (t === "জরুরি বিভাগ") s.className = "er";
+      tags.append(s);
     });
-    sel.append(og);
-  });
-  try { const saved = localStorage.getItem(CACHE + "district"); if (saved && DISTRICTS.some(d => d.en === saved)) sel.value = saved; } catch {}
-  sel.addEventListener("change", () => { try { localStorage.setItem(CACHE + "district", sel.value); } catch {} search(); });
-  document.querySelectorAll("[data-hosp-tab]").forEach(b => b.addEventListener("click", () => {
-    if (tab === b.dataset.hospTab) return;
-    tab = b.dataset.hospTab;
-    document.querySelectorAll("[data-hosp-tab]").forEach(x => { x.classList.toggle("active", x === b); x.setAttribute("aria-selected", x === b); });
-    $("hospFilter").value = "";
-    search();
-  }));
-  $("hospFilter").addEventListener("input", () => { shown = PAGE; render(); });
-  $("hospPhoneOnly").addEventListener("change", () => { shown = PAGE; render(); });
-  $("hospMore").addEventListener("click", () => { shown += PAGE; render(); });
-  if (sel.value) search(); else render();
+    el.append(head, tags);
+    if (i.sub) { const s = document.createElement("p"); s.className = "hosp-sub"; s.textContent = i.sub; el.append(s); }
+    if (i.addr) { const a = document.createElement("p"); a.className = "hosp-addr"; a.textContent = "📍 " + i.addr; el.append(a); }
+    if (TABS[i.tab]?.tourism) {
+      const hrs = document.createElement("p"); hrs.className = "hosp-addr";
+      hrs.textContent = i.hours ? `🕒 সময়সূচী: ${i.hours}` : (i.tab === "spots" ? "🕒 সময়সূচী তালিকায় নেই (যাওয়ার আগে ফোনে/অনলাইনে যাচাই করুন)" : "");
+      if (hrs.textContent) el.append(hrs);
+      const extra = [i.fee, i.stars ? `${toBn(i.stars)} তারকা` : ""].filter(Boolean).join(" · ");
+      if (extra) { const x = document.createElement("p"); x.className = "hosp-sub"; x.textContent = extra; el.append(x); }
+    }
+    const actions = document.createElement("div"); actions.className = "hosp-actions";
+    i.phones.forEach(p => {
+      const a = document.createElement("a"); a.className = "hosp-call";
+      a.href = "tel:" + p.replace(/[^\d+]/g, ""); a.textContent = "📞 " + p;
+      actions.append(a);
+    });
+    if (i.site) { const w = document.createElement("a"); w.className = "hosp-map"; w.target = "_blank"; w.rel = "noopener noreferrer"; w.href = i.site; w.textContent = "🌐 ওয়েবসাইট"; actions.append(w); }
+    if (i.lat != null) {
+      const m = document.createElement("a"); m.className = "hosp-map"; m.target = "_blank"; m.rel = "noopener noreferrer";
+      m.href = `https://www.google.com/maps/search/?api=1&query=${i.lat},${i.lon}`;
+      m.textContent = "🗺 ম্যাপ";
+      actions.append(m);
+    }
+    if (!i.phones.length) { const n = document.createElement("small"); n.className = "hosp-nophone"; n.textContent = "ফোন নম্বর তালিকায় নেই"; actions.prepend(n); }
+    el.append(actions);
+    return el;
+  }
+  
+  function hotline([icon, name, number, tel]) {
+    const a = document.createElement("a");
+    a.className = "emg-btn emg-urgent hosp-999"; a.href = "tel:" + tel;
+    a.setAttribute("aria-label", `${name} — কল করুন ${number}`);
+    const ic = document.createElement("span"); ic.className = "emg-icon"; ic.setAttribute("aria-hidden", "true"); ic.textContent = icon;
+    const tx = document.createElement("span"); tx.className = "emg-text";
+    const nm = document.createElement("span"); nm.className = "emg-name"; nm.textContent = name;
+    const nb = document.createElement("span"); nb.className = "emg-number"; nb.textContent = number;
+    tx.append(nm, nb); a.append(ic, tx);
+    return a;
+  }
+  
+  function render() {
+    const box = $(P + "Results");
+    box.innerHTML = "";
+    const d = district();
+    const hot = TABS[tab].hotlines?.(d) || [];
+    if (hot.length) { const row = document.createElement("div"); row.className = "hosp-hotlines"; hot.forEach(h => row.append(hotline(h))); box.append(row); }
+    if (!d) return;
+    const q = $(P + "Filter").value.trim().toLowerCase();
+    const onlyPhone = $(P + "PhoneOnly").checked;
+    const list = items.filter(i => (!onlyPhone || i.phones.length) && (!q || `${i.title} ${i.sub} ${i.addr}`.toLowerCase().includes(q)));
+    list.slice(0, shown).forEach(i => box.append(card(i)));
+    $(P + "More").classList.toggle("hidden", list.length <= shown);
+    const cfg = TABS[tab];
+    if (items.length) status(`${d.bn} জেলায় ${toBn(list.length)}টি ${cfg.what} পাওয়া গেছে।`, "info");
+    else status(cfg.empty ? cfg.empty(d) : `${d.bn} জেলার কোনো ${cfg.short} OpenStreetMap-এ পাওয়া যায়নি। নিচের Google Maps লিঙ্কে দেখুন${hot.length ? ", অথবা ওপরের হটলাইনে কল করুন" : ""}।`, "info");
+  }
+  
+  async function search() {
+    const d = district();
+    const my = ++reqId;
+    items = []; shown = PAGE;
+    $(P + "FilterRow").classList.toggle("hidden", !d);
+    const link = $(P + "MapsLink");
+    link.classList.toggle("hidden", !d);
+    if (!d) { status(""); render(); return; }
+    link.href = mapsSearch(TABS[tab].maps, d);
+    link.textContent = `Google Maps-এ ${d.bn} জেলার ${TABS[tab].short} খুঁজুন ↗`;
+    render();
+    status(`${d.bn} জেলার তথ্য খোঁজা হচ্ছে… (প্রথমবার ১০-৩০ সেকেন্ড লাগতে পারে)`);
+    $(P + "Results").classList.add("loading");
+    try {
+      const list = await load(d, tab);
+      if (my !== reqId) return;
+      items = list;
+      render();
+    } catch (e) {
+      if (my !== reqId) return;
+      status("তথ্য আনা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন, অথবা নিচের Google Maps লিঙ্ক ব্যবহার করুন।", "error");
+    } finally {
+      if (my === reqId) $(P + "Results").classList.remove("loading");
+    }
+  }
+  
+  return function setup() {
+    const sel = $(P + "District");
+    if (!sel || sel.dataset.ready) return;
+    sel.dataset.ready = "1";
+    const groups = {};
+    DISTRICTS.forEach(d => (groups[d.div] ||= []).push(d));
+    Object.entries(groups).sort(([a], [b]) => a.localeCompare(b, "bn")).forEach(([div, list]) => {
+      const og = document.createElement("optgroup"); og.label = `${div} বিভাগ`;
+      list.sort((a, b) => a.bn.localeCompare(b.bn, "bn")).forEach(d => {
+        const o = document.createElement("option"); o.value = d.en; o.textContent = `${d.bn} (${d.en})`; og.append(o);
+      });
+      sel.append(og);
+    });
+    try { const saved = localStorage.getItem(CACHE + districtKey); if (saved && DISTRICTS.some(d => d.en === saved)) sel.value = saved; } catch {}
+    sel.addEventListener("change", () => { try { localStorage.setItem(CACHE + districtKey, sel.value); } catch {} search(); });
+    document.querySelectorAll(`[data-${P}-tab]`).forEach(b => b.addEventListener("click", () => {
+      if (tab === b.dataset[P + "Tab"]) return;
+      tab = b.dataset[P + "Tab"];
+      document.querySelectorAll(`[data-${P}-tab]`).forEach(x => { x.classList.toggle("active", x === b); x.setAttribute("aria-selected", x === b); });
+      $(P + "Filter").value = "";
+      search();
+    }));
+    $(P + "Filter").addEventListener("input", () => { shown = PAGE; render(); });
+    $(P + "PhoneOnly").addEventListener("change", () => { shown = PAGE; render(); });
+    $(P + "More").addEventListener("click", () => { shown += PAGE; render(); });
+    if (sel.value) search(); else render();
+  };
 }
+
+export const setupHospitals = createTool("hosp", "hospital", "district");
+export const setupTravel = createTool("trav", "spots", "district_trav");

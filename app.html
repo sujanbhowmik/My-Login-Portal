@@ -76,7 +76,6 @@
         <div class="topbar-title"><span class="eyebrow">PERSONAL WORKSPACE</span><strong id="pageHeading">Dashboard</strong></div>
         <div class="topbar-actions">
           <span class="secure-pill"><span></span> Secure session</span>
-          <div class="text-size-switch" role="group" aria-label="Text size"><button type="button" data-text-size-btn="small" title="Small text" aria-label="Small text">A</button><button type="button" data-text-size-btn="medium" title="Medium text" aria-label="Medium text">A</button><button type="button" data-text-size-btn="large" title="Large text" aria-label="Large text">A</button></div>
           <button id="topContactBtn" class="icon-btn" type="button" aria-label="Contact admin" title="Contact admin">✉</button>
           <button id="topSettingsBtn" class="icon-btn" type="button" aria-label="Settings">⚙</button>
         </div>
@@ -128,6 +127,26 @@
               <button id="hospMore" class="emg-toggle hidden" type="button">আরও দেখুন</button>
               <a id="hospMapsLink" class="hosp-maps hidden" target="_blank" rel="noopener noreferrer"></a>
               <p class="video-note">তথ্য: © OpenStreetMap অবদানকারীরা। তালিকা সম্পূর্ণ নাও হতে পারে; কল করার আগে নম্বর যাচাই করে নিন। জরুরি প্রয়োজনে ৯৯৯-এ কল করুন।</p>
+            </div>
+          </section>
+          <section class="tool-section bd-only" aria-labelledby="travTitle" lang="bn">
+            <div class="emg-head"><h2 id="travTitle"><span class="emg-head-icon" aria-hidden="true">🏞</span> ভ্রমণ — জেলাভিত্তিক দর্শনীয় স্থান ও হোটেল</h2><span class="emg-hint">জেলা বেছে নিন</span></div>
+            <div class="paper-card hosp-card">
+              <div class="hosp-tabs" role="tablist">
+                <button type="button" role="tab" data-trav-tab="spots" class="active" aria-selected="true">🏞 দর্শনীয় স্থান</button>
+                <button type="button" role="tab" data-trav-tab="hotels" aria-selected="false">🏨 থাকার হোটেল</button>
+              </div>
+              <label for="travDistrict">জেলা</label>
+              <div class="paper-row"><select id="travDistrict"><option value="">জেলা বেছে নিন…</option></select></div>
+              <div id="travFilterRow" class="hosp-filter hidden">
+                <input id="travFilter" type="search" placeholder="নাম দিয়ে খুঁজুন…" aria-label="নাম দিয়ে খুঁজুন">
+                <label class="hosp-check"><input id="travPhoneOnly" type="checkbox"> শুধু যোগাযোগ নম্বরসহ</label>
+              </div>
+              <p id="travStatus" class="video-status hidden" role="status" aria-live="polite"></p>
+              <div id="travResults" class="hosp-results"></div>
+              <button id="travMore" class="emg-toggle hidden" type="button">আরও দেখুন</button>
+              <a id="travMapsLink" class="hosp-maps hidden" target="_blank" rel="noopener noreferrer"></a>
+              <p class="video-note">তথ্য: © OpenStreetMap অবদানকারীরা। সময়সূচী ও যোগাযোগ নম্বর শুধু তখনই দেখানো হয় যখন OpenStreetMap-এ আছে; সব স্থানের তথ্য নেই। ভ্রমণের আগে ফোন বা অফিসিয়াল সূত্রে সময়সূচী, টিকিট ও হোটেল বুকিং যাচাই করুন।</p>
             </div>
           </section>
           <section class="tool-section bd-only" aria-labelledby="papersTitle" lang="bn">
@@ -321,6 +340,7 @@
     </div>
   </div>
 
+  <script src="./sitebar.js"></script>
   <script type="module" src="./app.js"></script>
 </body>
 </html>

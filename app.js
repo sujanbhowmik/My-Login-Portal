@@ -19,7 +19,7 @@ import { renderEmergencyContacts } from "./emergency-contacts.js";
 import { validUrl } from "./url-helper.js";
 import { renderNewspapers } from "./newspapers.js";
 import { setupVideoDownloader } from "./video-download.js";
-import { setupHospitals } from "./hospitals.js";
+import { setupHospitals, setupTravel } from "./hospitals.js";
 import { setupAdsense } from "./adsense.js";
 import { accessState, normalizeBilling, bn } from "./billing.js";
 
@@ -101,9 +101,11 @@ function switchView(view) {
   if (view === "settings") fillSettings();
 }
 function showApp(user) {
+  document.body.classList.add("signed-in");
   startNewsTicker();
   renderEmergencyContacts();
   setupHospitals();
+  setupTravel();
   setupAdsense();
   renderNewspapers();
   setupVideoDownloader();
@@ -120,6 +122,7 @@ function showApp(user) {
   switchView("home");
 }
 function hideApp() {
+  document.body.classList.remove("signed-in");
   $("paywall").classList.add("hidden");
   stopNewsTicker();
   $("appShell").classList.add("hidden");
@@ -615,6 +618,8 @@ $("cancelModalBtn").addEventListener("click", closeSiteModal);
 $("siteModal").addEventListener("click", e => { if (e.target === $("siteModal")) closeSiteModal(); });
 $("siteSearch").addEventListener("input", renderSites);
 ["navContactBtn", "topContactBtn", "settingsContactBtn"].forEach(id => $(id).addEventListener("click", openContactModal));
+window.addEventListener("sb:contact", e => { if (currentUser) { e.preventDefault(); openContactModal(); } });
+window.addEventListener("sb:login", e => { e.preventDefault(); if (!currentUser) setAuthMode("signup"); });
 $("closeContactBtn").addEventListener("click", closeContactModal);
 $("cancelContactBtn").addEventListener("click", closeContactModal);
 $("contactModal").addEventListener("click", e => { if (e.target === $("contactModal")) closeContactModal(); });

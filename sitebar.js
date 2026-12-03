@@ -1,0 +1,73 @@
+// Fixed top bar shared by every page: "My Portal" + ☰ menu (login / sign up, contact admin),
+// and — pinned to the very top on phones — language switch and A / A / A text size.
+(function () {
+  var page = (location.pathname.split("/").pop() || "index.html").replace(".html", "") || "index";
+  if (page === "") page = "index";
+  var css = ':root{--sb-tools-h:0px;--sb-main-h:56px;--sb-h:calc(var(--sb-tools-h) + var(--sb-main-h))}'
+    + 'body{padding-top:var(--sb-h)!important;top:0!important}'
+    + '#siteBar{position:fixed;top:0;left:0;right:0;z-index:1000;background:#101828;color:#fff;font-family:"Hind Siliguri","DM Sans",system-ui,sans-serif;box-shadow:0 2px 14px rgba(0,0,0,.22)}'
+    + '#siteBar *{box-sizing:border-box}'
+    + '#siteBar{display:flex;align-items:center;height:var(--sb-main-h);padding:0 16px;gap:12px}.sb-main{display:contents}'
+    + '.sb-brand{color:#fff;text-decoration:none;font-weight:800;font-size:calc(17px*var(--fs,1));white-space:nowrap}'
+    + '.sb-brand{order:1}.sb-tools{display:flex;align-items:center;gap:10px;margin-left:auto;order:2}.sb-burger{order:3}'
+    + '.sb-lang{min-width:110px;min-height:34px;display:flex;align-items:center}.sb-lang select{height:32px;border-radius:9px;border:0;padding:0 8px;font-size:13px;max-width:150px}'
+    + '.sb-lang .goog-te-gadget{font-size:0!important;color:transparent}.sb-lang .goog-te-gadget span{display:none}.sb-lang .goog-logo-link{display:none}'
+    + '.skiptranslate>iframe.skiptranslate,.goog-te-banner-frame{display:none!important}'
+    + '#siteBar .text-size-switch{background:rgba(255,255,255,.14);display:inline-flex;border-radius:10px;padding:3px;gap:2px}'
+    + '#siteBar .text-size-switch button{border:0;background:transparent;color:#fff;border-radius:7px;width:30px;height:28px;font-weight:800;cursor:pointer;padding:0;font-family:inherit}'
+    + '#siteBar .text-size-switch button:nth-child(1){font-size:12px}#siteBar .text-size-switch button:nth-child(2){font-size:15px}#siteBar .text-size-switch button:nth-child(3){font-size:19px}'
+    + '#siteBar .text-size-switch button[aria-pressed=true]{background:#fff;color:#101828}'
+    + '.sb-burger{border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;width:42px;height:40px;border-radius:10px;font-size:22px;line-height:1;cursor:pointer}'
+    + '.sb-menu{position:absolute;right:12px;top:calc(100% + 6px);width:min(300px,calc(100vw - 24px));background:#fff;color:#1c2437;border-radius:14px;box-shadow:0 20px 50px -12px rgba(15,23,42,.45);padding:8px;display:none}'
+    + '.sb-menu.open{display:block}'
+    + '.sb-menu a,.sb-menu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;color:#1c2437;text-decoration:none;font:600 calc(15px*var(--fs,1)) "Hind Siliguri","DM Sans",sans-serif;padding:12px;border-radius:10px;cursor:pointer}'
+    + '.sb-menu a:hover,.sb-menu button:hover{background:#f1f4fb}.sb-menu .sb-primary{background:#5369e8;color:#fff;justify-content:center;margin-bottom:4px}.sb-menu .sb-primary:hover{background:#4a5fd6}'
+    + 'body.signed-in .sb-guest{display:none!important}'
+    + '@media(max-width:700px){:root{--sb-tools-h:42px;--sb-main-h:50px}#siteBar{display:block;height:var(--sb-h);padding:0}.sb-main{display:flex;align-items:center;gap:12px;height:var(--sb-main-h)}'
+    + '.sb-tools{position:absolute;top:0;left:0;right:0;height:var(--sb-tools-h);margin:0;padding:0 12px;justify-content:space-between;background:#0b1220;border-bottom:1px solid rgba(255,255,255,.08)}'
+    + '.sb-main{margin-top:var(--sb-tools-h);padding:0 12px}.sb-burger{margin-left:auto}.sb-lang{min-width:0}}'
+        + '.sidebar{top:var(--sb-h)}'
+    + '@media(max-width:700px){.sidebar{top:var(--sb-h)!important;bottom:0!important;inset:var(--sb-h) auto 0 0!important}}';
+  var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+
+  var bar = document.createElement("div"); bar.id = "siteBar"; bar.setAttribute("translate", "no");
+  bar.innerHTML =
+    '<div class="sb-tools">'
+    + '<div id="gtranslate" class="sb-lang" title="ভাষা পরিবর্তন / Change language"></div>'
+    + '<div class="text-size-switch" role="group" aria-label="লেখার আকার"><button type="button" data-text-size-btn="small" title="ছোট লেখা" aria-label="ছোট লেখা">A</button><button type="button" data-text-size-btn="medium" title="মাঝারি লেখা" aria-label="মাঝারি লেখা">A</button><button type="button" data-text-size-btn="large" title="বড় লেখা" aria-label="বড় লেখা">A</button></div>'
+    + '</div>'
+    + '<div class="sb-main"><a class="sb-brand" href="./">🇧🇩 My Portal</a>'
+    + '<button type="button" class="sb-burger" id="sbBurger" aria-label="মেনু" aria-haspopup="true" aria-expanded="false" aria-controls="sbMenu">☰</button></div>'
+    + '<nav class="sb-menu" id="sbMenu" aria-label="মেনু">'
+    + (page === "app" || page === "admin" ? '' : '<a class="sb-primary sb-guest" id="sbLogin" href="./app.html#signup">🔑 লগইন / সাইন আপ</a>')
+    + (page === "index" ? '' : '<a href="./">🏠 হোম পাতা</a>')
+    + (page === "app" ? '<a class="sb-guest" id="sbLogin" href="./app.html#signup">🔑 লগইন / সাইন আপ</a>' : '')
+    + (page === "admin" ? '<a href="./app.html">👤 ব্যবহারকারী পোর্টাল</a>' : '<button type="button" id="sbContact">✉ অ্যাডমিনকে বার্তা / যোগাযোগ</button>')
+    + '<a href="./privacy.html">🔒 গোপনীয়তা নীতি</a>'
+    + '</nav>';
+  document.body.insertBefore(bar, document.body.firstChild);
+
+  var menu = bar.querySelector("#sbMenu"), burger = bar.querySelector("#sbBurger");
+  function toggle(open) { menu.classList.toggle("open", open); burger.setAttribute("aria-expanded", String(open)); }
+  burger.addEventListener("click", function (e) { e.stopPropagation(); toggle(!menu.classList.contains("open")); });
+  document.addEventListener("click", function (e) { if (!bar.contains(e.target)) toggle(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") toggle(false); });
+  var login = bar.querySelector("#sbLogin");
+  if (login) login.addEventListener("click", function (e) { toggle(false); var ev = new CustomEvent("sb:login", { cancelable: true }); window.dispatchEvent(ev); if (ev.defaultPrevented) e.preventDefault(); });
+  var contact = bar.querySelector("#sbContact");
+  if (contact) contact.addEventListener("click", function () {
+    toggle(false);
+    var ev = new CustomEvent("sb:contact", { cancelable: true }); window.dispatchEvent(ev);
+    if (!ev.defaultPrevented) location.href = "./#contact";   // pages without a contact dialog
+  });
+  if (window.MLPTextSize) window.MLPTextSize.set(window.MLPTextSize.get(), true);
+
+  // Language: Google Website Translator (any language). Pages are written in Bangla / English.
+  window.gtInit = function () {
+    try { new google.translate.TranslateElement({ pageLanguage: "bn", layout: google.translate.TranslateElement.InlineLayout.SIMPLE, autoDisplay: false }, "gtranslate"); }
+    catch (e) { console.warn("translate:", e.message); }
+  };
+  var gt = document.createElement("script");
+  gt.src = "https://translate.google.com/translate_a/element.js?cb=gtInit"; gt.async = true;
+  document.head.appendChild(gt);
+})();
