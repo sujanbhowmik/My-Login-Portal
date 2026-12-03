@@ -6,7 +6,9 @@ import { DISTRICTS } from "./districts-data.js";
 
 const ENDPOINTS = [
   "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
   "https://overpass.private.coffee/api/interpreter",
+  "https://overpass.openstreetmap.fr/api/interpreter",
   "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
 ];
 const CACHE = "mlp_hosp_";
@@ -91,25 +93,53 @@ function query(d, kind) {
   return `[out:json][timeout:60];(${parts.join("")});out center tags 600;`;
 }
 
+// Asks several public Overpass servers (started a few seconds apart) and uses the first good answer.
 async function overpass(q) {
-  let lastErr;
-  for (const url of ENDPOINTS) {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 45000);
-    try {
-      const r = await fetch(url, {
-        method: "POST", signal: ctrl.signal,
-        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
-        body: "data=" + encodeURIComponent(q)
-      });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const data = await r.json();
-      if (!Array.isArray(data.elements)) throw new Error("Bad response");
-      return data.elements;
-    } catch (e) { lastErr = e; console.warn("Overpass failed:", url, e.message); }
-    finally { clearTimeout(t); }
-  }
-  throw lastErr || new Error("No server");
+  const ctrls = [];
+  const attempt = (url, delay) => new Promise((resolve, reject) => {
+    const ctrl = new AbortController(); ctrls.push(ctrl);
+    const start = setTimeout(async () => {
+      const t = setTimeout(() => ctrl.abort(), 50000);
+      try {
+        const r = await fetch(url, {
+          method: "POST", signal: ctrl.signal,
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: "data=" + encodeURIComponent(q)
+        });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const data = await r.json();
+        if (!Array.isArray(data.elements)) throw new Error("Bad response");
+        if (!data.elements.length && /error|timed out|out of memory/i.test(data.remark || "")) throw new Error(data.remark);
+        resolve(data.elements);
+      } catch (e) { console.warn("Overpass failed:", url, e.message); reject(e); }
+      finally { clearTimeout(t); }
+    }, delay);
+    ctrl.signal.addEventListener("abort", () => clearTimeout(start));
+  });
+  try {
+    return await Promise.any(ENDPOINTS.map((u, i) => attempt(u, i * 1500)));
+  } finally { ctrls.forEach(c => c.abort()); }
+}
+
+// Lighter fallback query: bounding box only, then keep results that lie inside the district polygon.
+function bboxOf(d) {
+  let s = 90, w = 180, n = -90, e = -180;
+  d.poly.forEach(ring => ring.trim().split(/\s+/).forEach((v, i, arr) => { if (i % 2) return; const la = +v, lo = +arr[i + 1]; s = Math.min(s, la); n = Math.max(n, la); w = Math.min(w, lo); e = Math.max(e, lo); }));
+  return [s, w, n, e];
+}
+function inside(d, lat, lon) {
+  return d.poly.some(ring => {
+    const p = ring.trim().split(/\s+/).map(Number); let c = false;
+    for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
+      const yi = p[i], xi = p[i + 1], yj = p[j], xj = p[j + 1];
+      if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  });
+}
+function bboxQuery(d, kind) {
+  const bb = bboxOf(d).join(",");
+  return `[out:json][timeout:60];(${TABS[kind].filters.map(f => `nwr${f}(${bb});`).join("")});out center tags 1500;`;
 }
 
 function phones(t) {
@@ -198,7 +228,13 @@ async function load(d, kind) {
     const c = JSON.parse(localStorage.getItem(key) || "null");
     if (c && Date.now() - c.time < CACHE_MS) return c.items;
   } catch {}
-  const list = (await overpass(query(d, kind))).map(el => simplify(el, kind)).filter(Boolean);
+  let els;
+  try { els = await overpass(query(d, kind)); }
+  catch (e) {
+    console.warn("Polygon query failed, trying lighter bounding-box query:", e.message);
+    els = (await overpass(bboxQuery(d, kind))).filter(el => { const la = el.lat ?? el.center?.lat, lo = el.lon ?? el.center?.lon; return la != null && inside(d, la, lo); });
+  }
+  const list = els.map(el => simplify(el, kind)).filter(Boolean);
   const uniq = [...new Map(list.map(i => [i.title + "|" + (i.lat?.toFixed(3)), i])).values()];
   uniq.sort((a, b) => (b.phones.length > 0) - (a.phones.length > 0)
     || (["হাসপাতাল", "থানা", "ফায়ার স্টেশন", "পল্লী বিদ্যুৎ", "ওয়াসা", "বিমানবন্দর", "রেল স্টেশন", "বাস স্ট্যান্ড/টার্মিনাল"].includes(a.kind) ? 0 : 1) - (["হাসপাতাল", "থানা", "ফায়ার স্টেশন", "পল্লী বিদ্যুৎ", "ওয়াসা", "বিমানবন্দর", "রেল স্টেশন", "বাস স্ট্যান্ড/টার্মিনাল"].includes(b.kind) ? 0 : 1)
@@ -310,7 +346,10 @@ function createTool(P, startTab, districtKey) {
       render();
     } catch (e) {
       if (my !== reqId) return;
-      status("তথ্য আনা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন, অথবা নিচের Google Maps লিঙ্ক ব্যবহার করুন।", "error");
+      status("তথ্য আনা যায়নি — ফ্রি ম্যাপ সার্ভারগুলো এখন ব্যস্ত বা সংযোগ ধীর হতে পারে। নিচের বোতামে আবার চেষ্টা করুন, অথবা Google Maps লিঙ্ক ব্যবহার করুন।", "error");
+      const retry = document.createElement("button"); retry.type = "button"; retry.className = "emg-toggle"; retry.textContent = "🔄 আবার চেষ্টা করুন";
+      retry.addEventListener("click", () => search());
+      $(P + "Results").append(retry);
     } finally {
       if (my === reqId) $(P + "Results").classList.remove("loading");
     }
