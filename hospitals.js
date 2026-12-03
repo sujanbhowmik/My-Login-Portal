@@ -53,10 +53,24 @@ const TABS = {
   spots: {
     what: "দর্শনীয় স্থান", short: "দর্শনীয় স্থান", maps: "tourist attractions",
     tourism: true,
-    filters: [`["tourism"~"^(attraction|museum|viewpoint|zoo|theme_park|gallery|aquarium|picnic_site)$"]`,
-      `["historic"~"^(monument|castle|ruins|archaeological_site|fort|memorial|building|manor|tomb)$"]["name"]`,
+    filters: [`["tourism"~"^(attraction|museum|viewpoint|zoo|gallery|aquarium)$"]`,
       `["natural"="beach"]["name"]`, `["boundary"="national_park"]["name"]`, `["leisure"="nature_reserve"]["name"]`],
     empty: d => `${d.bn} জেলার দর্শনীয় স্থান OpenStreetMap-এ তালিকাভুক্ত নেই। নিচের Google Maps লিঙ্কে দেখুন।`
+  },
+  heritage: {
+    what: "হেরিটেজ/ঐতিহাসিক স্থান", short: "হেরিটেজ কেন্দ্র", maps: "heritage historic sites",
+    tourism: true,
+    filters: [`["heritage"]["name"]`, `["historic"~"^(monument|castle|ruins|archaeological_site|fort|memorial|building|manor|tomb|temple|wayside_shrine)$"]["name"]`]
+  },
+  parks: {
+    what: "পার্ক/বিনোদন/পিকনিক স্পট", short: "পার্ক ও পিকনিক স্পট", maps: "park picnic spot amusement park",
+    tourism: true,
+    filters: [`["tourism"~"^(theme_park|picnic_site)$"]`, `["leisure"~"^(park|garden|water_park)$"]["name"]`]
+  },
+  transport: {
+    what: "বিমানবন্দর/বাস স্ট্যান্ড/রেল স্টেশন", short: "বিমানবন্দর, বাস ও রেল স্টেশন", maps: "airport bus terminal railway station",
+    tourism: true,
+    filters: [`["aeroway"="aerodrome"]["name"]`, `["amenity"="bus_station"]["name"]`, `["railway"="station"]["name"]`]
   },
   hotels: {
     what: "হোটেল/রিসোর্ট/গেস্ট হাউস", short: "হোটেল", maps: "hotels",
@@ -136,10 +150,17 @@ function officeKind(t, kind) {
 function tourismKind(t) {
   const m = { attraction: "দর্শনীয় স্থান", museum: "জাদুঘর", viewpoint: "ভিউ পয়েন্ট", zoo: "চিড়িয়াখানা", theme_park: "থিম পার্ক", gallery: "গ্যালারি", aquarium: "অ্যাকুয়ারিয়াম",
     picnic_site: "পিকনিক স্পট", hotel: "হোটেল", guest_house: "গেস্ট হাউস", resort: "রিসোর্ট", motel: "মোটেল", hostel: "হোস্টেল" };
+  if (t.aeroway === "aerodrome") return "বিমানবন্দর";
+  if (t.amenity === "bus_station") return "বাস স্ট্যান্ড/টার্মিনাল";
+  if (t.railway === "station") return t.station === "subway" ? "মেট্রো স্টেশন" : "রেল স্টেশন";
   if (m[t.tourism]) return m[t.tourism];
+  if (t.leisure === "park") return "পার্ক";
+  if (t.leisure === "garden") return "উদ্যান/বাগান";
+  if (t.leisure === "water_park") return "ওয়াটার পার্ক";
+  if (t.heritage && !t.historic) return "হেরিটেজ";
   if (t.natural === "beach") return "সৈকত";
   if (t.boundary === "national_park" || t.leisure === "nature_reserve") return "জাতীয় উদ্যান/সংরক্ষিত বন";
-  if (t.historic) return "ঐতিহাসিক স্থান";
+  if (t.historic) return t.historic === "tomb" ? "সমাধি/মাজার" : t.historic === "temple" || t.historic === "wayside_shrine" ? "ঐতিহাসিক মন্দির" : "ঐতিহাসিক স্থান";
   return "";
 }
 // OSM opening_hours like "Mo-Su 09:00-17:00" → readable Bangla (days and digits); unknown patterns are shown as-is.
@@ -153,7 +174,7 @@ function simplify(el, tabKind) {
   const bn = t["name:bn"], en = t["name:en"], name = t.name;
   const title = bn || name || en;
   if (!title) return null;
-  const sub = [name, en].find(n => n && n !== title) || "";
+  const sub = [name, en].find(n => n && n !== title) || (t.iata ? `IATA: ${t.iata}` : "");
   const own = (t["operator:type"] || "").toLowerCase();
   const tk = tourismKind(t);
   const kind = (t.amenity || t.healthcare || (t.emergency === "ambulance_station" ? "ambulance" : "")) ;
@@ -180,7 +201,7 @@ async function load(d, kind) {
   const list = (await overpass(query(d, kind))).map(el => simplify(el, kind)).filter(Boolean);
   const uniq = [...new Map(list.map(i => [i.title + "|" + (i.lat?.toFixed(3)), i])).values()];
   uniq.sort((a, b) => (b.phones.length > 0) - (a.phones.length > 0)
-    || (["হাসপাতাল", "থানা", "ফায়ার স্টেশন", "পল্লী বিদ্যুৎ", "ওয়াসা"].includes(a.kind) ? 0 : 1) - (["হাসপাতাল", "থানা", "ফায়ার স্টেশন", "পল্লী বিদ্যুৎ", "ওয়াসা"].includes(b.kind) ? 0 : 1)
+    || (["হাসপাতাল", "থানা", "ফায়ার স্টেশন", "পল্লী বিদ্যুৎ", "ওয়াসা", "বিমানবন্দর", "রেল স্টেশন", "বাস স্ট্যান্ড/টার্মিনাল"].includes(a.kind) ? 0 : 1) - (["হাসপাতাল", "থানা", "ফায়ার স্টেশন", "পল্লী বিদ্যুৎ", "ওয়াসা", "বিমানবন্দর", "রেল স্টেশন", "বাস স্ট্যান্ড/টার্মিনাল"].includes(b.kind) ? 0 : 1)
     || (a.own === "সরকারি" ? 0 : 1) - (b.own === "সরকারি" ? 0 : 1)
     || a.title.localeCompare(b.title, "bn"));
   try { localStorage.setItem(key, JSON.stringify({ time: Date.now(), items: uniq })); } catch {}
@@ -217,7 +238,7 @@ function createTool(P, startTab, districtKey) {
     if (i.addr) { const a = document.createElement("p"); a.className = "hosp-addr"; a.textContent = "📍 " + i.addr; el.append(a); }
     if (TABS[i.tab]?.tourism) {
       const hrs = document.createElement("p"); hrs.className = "hosp-addr";
-      hrs.textContent = i.hours ? `🕒 সময়সূচী: ${i.hours}` : (i.tab === "spots" ? "🕒 সময়সূচী তালিকায় নেই (যাওয়ার আগে ফোনে/অনলাইনে যাচাই করুন)" : "");
+      hrs.textContent = i.hours ? `🕒 সময়সূচী: ${i.hours}` : (["spots", "heritage", "parks"].includes(i.tab) ? "🕒 সময়সূচী তালিকায় নেই (যাওয়ার আগে ফোনে/অনলাইনে যাচাই করুন)" : "");
       if (hrs.textContent) el.append(hrs);
       const extra = [i.fee, i.stars ? `${toBn(i.stars)} তারকা` : ""].filter(Boolean).join(" · ");
       if (extra) { const x = document.createElement("p"); x.className = "hosp-sub"; x.textContent = extra; el.append(x); }
@@ -314,6 +335,9 @@ function createTool(P, startTab, districtKey) {
       if (tab === b.dataset[P + "Tab"]) return;
       tab = b.dataset[P + "Tab"];
       document.querySelectorAll(`[data-${P}-tab]`).forEach(x => { x.classList.toggle("active", x === b); x.setAttribute("aria-selected", x === b); });
+      const rides = tab === "rides";
+      $(P + "Main")?.classList.toggle("hidden", rides); $(P + "Rides")?.classList.toggle("hidden", !rides);
+      if (rides) return;
       $(P + "Filter").value = "";
       search();
     }));
