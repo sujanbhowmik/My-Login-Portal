@@ -38,6 +38,7 @@
         <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
         <label for="authPassword">Password</label>
         <input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters" minlength="6" required>
+        <div id="signupExtra" class="signup-extra hidden"></div>
         <button id="emailSubmitBtn" class="btn btn-primary" type="submit">Sign in</button>
       </form>
 
@@ -97,7 +98,7 @@
           <div id="homePresetSection" class="preset-section preset-top hidden" aria-label="Recommended websites">
             <div id="homePresetGrid" class="preset-grid"></div>
           </div>
-          <section class="emergency-section" aria-labelledby="emergencyTitle" lang="bn">
+          <section class="emergency-section bd-only" aria-labelledby="emergencyTitle" lang="bn">
             <div class="emg-head">
               <h2 id="emergencyTitle"><span class="emg-head-icon" aria-hidden="true">☎</span> জরুরি যোগাযোগ</h2>
               <span class="emg-hint">নম্বরে চাপ দিলেই কল হবে</span>
@@ -105,7 +106,7 @@
             <div id="emergencyGrid" class="emg-grid"></div>
             <button id="emergencyToggle" class="emg-toggle" type="button" aria-controls="emergencyGrid" aria-expanded="false">সব দেখুন</button>
           </section>
-          <section class="tool-section" aria-labelledby="hospTitle" lang="bn">
+          <section class="tool-section bd-only" aria-labelledby="hospTitle" lang="bn">
             <div class="emg-head"><h2 id="hospTitle"><span class="emg-head-icon" aria-hidden="true">🏥</span> জেলাভিত্তিক জরুরি সেবা</h2><span class="emg-hint">জেলা বেছে নিন</span></div>
             <div class="paper-card hosp-card">
               <div class="hosp-tabs" role="tablist">
@@ -129,7 +130,7 @@
               <p class="video-note">তথ্য: © OpenStreetMap অবদানকারীরা। তালিকা সম্পূর্ণ নাও হতে পারে; কল করার আগে নম্বর যাচাই করে নিন। জরুরি প্রয়োজনে ৯৯৯-এ কল করুন।</p>
             </div>
           </section>
-          <section class="tool-section" aria-labelledby="papersTitle" lang="bn">
+          <section class="tool-section bd-only" aria-labelledby="papersTitle" lang="bn">
             <div class="emg-head"><h2 id="papersTitle"><span class="emg-head-icon tool-icon-blue" aria-hidden="true">📺</span> টিভি ও পত্রিকা</h2><span class="emg-hint">তালিকা থেকে বেছে "দেখুন" চাপুন</span></div>
             <div class="paper-grid">
               <div class="paper-card">
@@ -283,6 +284,16 @@
       </form>
       <p id="payStatus" class="video-status hidden" role="status" aria-live="polite"></p>
       <div class="pay-links"><a href="./">খোলা পাতা দেখুন</a><button id="paySignOut" type="button">সাইন আউট</button></div>
+    </div>
+  </div>
+
+  <div id="profileModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <div class="modal-card">
+      <div class="modal-head"><div><span class="eyebrow">PROFILE</span><h2 id="profileTitle">প্রোফাইল সম্পূর্ণ করুন</h2></div></div>
+      <p class="help-text" lang="bn">আপনার দেশ অনুযায়ী সঠিক ফিচার দেখাতে ও প্রয়োজনে অ্যাডমিন যোগাযোগ করতে সক্রিয় WhatsApp নম্বর ও লোকেশন দিন।</p>
+      <form id="profileForm"><div id="profileFields" class="signup-extra"></div>
+        <div class="modal-actions"><button id="profileSaveBtn" class="btn btn-primary" type="submit">সংরক্ষণ করুন</button></div>
+      </form>
     </div>
   </div>
 

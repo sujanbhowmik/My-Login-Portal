@@ -66,6 +66,7 @@ async function loadUsers() {
     return { id: d.id, ...data, joined: toDate(data.joinedAt), last: toDate(data.lastLoginAt) };
   }).sort((a, b) => (b.joined?.getTime() || 0) - (a.joined?.getTime() || 0));
   renderStats();
+  renderLocation();
   renderUsers();
 }
 function renderStats() {
@@ -76,15 +77,55 @@ function renderStats() {
   $("statActive").textContent = users.filter(u => u.last && now - u.last.getTime() < 7 * DAY).length;
   $("statProviders").textContent = `${google} / ${users.length - google}`;
 }
+let locFilter = { cc: "", div: "", dist: "" };
+const locText = u => [u.district, u.division && u.division !== u.district ? u.division : "", u.country].filter(Boolean).join(", ");
+function countBy(list, key) {
+  const m = new Map();
+  list.forEach(u => { const k = u[key] || ""; if (k) m.set(k, (m.get(k) || 0) + 1); });
+  return [...m.entries()].sort((x, y) => y[1] - x[1]);
+}
+function chips(box, entries, current, onPick, label) {
+  box.innerHTML = "";
+  if (label) { const l = document.createElement("span"); l.textContent = label; box.append(l); }
+  entries.forEach(([name, n]) => {
+    const b = document.createElement("button"); b.type = "button";
+    b.className = "loc-chip" + (current === name ? " on" : "");
+    const t = document.createElement("span"); t.textContent = name + " "; const c = document.createElement("b"); c.textContent = n;
+    b.append(t, c); b.addEventListener("click", () => onPick(current === name ? "" : name)); box.append(b);
+  });
+}
+function renderLocation() {
+  const noLoc = users.filter(u => !u.countryCode).length;
+  const byCountry = countBy(users, "country");
+  chips($("locCountries"), byCountry.concat(noLoc ? [["Not provided", noLoc]] : []), locFilter.cc || "", v => { locFilter = { cc: v, div: "", dist: "" }; renderLocation(); renderUsers(); });
+  const inCountry = users.filter(u => !locFilter.cc || (locFilter.cc === "Not provided" ? !u.countryCode : u.country === locFilter.cc));
+  const showDiv = locFilter.cc && locFilter.cc !== "Not provided";
+  const divs = showDiv ? countBy(inCountry, "division") : [];
+  chips($("locDivisions"), divs, locFilter.div, v => { locFilter.div = v; locFilter.dist = ""; renderLocation(); renderUsers(); }, divs.length ? "Division" : "");
+  const inDiv = inCountry.filter(u => !locFilter.div || u.division === locFilter.div);
+  const dists = locFilter.div ? countBy(inDiv, "district") : [];
+  chips($("locDistricts"), dists, locFilter.dist, v => { locFilter.dist = v; renderLocation(); renderUsers(); }, dists.length ? "District" : "");
+}
+function matchesLoc(u) {
+  if (locFilter.cc === "Not provided") return !u.countryCode;
+  return (!locFilter.cc || u.country === locFilter.cc) && (!locFilter.div || u.division === locFilter.div) && (!locFilter.dist || u.district === locFilter.dist);
+}
+function actionLink(text, href, cls) {
+  const a = document.createElement("a"); a.textContent = text; a.href = href; if (cls) a.className = cls;
+  if (href.startsWith("http")) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+  return a;
+}
 function renderUsers() {
   const q = $("userSearch").value.trim().toLowerCase();
-  const list = users.filter(u => `${u.name || ""} ${u.email || ""}`.toLowerCase().includes(q));
+  const list = users.filter(u => matchesLoc(u) && `${u.name || ""} ${u.email || ""} ${u.whatsapp || ""} ${locText(u)}`.toLowerCase().includes(q));
   const tbody = $("userRows");
   tbody.innerHTML = "";
   list.forEach((u, i) => {
     const tr = document.createElement("tr");
     const cells = [
       String(i + 1),
+      null,
+      locText(u) || "—",
       null,
       u.provider === "google" ? "Google" : "Email",
       fmt(u.joined),
@@ -97,9 +138,18 @@ function renderUsers() {
         const email = document.createElement("small"); email.textContent = u.email || "—";
         if (u.provider === "email" && u.emailVerified === false) email.textContent += " · unverified";
         td.append(name, email); td.className = "user-cell";
+      } else if (idx === 3) {
+        td.dataset.label = "Contact";
+        const box = document.createElement("div"); box.className = "user-actions";
+        if (/^\+\d{8,15}$/.test(u.whatsapp || "")) {
+          box.append(actionLink("💬 WhatsApp", `https://wa.me/${u.whatsapp.slice(1)}`, "wa"), actionLink("📞 Call", `tel:${u.whatsapp}`));
+          const num = document.createElement("small"); num.textContent = u.whatsapp; num.style.display = "block"; td.append(num);
+        }
+        if (/^[^\s@]+@[^\s@]+$/.test(u.email || "")) box.append(actionLink("✉ Email", `mailto:${u.email}`));
+        if (!box.children.length) td.textContent = "—"; else td.append(box);
       } else {
         td.textContent = text;
-        td.dataset.label = ["#", "", "Sign-in", "Joined", "Last login"][idx];
+        td.dataset.label = ["#", "", "Location", "", "Sign-in", "Joined", "Last login"][idx];
       }
       tr.append(td);
     });

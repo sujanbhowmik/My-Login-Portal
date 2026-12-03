@@ -13,7 +13,8 @@ import {
   query, orderBy, where, serverTimestamp, setDoc, getDoc
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { startNewsTicker, stopNewsTicker } from "./news-ticker.js";
+import { startNewsTicker, stopNewsTicker, setNewsCountry } from "./news-ticker.js";
+import { mountProfileFields } from "./profile.js";
 import { renderEmergencyContacts } from "./emergency-contacts.js";
 import { validUrl } from "./url-helper.js";
 import { renderNewspapers } from "./newspapers.js";
@@ -35,6 +36,9 @@ let sites = [];
 let presets = [];
 let ads = [];
 let authMode = "signin";
+let signupFields = null;
+let pendingProfile = null;   // WhatsApp + location typed at signup, saved with the first profile write
+let myProfile = null;
 let toastTimer = null;
 let settings = { footerText: "© 2026 My Portal" };
 let contactInfo = null;
@@ -75,6 +79,11 @@ function setAuthMode(mode) {
   $("authSwitchText").textContent = signup ? "Already registered?" : "New here?";
   $("authSwitchBtn").textContent = signup ? "Sign in" : "Create account";
   $("authPassword").autocomplete = signup ? "new-password" : "current-password";
+  $("signupExtra").classList.toggle("hidden", !signup);
+  if (signup && !signupFields) {
+    signupFields = mountProfileFields($("signupExtra"), "su");
+    signupFields.autodetect();
+  }
 }
 function applyBranding() {
   $("authLogo").src = logoData;
@@ -116,6 +125,7 @@ function hideApp() {
   $("appShell").classList.add("hidden");
   $("authScreen").classList.remove("hidden");
   $("contactModal").classList.add("hidden");
+  $("profileModal").classList.add("hidden");
   $("siteModal").classList.add("hidden");
   sites = [];
   presets = [];
@@ -411,7 +421,8 @@ function closeContactModal() { $("contactModal").classList.add("hidden"); }
 
 // Saves a small public profile so the admin panel can count and list users.
 // Only these fields are allowed by firestore.rules; no role/admin flag lives here.
-async function saveUserProfile(user) {
+async function saveUserProfile(user, extra = null) {
+  extra = extra || pendingProfile;
   const provider = user.providerData?.[0]?.providerId === "google.com" ? "google" : "email";
   const joined = user.metadata?.creationTime ? new Date(user.metadata.creationTime) : new Date();
   await setDoc(doc(db, "users", user.uid), {
@@ -420,8 +431,43 @@ async function saveUserProfile(user) {
     provider,
     emailVerified: !!user.emailVerified,
     joinedAt: joined,
-    lastLoginAt: serverTimestamp()
+    lastLoginAt: serverTimestamp(),
+    ...(extra || {})
   }, { merge: true });
+  if (extra) { myProfile = { ...(myProfile || {}), ...extra }; pendingProfile = null; }
+}
+
+// Country decides which features are shown (Bangladesh services only for Bangladesh).
+function applyCountry(cc) {
+  cc = /^[A-Z]{2}$/.test(cc || "") ? cc : "BD";
+  document.body.dataset.country = cc;
+  setNewsCountry(cc);
+  const a = document.querySelector(".news-attrib");
+  if (a && cc !== "BD") { a.href = `https://news.google.com/?hl=en&gl=${cc}&ceid=${cc}:en`; a.title = "Google News"; }
+}
+// Every account needs a WhatsApp number and location. Google sign-ins and older accounts are asked once.
+async function ensureProfile(user) {
+  myProfile = null;
+  if (pendingProfile) { await saveUserProfile(user); return; }
+  let p = null;
+  try { const snap = await getDoc(doc(db, "users", user.uid)); p = snap.exists() ? snap.data() : null; } catch (e) { console.warn("profile:", e.message); return; }
+  if (p?.whatsapp && p?.countryCode) { myProfile = p; return; }
+  $("authScreen").classList.add("hidden");
+  const fields = mountProfileFields($("profileFields"), "pf");
+  fields.fill(p);
+  $("profileModal").classList.remove("hidden");
+  fields.autodetect();
+  await new Promise(resolve => {
+    $("profileForm").onsubmit = async e => {
+      e.preventDefault();
+      const r = fields.read();
+      if (r.error) return toast(r.error, "error");
+      $("profileSaveBtn").disabled = true;
+      try { await saveUserProfile(user, r.profile); $("profileModal").classList.add("hidden"); resolve(); }
+      catch (err) { toast(friendlyError(err), "error"); }
+      finally { $("profileSaveBtn").disabled = false; }
+    };
+  });
 }
 
 // ---- Subscription: free trial, then bKash payment approved by the admin ----
@@ -511,6 +557,8 @@ async function refreshUserData() {
     await openPaywall(true);
     return;
   }
+  await ensureProfile(currentUser);
+  applyCountry(myProfile?.countryCode);
   // Show the dashboard immediately; load data in the background.
   showApp(currentUser);
   renderSubBar();
@@ -532,6 +580,9 @@ $("authForm").addEventListener("submit", async e => {
   $("emailSubmitBtn").disabled = true;
   try {
     if (authMode === "signup") {
+      const r = signupFields.read();
+      if (r.error) { toast(r.error, "error"); return; }
+      pendingProfile = r.profile;
       const cred = await createUserWithEmailAndPassword(auth, email, password);
       await sendEmailVerification(cred.user);
       toast("Account created. A verification email has been sent.");
@@ -539,7 +590,7 @@ $("authForm").addEventListener("submit", async e => {
       await signInWithEmailAndPassword(auth, email, password);
       toast("Signed in successfully.");
     }
-  } catch (err) { toast(friendlyError(err), "error"); }
+  } catch (err) { pendingProfile = null; toast(friendlyError(err), "error"); }
   finally { $("emailSubmitBtn").disabled = false; }
 });
 $("googleBtn").addEventListener("click", async () => {
