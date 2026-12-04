@@ -499,8 +499,8 @@ function payStatus(text, type = "") {
   const el = $("payStatus"); el.textContent = text; el.className = `video-status ${type}`; el.classList.toggle("hidden", !text);
 }
 async function openPaywall(locked) {
-  $("payAmount").textContent = `৳${bn(billing.price)}`;
-  $("payNumber").textContent = bn(billing.bkash);
+  $("payAmount").textContent = `৳${window.MLPLang?.get() === "en" ? billing.price : bn(billing.price)}`;
+  $("payNumber").textContent = billing.bkash;   // Latin digits: easy to type into bKash and never touched by the translator
   $("payTitle").textContent = locked ? "ট্রায়াল শেষ — সাবস্ক্রিপশন নিন" : "সাবস্ক্রিপশন";
   $("payLead").textContent = locked
     ? `আপনার ${bn(billing.trialDays)} দিনের ফ্রি ট্রায়াল শেষ হয়েছে। সব ফিচার আবার চালু করতে মাসিক ৳${bn(billing.price)} দিন। পেমেন্ট না করা পর্যন্ত শুধু খোলা পাতা দেখা যাবে।`

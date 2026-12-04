@@ -101,6 +101,8 @@
       store("mlp_lang_manual", b.dataset.lang); setCookie(b.dataset.lang); location.reload();
     });
   });
+  // In Bangla mode the translator runs English→Bangla; Bangla blocks (lang="bn") must be left alone or numbers/text get mangled.
+  if (!noTranslate && L.cur === "bn") Array.prototype.forEach.call(document.querySelectorAll('[lang="bn"]'), function (e) { e.setAttribute("translate", "no"); });
   // Called by app.js once the signed-in user's country is known (BD → Bangla, others → English) unless they chose a language themselves.
   window.MLPLang = {
     get: function () { return L.cur; },
