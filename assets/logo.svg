@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="My Portal logo">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d83ff"/><stop offset="1" stop-color="#3a4fd6"/></linearGradient></defs>
+  <rect width="120" height="120" rx="28" fill="url(#g)"/>
+  <rect x="26" y="30" width="68" height="60" rx="10" fill="#fff" opacity=".95"/>
+  <circle cx="60" cy="60" r="15" fill="#0f7a4c"/><circle cx="57" cy="60" r="8" fill="#e11d48"/>
+  <rect x="26" y="30" width="68" height="12" rx="6" fill="#101828" opacity=".85"/>
+</svg>
