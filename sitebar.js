@@ -5,7 +5,7 @@
   if (page === "") page = "index";
   var css = ':root{--sb-tools-h:0px;--sb-main-h:56px;--sb-h:calc(var(--sb-tools-h) + var(--sb-main-h))}'
     + 'body{padding-top:var(--sb-h)!important;top:0!important}'
-    + '#siteBar{position:fixed;top:0;left:0;right:0;z-index:1000;background:#101828;color:#fff;font-family:"Noto Sans Bengali","DM Sans",system-ui,sans-serif;box-shadow:0 2px 14px rgba(0,0,0,.22)}'
+    + '#siteBar{position:fixed;top:0;left:0;right:0;z-index:1000;background:#101828;color:#fff;font-family:"Anek Bangla","DM Sans",system-ui,sans-serif;box-shadow:0 2px 14px rgba(0,0,0,.22)}'
     + '#siteBar *{box-sizing:border-box}'
     + '#siteBar{display:flex;align-items:center;height:var(--sb-main-h);padding:0 16px;gap:12px}.sb-main{display:contents}'
     + '.sb-brand{color:#fff;text-decoration:none;font-weight:800;font-size:calc(17px*var(--fs,1));white-space:nowrap}'
@@ -22,7 +22,7 @@
     + '.sb-burger{border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;width:42px;height:40px;border-radius:10px;font-size:22px;line-height:1;cursor:pointer}'
     + '.sb-menu{position:absolute;right:12px;top:calc(100% + 6px);width:min(300px,calc(100vw - 24px));background:#fff;color:#1c2437;border-radius:14px;box-shadow:0 20px 50px -12px rgba(15,23,42,.45);padding:8px;display:none}'
     + '.sb-menu.open{display:block}'
-    + '.sb-menu a,.sb-menu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;color:#1c2437;text-decoration:none;font:600 calc(15px*var(--fs,1)) "Noto Sans Bengali","DM Sans",sans-serif;padding:12px;border-radius:10px;cursor:pointer}'
+    + '.sb-menu a,.sb-menu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;color:#1c2437;text-decoration:none;font:600 calc(15px*var(--fs,1)) "Anek Bangla","DM Sans",sans-serif;padding:12px;border-radius:10px;cursor:pointer}'
     + '.sb-menu a:hover,.sb-menu button:hover{background:#f1f4fb}.sb-menu .sb-primary{background:#5369e8;color:#fff;justify-content:center;margin-bottom:4px}.sb-menu .sb-primary:hover{background:#4a5fd6}'
     + 'body.signed-in .sb-guest{display:none!important}'
     + '@media(max-width:700px){:root{--sb-tools-h:42px;--sb-main-h:50px}#siteBar{display:block;height:var(--sb-h);padding:0}.sb-main{display:flex;align-items:center;gap:12px;height:var(--sb-main-h)}'
