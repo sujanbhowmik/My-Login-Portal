@@ -2,13 +2,36 @@
 <html lang="en">
 <head>
   <script src="./preloader.js"></script>
+  <script src="./consent.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101828">
-  <meta name="description" content="My Portal - securely access your website accounts from one place.">
-  <title>My Portal</title>
+  <title>লগইন / সাইন আপ — My Portal</title>
+  <meta name="description" content="My Portal-এ লগইন বা অ্যাকাউন্ট খুলে সব ফিচার ব্যবহার করুন: জরুরি সেবা, জেলাভিত্তিক তথ্য, ভ্রমণ, টিভি-পত্রিকা ও নিজের ওয়েবসাইট তালিকা।">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://sujanbhowmik.github.io/My-Login-Portal/app.html">
   <link rel="icon" href="./assets/default-icon.svg" type="image/svg+xml">
+  <link rel="icon" href="./assets/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="My Portal">
+  <meta property="og:locale" content="bn_BD">
+  <meta property="og:title" content="লগইন / সাইন আপ — My Portal">
+  <meta property="og:description" content="My Portal-এ লগইন বা অ্যাকাউন্ট খুলে সব ফিচার ব্যবহার করুন: জরুরি সেবা, জেলাভিত্তিক তথ্য, ভ্রমণ, টিভি-পত্রিকা ও নিজের ওয়েবসাইট তালিকা।">
+  <meta property="og:url" content="https://sujanbhowmik.github.io/My-Login-Portal/app.html">
+  <meta property="og:image" content="https://sujanbhowmik.github.io/My-Login-Portal/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="My Portal — বাংলাদেশের জরুরি সেবা, টিভি, সংবাদপত্র ও ভ্রমণ তথ্য">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="লগইন / সাইন আপ — My Portal">
+  <meta name="twitter:description" content="My Portal-এ লগইন বা অ্যাকাউন্ট খুলে সব ফিচার ব্যবহার করুন: জরুরি সেবা, জেলাভিত্তিক তথ্য, ভ্রমণ, টিভি-পত্রিকা ও নিজের ওয়েবসাইট তালিকা।">
+  <meta name="twitter:image" content="https://sujanbhowmik.github.io/My-Login-Portal/assets/og-image.png">
   <script src="./textsize.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Hind+Siliguri:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -290,7 +313,7 @@
       </main>
 
       <div class="ad-slot hidden" data-slot="bottom" aria-label="বিজ্ঞাপন"><small>বিজ্ঞাপন</small></div>
-      <footer class="app-footer"><span id="footerLabel">© 2026 My Portal · All rights reserved by Creative71 (Sister Concern of Raindrop Group)</span><span>Made for simpler, secure access. · <a href="./privacy.html">Privacy Policy</a></span></footer>
+      <footer class="app-footer"><span id="footerLabel">© 2026 My Portal · All rights reserved by Creative71 (Sister Concern of Raindrop Group)</span><span>Made for simpler, secure access. · <a href="./privacy.html">Privacy Policy</a> · <a href="./terms.html">Terms</a></span></footer>
     </div>
   </div>
 
@@ -299,8 +322,8 @@
       <div class="modal-head"><div><span class="eyebrow">WEBSITE MANAGER</span><h2 id="modalTitle">Add a website</h2></div><button id="closeModalBtn" class="icon-btn" type="button" aria-label="Close">×</button></div>
       <form id="siteForm">
         <input id="editSiteId" type="hidden">
-        <label for="siteName">Website name</label><input id="siteName" type="text" maxlength="60" placeholder="e.g. My Admin Panel" required>
-        <label for="siteUrl">Website URL</label><input id="siteUrl" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" maxlength="2000" placeholder="example.com/login" data-auto-https required aria-describedby="siteUrlHint"><small id="siteUrlHint" class="field-hint">https:// is added automatically</small>
+        <label for="siteName">Website name</label><input id="siteName" type="text" required maxlength="60" placeholder="e.g. My Admin Panel" required>
+        <label for="siteUrl">Website URL</label><input id="siteUrl" type="text" required inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" maxlength="2000" placeholder="example.com/login" data-auto-https required aria-describedby="siteUrlHint"><small id="siteUrlHint" class="field-hint">https:// is added automatically</small>
         <label for="siteNote">Short note <span class="muted">(optional)</span></label><input id="siteNote" type="text" maxlength="100" placeholder="e.g. Company website admin">
         <div class="modal-actions"><button id="cancelModalBtn" class="btn btn-secondary" type="button">Cancel</button><button id="saveSiteBtn" class="btn btn-primary" type="submit">Save website</button></div>
       </form>
@@ -346,7 +369,7 @@
         <label for="contactSubject">Subject <span class="muted">(optional)</span></label>
         <input id="contactSubject" type="text" maxlength="120" placeholder="e.g. Problem adding a website">
         <label for="contactBody">Message</label>
-        <textarea id="contactBody" rows="5" maxlength="2000" placeholder="Write your message to the admin…" required></textarea>
+        <textarea id="contactBody" required rows="5" maxlength="2000" placeholder="Write your message to the admin…" required></textarea>
         <div class="modal-actions"><button id="cancelContactBtn" class="btn btn-secondary" type="button">Cancel</button><button id="sendMessageBtn" class="btn btn-primary" type="submit">Send message</button></div>
       </form>
       <div id="contactDirect" class="hidden">
@@ -364,6 +387,7 @@
   </div>
 
   <script src="./sitebar.js"></script>
+  <script type="module" src="./analytics.js"></script>
   <script type="module" src="./app.js"></script>
 </body>
 </html>

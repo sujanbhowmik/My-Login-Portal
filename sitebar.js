@@ -44,6 +44,8 @@
     + (page === "app" ? '<a class="sb-guest" id="sbLogin" href="./app.html#signup">🔑 লগইন / সাইন আপ</a>' : '')
     + (page === "admin" ? '<a href="./app.html">👤 ব্যবহারকারী পোর্টাল</a>' : '<button type="button" id="sbContact">✉ অ্যাডমিনকে বার্তা / যোগাযোগ</button>')
     + '<a href="./privacy.html">🔒 গোপনীয়তা নীতি</a>'
+    + '<a href="./terms.html">📄 শর্তাবলি</a>'
+    + (page === "admin" ? '' : '<button type="button" id="sbCookies">🍪 কুকি সেটিংস</button>')
     + '</nav>';
   document.body.insertBefore(bar, document.body.firstChild);
 
@@ -54,6 +56,8 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") toggle(false); });
   var login = bar.querySelector("#sbLogin");
   if (login) login.addEventListener("click", function (e) { toggle(false); var ev = new CustomEvent("sb:login", { cancelable: true }); window.dispatchEvent(ev); if (ev.defaultPrevented) e.preventDefault(); });
+  var ck = bar.querySelector("#sbCookies");
+  if (ck) ck.addEventListener("click", function () { toggle(false); if (window.MLPConsent) window.MLPConsent.open(); });
   var contact = bar.querySelector("#sbContact");
   if (contact) contact.addEventListener("click", function () {
     toggle(false);

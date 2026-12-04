@@ -4,8 +4,14 @@ import { ADSENSE } from "./adsense-config.js";
 const ID_RE = /^ca-pub-\d{10,20}$/;
 let loaded = false;
 
+let waiting = false;
 export function setupAdsense() {
   const id = ADSENSE.publisherId;
+  // Ads only after the visitor accepted ads cookies (consent.js).
+  if (window.MLPConsent && !window.MLPConsent.get()?.ads) {
+    if (!waiting) { waiting = true; window.addEventListener("mlp:consent", () => { if (window.MLPConsent.get()?.ads) setupAdsense(); }); }
+    return;
+  }
   const slots = [...document.querySelectorAll(".ad-slot[data-slot]")];
   if (!ID_RE.test(id)) return;                       // not configured: slots stay hidden
   if (!loaded) {

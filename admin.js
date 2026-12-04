@@ -1,5 +1,6 @@
 // My Login Portal - Admin panel
 // Access is controlled by Firestore rules: only users with a document at admins/{uid} can read the user list.
+import { activateAppCheck } from "./appcheck.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
   getAuth, GoogleAuthProvider, setPersistence, browserLocalPersistence,
@@ -12,6 +13,7 @@ import { firebaseConfig } from "./firebase-config.js";
 import { validUrl } from "./url-helper.js";
 
 const app = initializeApp(firebaseConfig);
+await activateAppCheck(app);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const googleProvider = new GoogleAuthProvider();
