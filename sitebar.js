@@ -5,13 +5,15 @@
   if (page === "") page = "index";
   var css = ':root{--sb-tools-h:0px;--sb-main-h:56px;--sb-h:calc(var(--sb-tools-h) + var(--sb-main-h))}'
     + 'body{padding-top:var(--sb-h)!important;top:0!important}'
-    + '#siteBar{position:fixed;top:0;left:0;right:0;z-index:1000;background:#101828;color:#fff;font-family:"Hind Siliguri","DM Sans",system-ui,sans-serif;box-shadow:0 2px 14px rgba(0,0,0,.22)}'
+    + '#siteBar{position:fixed;top:0;left:0;right:0;z-index:1000;background:#101828;color:#fff;font-family:"Noto Sans Bengali","DM Sans",system-ui,sans-serif;box-shadow:0 2px 14px rgba(0,0,0,.22)}'
     + '#siteBar *{box-sizing:border-box}'
     + '#siteBar{display:flex;align-items:center;height:var(--sb-main-h);padding:0 16px;gap:12px}.sb-main{display:contents}'
     + '.sb-brand{color:#fff;text-decoration:none;font-weight:800;font-size:calc(17px*var(--fs,1));white-space:nowrap}'
     + '.sb-brand{order:1}.sb-tools{display:flex;align-items:center;gap:10px;margin-left:auto;order:2}.sb-burger{order:3}'
-    + '.sb-lang{min-width:110px;min-height:34px;display:flex;align-items:center}.sb-lang select{height:32px;border-radius:9px;border:0;padding:0 8px;font-size:13px;max-width:150px}'
-    + '.sb-lang .goog-te-gadget{font-size:0!important;color:transparent}.sb-lang .goog-te-gadget span{display:none}.sb-lang .goog-logo-link{display:none}'
+    + '.sb-lang{display:inline-flex;background:rgba(255,255,255,.14);border-radius:10px;padding:3px;gap:2px}'
+    + '.sb-lang button{border:0;background:transparent;color:#fff;border-radius:7px;height:28px;min-width:44px;padding:0 8px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}'
+    + '.sb-lang button[aria-pressed=true]{background:#fff;color:#101828}'
+    + '#google_translate_element{display:none}'
     + '.skiptranslate>iframe.skiptranslate,.goog-te-banner-frame{display:none!important}'
     + '#siteBar .text-size-switch{background:rgba(255,255,255,.14);display:inline-flex;border-radius:10px;padding:3px;gap:2px}'
     + '#siteBar .text-size-switch button{border:0;background:transparent;color:#fff;border-radius:7px;width:30px;height:28px;font-weight:800;cursor:pointer;padding:0;font-family:inherit}'
@@ -20,12 +22,12 @@
     + '.sb-burger{border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;width:42px;height:40px;border-radius:10px;font-size:22px;line-height:1;cursor:pointer}'
     + '.sb-menu{position:absolute;right:12px;top:calc(100% + 6px);width:min(300px,calc(100vw - 24px));background:#fff;color:#1c2437;border-radius:14px;box-shadow:0 20px 50px -12px rgba(15,23,42,.45);padding:8px;display:none}'
     + '.sb-menu.open{display:block}'
-    + '.sb-menu a,.sb-menu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;color:#1c2437;text-decoration:none;font:600 calc(15px*var(--fs,1)) "Hind Siliguri","DM Sans",sans-serif;padding:12px;border-radius:10px;cursor:pointer}'
+    + '.sb-menu a,.sb-menu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;color:#1c2437;text-decoration:none;font:600 calc(15px*var(--fs,1)) "Noto Sans Bengali","DM Sans",sans-serif;padding:12px;border-radius:10px;cursor:pointer}'
     + '.sb-menu a:hover,.sb-menu button:hover{background:#f1f4fb}.sb-menu .sb-primary{background:#5369e8;color:#fff;justify-content:center;margin-bottom:4px}.sb-menu .sb-primary:hover{background:#4a5fd6}'
     + 'body.signed-in .sb-guest{display:none!important}'
     + '@media(max-width:700px){:root{--sb-tools-h:42px;--sb-main-h:50px}#siteBar{display:block;height:var(--sb-h);padding:0}.sb-main{display:flex;align-items:center;gap:12px;height:var(--sb-main-h)}'
     + '.sb-tools{position:absolute;top:0;left:0;right:0;height:var(--sb-tools-h);margin:0;padding:0 12px;justify-content:space-between;background:#0b1220;border-bottom:1px solid rgba(255,255,255,.08)}'
-    + '.sb-main{margin-top:var(--sb-tools-h);padding:0 12px}.sb-burger{margin-left:auto}.sb-lang{min-width:0}}'
+    + '.sb-main{margin-top:var(--sb-tools-h);padding:0 12px}.sb-burger{margin-left:auto}}'
         + '.sidebar{top:var(--sb-h)}'
     + '@media(max-width:700px){.sidebar{top:var(--sb-h)!important;bottom:0!important;inset:var(--sb-h) auto 0 0!important}}';
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
@@ -33,7 +35,7 @@
   var bar = document.createElement("div"); bar.id = "siteBar"; bar.setAttribute("translate", "no");
   bar.innerHTML =
     '<div class="sb-tools">'
-    + '<div id="gtranslate" class="sb-lang" title="ভাষা পরিবর্তন / Change language"></div>'
+    + '<div class="sb-lang" role="group" aria-label="Language / ভাষা"><button type="button" data-lang="bn" title="বাংলা">বাংলা</button><button type="button" data-lang="en" title="English">English</button></div><div id="google_translate_element" aria-hidden="true"></div>'
     + '<div class="text-size-switch" role="group" aria-label="লেখার আকার"><button type="button" data-text-size-btn="small" title="ছোট লেখা" aria-label="ছোট লেখা">A</button><button type="button" data-text-size-btn="medium" title="মাঝারি লেখা" aria-label="মাঝারি লেখা">A</button><button type="button" data-text-size-btn="large" title="বড় লেখা" aria-label="বড় লেখা">A</button></div>'
     + '</div>'
     + '<div class="sb-main"><a class="sb-brand" href="./">🇧🇩 My Portal</a>'
@@ -66,9 +68,52 @@
   });
   if (window.MLPTextSize) window.MLPTextSize.set(window.MLPTextSize.get(), true);
 
-  // Language: Google Website Translator (any language). Pages are written in Bangla / English.
+  // Language: only Bangla and English.
+  // Default: Bangladesh (time zone / browser language / saved profile country) → Bangla, everyone else → English.
+  // The visitor's own choice always wins. Translation is done by Google Website Translator (source auto-detected).
+  var L = { cur: "bn" };
+  function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function guess() {
+    var manual = load("mlp_lang_manual");
+    if (manual === "bn" || manual === "en") return manual;
+    var cc = load("mlp_country");
+    if (cc) return cc === "BD" ? "bn" : "en";
+    var tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    var nav = (navigator.language || "").toLowerCase();
+    return tz === "Asia/Dhaka" || nav.indexOf("bn") === 0 ? "bn" : "en";
+  }
+  function setCookie(lang) {
+    var v = "/auto/" + lang, host = location.hostname;
+    document.cookie = "googtrans=" + v + ";path=/";
+    if (host.indexOf(".") > -1) document.cookie = "googtrans=" + v + ";path=/;domain=." + host;
+  }
+  L.cur = guess();
+  setCookie(L.cur);
+  document.documentElement.setAttribute("lang", L.cur);
+  Array.prototype.forEach.call(bar.querySelectorAll("[data-lang]"), function (b) {
+    b.setAttribute("aria-pressed", String(b.dataset.lang === L.cur));
+    b.addEventListener("click", function () {
+      if (b.dataset.lang === L.cur) return;
+      store("mlp_lang_manual", b.dataset.lang); setCookie(b.dataset.lang); location.reload();
+    });
+  });
+  // Called by app.js once the signed-in user's country is known (BD → Bangla, others → English) unless they chose a language themselves.
+  window.MLPLang = {
+    get: function () { return L.cur; },
+    autoFromCountry: function (cc) {
+      store("mlp_country", cc);
+      if (load("mlp_lang_manual")) return;
+      var want = cc === "BD" ? "bn" : "en";
+      var done = false; try { done = !!sessionStorage.getItem("mlp_lang_reloaded"); } catch (e) {}
+      if (want !== L.cur && !done) {
+        try { sessionStorage.setItem("mlp_lang_reloaded", "1"); } catch (e) {}
+        setCookie(want); location.reload();
+      }
+    }
+  };
   window.gtInit = function () {
-    try { new google.translate.TranslateElement({ pageLanguage: "bn", layout: google.translate.TranslateElement.InlineLayout.SIMPLE, autoDisplay: false }, "gtranslate"); }
+    try { new google.translate.TranslateElement({ pageLanguage: "auto", includedLanguages: "bn,en", autoDisplay: false }, "google_translate_element"); }
     catch (e) { console.warn("translate:", e.message); }
   };
   var gt = document.createElement("script");
