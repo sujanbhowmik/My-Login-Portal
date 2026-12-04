@@ -448,6 +448,7 @@ function applyCountry(cc) {
   cc = /^[A-Z]{2}$/.test(cc || "") ? cc : "BD";
   document.body.dataset.country = cc;
   setNewsCountry(cc);
+  window.MLPLang?.autoFromCountry(cc);
   const a = document.querySelector(".news-attrib");
   if (a && cc !== "BD") { a.href = `https://news.google.com/?hl=en&gl=${cc}&ceid=${cc}:en`; a.title = "Google News"; }
 }
