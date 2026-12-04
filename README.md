@@ -134,3 +134,11 @@ Ads are off until `adsense-config.js` has a publisher ID (`ca-pub-…`) and ad-u
 Controlled from **Admin → Settings → Subscription** (on/off, monthly price, bKash number, trial days). When switched on, every account gets a free trial (default 7 days; existing accounts start their trial the day you switch it on). After that, users who have not paid see only a payment screen and the public page.
 
 How payment works (there is no automatic charging, bKash needs its own API approval and a server for that): the user sends the monthly price to your bKash number, then submits their bKash number and the TrxID. You check the TrxID in your bKash merchant account and press **Approve (+30 days)** in **Admin → Payments**. Each TrxID can be submitted only once. Admins are never locked out. Publish the updated `firestore.rules` (it adds `config/billing`, `subscriptions`, `payments`). The lock is enforced in the app, not by Firestore rules, so a technical user could bypass it.
+
+
+## Site setup checklist (SEO, privacy, ads, analytics)
+- **AdSense:** fill `publisherId` and the slot IDs in `adsense-config.js`. Ads load only after the visitor accepts ads cookies (`consent.js`). Also put your `ca-pub-…` line in `ads.txt` once AdSense gives it (see below).
+- **Analytics:** Google Analytics 4 uses `measurementId` from `firebase-config.js`; it loads only after the visitor accepts analytics cookies. Not loaded on the admin page.
+- **Spam protection:** honeypot field + cooldowns on sign-up, contact and payment forms; Firestore rules limit message size. For stronger protection set a reCAPTCHA v3 site key in `appcheck-config.js` and enable App Check in the Firebase Console.
+- **Secrets:** the Firebase web `apiKey` in `firebase-config.js` is public by design. Protect the project with Firestore rules, App Check, and by restricting the API key to your site's domain in Google Cloud Console → APIs & Services → Credentials.
+- `sitemap.xml`, `robots.txt`, `404.html`, `terms.html`, `privacy.html`, Open Graph image (`assets/og-image.png`) and favicons are included. If you move to a custom domain, update the URLs in `sitemap.xml`, `robots.txt` and the `canonical` / `og:` tags.

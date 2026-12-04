@@ -1,4 +1,5 @@
 // Home page (no login): banners and Recommended websites; every other feature is a heading that opens the sign-up dialog.
+import { activateAppCheck } from "./appcheck.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
@@ -22,7 +23,9 @@ function showTerms(b) {
   $("trialBkash").textContent = bn(b.bkash);
 }
 showTerms(normalizeBilling({ enabled: false }));
-getDoc(doc(getFirestore(initializeApp(firebaseConfig)), "config", "billing"))
+const pubApp = initializeApp(firebaseConfig);
+await activateAppCheck(pubApp);
+getDoc(doc(getFirestore(pubApp), "config", "billing"))
   .then(s => showTerms(normalizeBilling(s.exists() ? s.data() : {})))
   .catch(e => console.warn("billing:", e.message));
 document.querySelectorAll("[data-trial]").forEach(b => b.addEventListener("click", () => dlg.showModal()));

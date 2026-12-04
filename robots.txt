@@ -1,2 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /My-Login-Portal/admin.html
+
+Sitemap: https://sujanbhowmik.github.io/My-Login-Portal/sitemap.xml

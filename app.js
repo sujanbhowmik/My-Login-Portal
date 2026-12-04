@@ -15,6 +15,8 @@ import {
 import { firebaseConfig } from "./firebase-config.js";
 import { startNewsTicker, stopNewsTicker, setNewsCountry } from "./news-ticker.js";
 import { mountProfileFields } from "./profile.js";
+import { activateAppCheck } from "./appcheck.js";
+import { addHoneypot, isBot, waitLeft, touch } from "./antispam.js";
 import { renderEmergencyContacts } from "./emergency-contacts.js";
 import { validUrl } from "./url-helper.js";
 import { renderNewspapers } from "./newspapers.js";
@@ -24,6 +26,7 @@ import { setupAdsense } from "./adsense.js";
 import { accessState, normalizeBilling, bn } from "./billing.js";
 
 const app = initializeApp(firebaseConfig);
+await activateAppCheck(app);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const googleProvider = new GoogleAuthProvider();
@@ -535,6 +538,9 @@ $("payCopy").addEventListener("click", async () => {
 });
 $("payForm").addEventListener("submit", async e => {
   e.preventDefault();
+  if (isBot($("payForm"))) return;
+  const payWait = waitLeft("pay", 10000);
+  if (payWait) return payStatus(`${payWait} সেকেন্ড পরে আবার চেষ্টা করুন।`, "error");
   const trx = $("payTrx").value.trim().toUpperCase();
   const sender = $("paySender").value.replace(/[^\d+]/g, "");
   if (!/^[A-Z0-9]{6,20}$/.test(trx)) return payStatus("TrxID সঠিক নয় (৬-২০টি ইংরেজি অক্ষর/সংখ্যা)।", "error");
@@ -578,8 +584,15 @@ if (location.hash === "#signup") setAuthMode("signup");   // from the public pag
 $("authSwitchBtn").addEventListener("click", () => setAuthMode(authMode === "signin" ? "signup" : "signin"));
 $("authForm").addEventListener("submit", async e => {
   e.preventDefault();
+  if (isBot($("authForm"))) return;
   const email = $("authEmail").value.trim();
   const password = $("authPassword").value;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return toast("সঠিক ইমেইল ঠিকানা দিন।", "error");
+  if (password.length < 6) return toast("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।", "error");
+  if (authMode === "signup") {
+    const w = waitLeft("signup", 15000);
+    if (w) return toast(`${w} সেকেন্ড পরে আবার চেষ্টা করুন।`, "error");
+  }
   $("emailSubmitBtn").disabled = true;
   try {
     if (authMode === "signup") {
@@ -587,6 +600,7 @@ $("authForm").addEventListener("submit", async e => {
       if (r.error) { toast(r.error, "error"); return; }
       pendingProfile = r.profile;
       const cred = await createUserWithEmailAndPassword(auth, email, password);
+      touch("signup");
       await sendEmailVerification(cred.user);
       toast("Account created. A verification email has been sent.");
     } else {
@@ -623,8 +637,12 @@ window.addEventListener("sb:login", e => { e.preventDefault(); if (!currentUser)
 $("closeContactBtn").addEventListener("click", closeContactModal);
 $("cancelContactBtn").addEventListener("click", closeContactModal);
 $("contactModal").addEventListener("click", e => { if (e.target === $("contactModal")) closeContactModal(); });
+addHoneypot($("contactForm")); addHoneypot($("payForm")); addHoneypot($("authForm"));
 $("contactForm").addEventListener("submit", async e => {
   e.preventDefault();
+  if (isBot($("contactForm"))) return;
+  const wait = waitLeft("msg", 30000);
+  if (wait) return toast(`আরেকটি বার্তা পাঠাতে ${wait} সেকেন্ড অপেক্ষা করুন।`, "error");
   const subject = $("contactSubject").value.trim().slice(0, 120);
   const body = $("contactBody").value.trim().slice(0, 2000);
   if (!body) return toast("Please write a message.", "error");
@@ -637,6 +655,7 @@ $("contactForm").addEventListener("submit", async e => {
       name: (currentUser.displayName || (currentUser.email || "User").split("@")[0]).slice(0, 100),
       subject, body, read: false, createdAt: serverTimestamp()
     });
+    touch("msg");
     $("contactForm").reset();
     toast("Message sent to the admin.");
     loadMyMessages();

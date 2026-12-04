@@ -5,10 +5,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101828">
-  <meta name="robots" content="noindex,nofollow">
   <title>Admin Panel · My Portal</title>
+  <meta name="description" content="My Portal admin panel.">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="canonical" href="https://sujanbhowmik.github.io/My-Login-Portal/admin.html">
   <link rel="icon" href="./assets/default-icon.svg" type="image/svg+xml">
+  <link rel="icon" href="./assets/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="My Portal">
+  <meta property="og:locale" content="bn_BD">
+  <meta property="og:title" content="Admin Panel · My Portal">
+  <meta property="og:description" content="My Portal admin panel.">
+  <meta property="og:url" content="https://sujanbhowmik.github.io/My-Login-Portal/admin.html">
+  <meta property="og:image" content="https://sujanbhowmik.github.io/My-Login-Portal/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="My Portal — বাংলাদেশের জরুরি সেবা, টিভি, সংবাদপত্র ও ভ্রমণ তথ্য">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Admin Panel · My Portal">
+  <meta name="twitter:description" content="My Portal admin panel.">
+  <meta name="twitter:image" content="https://sujanbhowmik.github.io/My-Login-Portal/assets/og-image.png">
   <script src="./textsize.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Hind+Siliguri:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -197,8 +219,8 @@
       <div class="modal-head"><div><span class="eyebrow">RECOMMENDED WEBSITE</span><h2 id="presetModalTitle">Add a website</h2></div><button id="closePresetBtn" class="icon-btn" type="button" aria-label="Close">×</button></div>
       <form id="presetForm">
         <input id="presetId" type="hidden">
-        <label for="presetName">Website name</label><input id="presetName" type="text" maxlength="60" placeholder="e.g. Company Email" required>
-        <label for="presetUrl">Website URL</label><input id="presetUrl" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="2000" placeholder="example.com/login" data-auto-https required><small class="field-hint">https:// is added automatically</small>
+        <label for="presetName">Website name</label><input id="presetName" type="text" required maxlength="60" placeholder="e.g. Company Email" required>
+        <label for="presetUrl">Website URL</label><input id="presetUrl" type="text" required inputmode="url" autocapitalize="off" spellcheck="false" maxlength="2000" placeholder="example.com/login" data-auto-https required><small class="field-hint">https:// is added automatically</small>
         <label for="presetNote">Short note <span class="muted">(optional)</span></label><input id="presetNote" type="text" maxlength="100" placeholder="e.g. Official webmail login">
         <label for="presetOrder">Display order <span class="muted">(1 = first)</span></label><input id="presetOrder" type="number" min="1" max="999" step="1" placeholder="1">
         <div class="modal-actions"><button id="cancelPresetBtn" class="btn btn-secondary" type="button">Cancel</button><button id="savePresetBtn" class="btn btn-primary" type="submit">Save website</button></div>
