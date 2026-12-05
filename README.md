@@ -142,3 +142,6 @@ How payment works (there is no automatic charging, bKash needs its own API appro
 - **Spam protection:** honeypot field + cooldowns on sign-up, contact and payment forms; Firestore rules limit message size. For stronger protection set a reCAPTCHA v3 site key in `appcheck-config.js` and enable App Check in the Firebase Console.
 - **Secrets:** the Firebase web `apiKey` in `firebase-config.js` is public by design. Protect the project with Firestore rules, App Check, and by restricting the API key to your site's domain in Google Cloud Console → APIs & Services → Credentials.
 - `sitemap.xml`, `robots.txt`, `404.html`, `terms.html`, `privacy.html`, Open Graph image (`assets/og-image.png`) and favicons are included. If you move to a custom domain, update the URLs in `sitemap.xml`, `robots.txt` and the `canonical` / `og:` tags.
+
+## Code copying
+This is a static site, so the browser must download its HTML/JS/CSS — nobody can make it truly uncopyable. `protect.js` only deters casual copying (right-click, text selection, view-source/dev-tools shortcuts). For real protection: keep rules in Firestore (already done), restrict the API key by domain, and claim your rights in the footer/Terms (already there). A minify + obfuscate build step can be added if you want the source harder to read.
