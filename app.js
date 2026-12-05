@@ -10,7 +10,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   getFirestore, collection, doc, addDoc, getDocs, updateDoc, deleteDoc,
-  query, orderBy, where, serverTimestamp, setDoc, getDoc
+  query, orderBy, where, serverTimestamp, setDoc, getDoc, onSnapshot
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 import { startUpdates } from "./updates-bar.js";
@@ -502,6 +502,29 @@ async function loadAccess(user) {
 function payStatus(text, type = "") {
   const el = $("payStatus"); el.textContent = text; el.className = `video-status ${type}`; el.classList.toggle("hidden", !text);
 }
+// Watches the user's submitted payment. The moment the admin approves it, show the success message and open the dashboard.
+let payUnsub = null;
+function stopPayWatch() { if (payUnsub) { payUnsub(); payUnsub = null; } }
+function watchPayment(trx) {
+  stopPayWatch();
+  payUnsub = onSnapshot(doc(db, "payments", trx), async snap => {
+    const st = snap.exists() ? snap.data().status : "";
+    if (st === "approved") {
+      stopPayWatch();
+      $("payForm").classList.add("hidden"); $("payStatus").classList.add("hidden");
+      document.querySelector(".pay-cols").classList.add("hidden"); $("payLead").classList.add("hidden");
+      $("paySuccess").classList.remove("hidden");
+      await new Promise(r => setTimeout(r, 2600));
+      $("paywall").classList.add("hidden");
+      $("paySuccess").classList.add("hidden"); $("payForm").classList.remove("hidden");
+      document.querySelector(".pay-cols").classList.remove("hidden"); $("payLead").classList.remove("hidden");
+      await refreshUserData();
+    } else if (st === "rejected") {
+      stopPayWatch();
+      payStatus(`TrxID ${trx} গ্রহণ করা হয়নি। সঠিক TrxID দিয়ে আবার চেষ্টা করুন, অথবা অ্যাডমিনের সাথে যোগাযোগ করুন।`, "error");
+    }
+  }, e => console.warn("payment watch:", e.message));
+}
 async function openPaywall(locked) {
   $("payAmount").textContent = `৳${window.MLPLang?.get() === "en" ? billing.price : bn(billing.price)}`;
   $("payNumber").textContent = billing.bkash;   // Latin digits: easy to type into bKash and never touched by the translator
@@ -521,6 +544,7 @@ async function openPaywall(locked) {
     const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
     const pending = list.find(p => p.status === "pending");
     const rejected = !pending && list[0]?.status === "rejected";
+    if (pending) watchPayment(pending.id);
     if (pending) payStatus(`TrxID ${pending.id} জমা হয়েছে, অ্যাডমিনের যাচাইয়ের অপেক্ষায়। যাচাই হলে পাতা রিফ্রেশ করুন।`, "info");
     else if (rejected) payStatus(`TrxID ${list[0].id} গ্রহণ করা হয়নি। সঠিক TrxID দিয়ে আবার চেষ্টা করুন, অথবা অ্যাডমিনের সঙ্গে যোগাযোগ করুন।`, "error");
   } catch (e) { console.warn("payments:", e.message); }
@@ -540,7 +564,7 @@ function renderSubBar() {
   }
 }
 $("subBarBtn").addEventListener("click", () => openPaywall(false));
-$("payClose").addEventListener("click", () => $("paywall").classList.add("hidden"));
+$("payClose").addEventListener("click", () => { stopPayWatch(); $("paywall").classList.add("hidden"); });
 $("paySignOut").addEventListener("click", () => signOut(auth));
 $("payCopy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(billing.bkash); $("payCopy").textContent = "কপি হয়েছে"; } catch { /* ignore */ }
@@ -561,6 +585,7 @@ $("payForm").addEventListener("submit", async e => {
       sender, amount: billing.price, status: "pending", createdAt: serverTimestamp()
     });
     $("payTrx").value = "";
+    watchPayment(trx);
     payStatus(`ধন্যবাদ! TrxID ${trx} জমা হয়েছে। অ্যাডমিন যাচাই করলে আপনার সাবস্ক্রিপশন চালু হবে। পরে পাতা রিফ্রেশ করুন।`, "success");
   } catch (err) {
     payStatus(err.code === "permission-denied" ? "এই TrxID আগেই জমা দেওয়া হয়েছে, অথবা তথ্য সঠিক নয়।" : friendlyError(err), "error");
