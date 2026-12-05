@@ -12,6 +12,8 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 import { validUrl } from "./url-helper.js";
+import { normalizeBilling } from "./billing.js";
+import { dueReminders, reminderText, waLink, mailLink, buildSheets } from "./reminders.js";
 
 const app = initializeApp(firebaseConfig);
 await activateAppCheck(app);
@@ -168,7 +170,7 @@ function renderUsers() {
 function switchView(view) {
   document.querySelectorAll(".view").forEach(el => el.classList.toggle("hidden", el.id !== `view-${view}`));
   document.querySelectorAll(".nav-item[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
-  $("pageHeading").textContent = ({ users: "Users", messages: "Messages", payments: "Payments", updates: "Updates", tutorials: "Tutorial videos", presets: "Recommended websites", ads: "Ad banners", settings: "Settings" })[view] || "Users";
+  $("pageHeading").textContent = ({ users: "Users", messages: "Messages", payments: "Payments", updates: "Updates", tutorials: "Tutorial videos", reminders: "Reminders", presets: "Recommended websites", ads: "Ad banners", settings: "Settings" })[view] || "Users";
   $("sidebar").classList.remove("open");
 }
 
@@ -620,6 +622,7 @@ async function loadBillingSettings() {
   $("billPrice").value = d.price ?? 10;
   $("billBkash").value = d.bkash || "01847163404";
   $("billTrial").value = d.trialDays ?? 7;
+  billingCfg = normalizeBilling(d); renderReminders();
   $("billLinkOn").checked = d.linkOn === undefined ? true : d.linkOn === true;
   $("billLink").value = d.payLink === undefined ? "https://request.pay.bka.sh/XR1tD1xi" : (d.payLink || "");
   $("billQrOn").checked = d.qrOn === true;
@@ -655,6 +658,7 @@ async function loadPayments() {
   payments = snap.docs.map(d => ({ id: d.id, ...d.data(), date: toDate(d.data().createdAt) }))
     .sort((a, b) => ((a.status === "pending" ? 0 : 1) - (b.status === "pending" ? 0 : 1)) || (b.date?.getTime() || 0) - (a.date?.getTime() || 0));
   renderPayments();
+  renderReminders();
 }
 function renderPayments() {
   const pending = payments.filter(p => p.status === "pending").length;
@@ -760,7 +764,7 @@ onAuthStateChanged(auth, async user => {
     $("adminEmail").textContent = user.email || "";
     $("adminAvatar").textContent = (name[0] || "A").toUpperCase();
     show("adminShell");
-    const r = await Promise.allSettled([loadUsers(), loadMessages(), loadPresets(), loadUpdates(), loadTuts(), loadAds(), loadPayments(), loadBillingSettings(), loadContactSettings()]);
+    const r = await Promise.allSettled([loadUsers(), loadMessages(), loadPresets(), loadUpdates(), loadTuts(), loadAds(), loadPayments(), loadBillingSettings(), loadContactSettings(), loadSubs()]);
     const bad = r.find(x => x.status === "rejected");
     if (bad) { console.error(bad.reason); toast(friendlyError(bad.reason), "error"); }
   } catch (e) {
@@ -768,4 +772,69 @@ onAuthStateChanged(auth, async user => {
     $("deniedText").textContent = friendlyError(e);
     show("deniedScreen");
   }
+});
+
+// ---- Subscription data, reminders and Excel export ----
+let subs = new Map();
+let billingCfg = normalizeBilling();
+async function loadSubs() {
+  const snap = await getDocs(collection(db, "subscriptions"));
+  subs = new Map(snap.docs.map(d => { const x = d.data(); return [d.id, { paidUntil: toDate(x.paidUntil), reminded: x.reminded || {} }]; }));
+  renderReminders();
+}
+const SITE_URL = new URL("./", location.href).href.replace(/admin\.html.*$/, "");
+function renderReminders() {
+  const box = $("remList"); if (!box) return;
+  const list = dueReminders({ users, subs, billing: billingCfg });
+  const open = list.filter(r => !r.sent).length;
+  $("remBadge").textContent = open; $("remBadge").classList.toggle("hidden", open === 0);
+  box.innerHTML = "";
+  list.forEach(r => {
+    const t = reminderText(r, billingCfg, SITE_URL);
+    const card = document.createElement("article"); card.className = `message-card ${r.sent ? "" : "unread"}`;
+    const head = document.createElement("div"); head.className = "message-head";
+    const who = document.createElement("div"); who.className = "user-cell";
+    const n = document.createElement("strong"); n.textContent = r.u.name || (r.u.email || "").split("@")[0] || "User";
+    const em = document.createElement("small"); em.textContent = `${r.u.email || ""} · ${r.u.whatsapp || "no WhatsApp"}`;
+    who.append(n, em);
+    const meta = document.createElement("div"); meta.className = "message-meta";
+    const pill = document.createElement("span"); pill.className = "new-pill"; pill.textContent = r.sent ? "Sent" : "To send";
+    const dt = document.createElement("small"); dt.textContent = `${r.mode === "trial" ? "Trial" : "Subscription"} ends ${fmt(r.until)}`;
+    meta.append(pill, dt); head.append(who, meta);
+    const h = document.createElement("h3"); h.textContent = `${r.mode === "trial" ? "Free trial" : "Subscription"}: ${r.daysLeft} day${r.daysLeft === 1 ? "" : "s"} left`;
+    const actions = document.createElement("div"); actions.className = "message-actions";
+    const wa = waLink(r.u.whatsapp, t.body), ml = mailLink(r.u.email, t.subject, t.body);
+    if (wa) actions.append(actionLink("WhatsApp", wa, "btn btn-primary"));
+    if (ml) actions.append(actionLink("Email", ml, "btn btn-secondary"));
+    const done = document.createElement("button"); done.type = "button"; done.className = "btn btn-secondary"; done.textContent = r.sent ? "Mark as not sent" : "✓ Mark as sent";
+    done.addEventListener("click", async () => {
+      try {
+        await setDoc(doc(db, "subscriptions", r.u.id), { reminded: { [r.key]: r.sent ? false : true }, updatedAt: serverTimestamp() }, { merge: true });
+        const cur = subs.get(r.u.id) || { paidUntil: null, reminded: {} }; cur.reminded = { ...cur.reminded, [r.key]: !r.sent }; subs.set(r.u.id, cur);
+        renderReminders();
+      } catch (e) { toast(friendlyError(e), "error"); }
+    });
+    actions.append(done);
+    card.append(head, h, actions); box.append(card);
+  });
+  $("remEmpty").classList.toggle("hidden", list.length > 0);
+}
+function loadScript(src) {
+  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("Could not load the Excel library. Check your internet connection.")); document.head.append(s); });
+}
+$("exportXlsBtn").addEventListener("click", async () => {
+  const btn = $("exportXlsBtn"); btn.disabled = true;
+  try {
+    await Promise.allSettled([loadSubs(), loadPayments(), loadBillingSettings()]);
+    if (!window.XLSX) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+    const sheets = buildSheets({ users, subs, payments, billing: billingCfg });
+    const wb = window.XLSX.utils.book_new();
+    Object.entries(sheets).forEach(([name, rows]) => {
+      const ws = window.XLSX.utils.aoa_to_sheet(rows);
+      ws["!cols"] = rows[0].map((_, c) => ({ wch: Math.min(34, Math.max(10, ...rows.map(r => String(r[c] ?? "").length)) + 2) }));
+      window.XLSX.utils.book_append_sheet(wb, ws, name);
+    });
+    window.XLSX.writeFile(wb, `My-Portal-Users-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    toast("Excel file downloaded. Upload it to Google Drive to keep a copy.");
+  } catch (e) { toast(friendlyError(e), "error"); } finally { btn.disabled = false; }
 });

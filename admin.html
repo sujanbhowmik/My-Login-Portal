@@ -91,6 +91,7 @@
         <button class="nav-item active" type="button" data-view="users"><span class="nav-icon">👥</span> Users</button>
         <button class="nav-item" type="button" data-view="messages"><span class="nav-icon">✉</span> Messages <span id="unreadBadge" class="nav-badge hidden">0</span></button>
         <button class="nav-item" type="button" data-view="payments"><span class="nav-icon">৳</span> Payments <span id="payBadge" class="nav-badge hidden">0</span></button>
+        <button class="nav-item" type="button" data-view="reminders"><span class="nav-icon">🔔</span> Reminders <span id="remBadge" class="nav-badge hidden">0</span></button>
         <button class="nav-item" type="button" data-view="ads"><span class="nav-icon">▭</span> Ad banners</button>
         <button class="nav-item" type="button" data-view="updates"><span class="nav-icon">📰</span> Updates (আপডেট)</button>
         <button class="nav-item" type="button" data-view="tutorials"><span class="nav-icon">▶</span> Tutorial videos</button>
@@ -134,6 +135,7 @@
         <div class="toolbar">
           <div class="search-box"><span>⌕</span><input id="userSearch" type="search" placeholder="Search by name, email, WhatsApp or place…" aria-label="Search users"></div>
           <span id="userResultCount" class="muted"></span>
+          <button id="exportXlsBtn" class="btn btn-secondary" type="button">⬇ Download Excel (.xlsx)</button>
         </div>
 
         <div class="table-card">
@@ -187,6 +189,11 @@
         <div id="presetsEmpty" class="empty-state hidden"><div class="empty-illustration">★</div><h3>No recommended websites yet</h3><p>Add a website and it will appear on every user's dashboard.</p><button id="emptyAddPresetBtn" class="btn btn-primary" type="button">＋ Add first website</button></div>
        </section>
 
+       <section id="view-reminders" class="view hidden">
+        <div class="page-title-row"><div><span class="eyebrow">SUBSCRIPTIONS</span><h1>Reminders</h1><p>Free trials ending in 2 or 1 days, and paid subscriptions ending within 2 days. Press WhatsApp or Email to send a ready-made message, then mark it as sent.</p></div></div>
+        <div id="remList" class="message-list"></div>
+        <p id="remEmpty" class="empty hidden">No one needs a reminder right now. (Reminders only appear while "Require subscription" is on.)</p>
+       </section>
        <section id="view-payments" class="view hidden">
         <div class="page-title-row"><div><span class="eyebrow">SUBSCRIPTIONS</span><h1>Payments</h1><p>bKash payments reported by users. Check the TrxID in your bKash merchant account, then approve to give 30 days of access.</p></div></div>
         <div id="paymentList" class="message-list"></div>

@@ -120,7 +120,8 @@ service cloud.firestore {
     match /payments/{trxId} {
       allow create: if signedIn()
         && trxId.matches('[A-Za-z0-9]{6,20}')
-        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'sender', 'amount', 'status', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'sender', 'amount', 'status', 'method', 'createdAt'])
+        && (!('method' in request.resource.data) || request.resource.data.method in ['bkash_number', 'bkash_link', 'bangla_qr'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.name is string && request.resource.data.name.size() <= 100
