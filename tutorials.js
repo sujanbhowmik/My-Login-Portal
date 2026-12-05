@@ -43,6 +43,7 @@ export async function startTutorials(publicOnly = false) {
       .filter(x => x.title && x.v).sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
   } catch (e) { console.warn("tutorials:", e.message); loaded = false; return; }
   grid.textContent = "";
+  const track = document.createElement("div"); track.className = "tut-track";
   list.forEach(t => {
     const b = document.createElement("button"); b.type = "button"; b.className = "tut-card-btn";
     const th = document.createElement("div"); th.className = "tut-thumb tut-" + t.v.platform.toLowerCase();
@@ -50,7 +51,22 @@ export async function startTutorials(publicOnly = false) {
     const pl = document.createElement("span"); pl.className = "tut-play"; pl.textContent = t.v.embed ? "▶" : "↗"; pl.setAttribute("aria-hidden", "true"); th.append(pl);
     const tag = document.createElement("span"); tag.className = "tut-tag"; tag.textContent = t.v.platform; th.append(tag);
     const n = document.createElement("div"); n.className = "tut-name"; n.textContent = t.title;
-    b.append(th, n); b.addEventListener("click", () => play(t, t.v)); grid.append(b);
+    b.append(th, n); b.addEventListener("click", () => play(t, t.v));
+    const slide = document.createElement("div"); slide.className = "tut-slide"; slide.append(b); track.append(slide);
   });
+  grid.append(track);
+  if (list.length > 1) {
+    const prev = document.createElement("button"), next = document.createElement("button"), dots = document.createElement("div");
+    prev.type = next.type = "button"; prev.className = "tut-nav tut-prev"; next.className = "tut-nav tut-next";
+    prev.textContent = "‹"; next.textContent = "›"; prev.setAttribute("aria-label", "আগের ভিডিও"); next.setAttribute("aria-label", "পরের ভিডিও");
+    dots.className = "tut-dots";
+    const ds = list.map((_, i) => { const d = document.createElement("button"); d.type = "button"; d.className = "tut-dot"; d.setAttribute("aria-label", `ভিডিও ${i + 1}`); d.addEventListener("click", () => go(i)); dots.append(d); return d; });
+    const idx = () => Math.round(track.scrollLeft / track.clientWidth);
+    const go = i => track.scrollTo({ left: Math.max(0, Math.min(list.length - 1, i)) * track.clientWidth, behavior: "smooth" });
+    const sync = () => { const i = idx(); ds.forEach((d, k) => d.classList.toggle("active", k === i)); };
+    prev.addEventListener("click", () => go(idx() - 1)); next.addEventListener("click", () => go(idx() + 1));
+    track.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true }); sync();
+    grid.append(prev, next, dots);
+  }
   box.classList.toggle("hidden", list.length === 0);
 }
