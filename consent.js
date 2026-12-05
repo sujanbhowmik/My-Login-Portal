@@ -13,10 +13,10 @@
     var st = document.getElementById("consentCss");
     if (!st) {
       st = document.createElement("style"); st.id = "consentCss";
-      st.textContent = "#cookieBanner{position:fixed;left:12px;right:12px;bottom:12px;z-index:2500;max-width:760px;margin:0 auto;background:#fff;color:#1c2437;border:1px solid #d7deee;border-radius:16px;box-shadow:0 20px 60px -14px rgba(15,23,42,.45);padding:16px 18px;font:14px/1.6 'Noto Sans Bengali','DM Sans',system-ui,sans-serif}"
+      st.textContent = "#cookieBanner{position:fixed;left:12px;right:12px;bottom:12px;z-index:2500;max-width:760px;margin:0 auto;background:#fff;color:#1c2437;border:1px solid #d7deee;border-radius:16px;box-shadow:0 20px 60px -14px rgba(15,23,42,.45);padding:16px 18px;font:14px/1.6 'Anek Bangla','Hind Siliguri','DM Sans',system-ui,sans-serif}"
         + "#cookieBanner h2{margin:0 0 4px;font-size:16px}#cookieBanner p{margin:0 0 12px;color:#3b465e}#cookieBanner a{color:#2447d6}"
         + "#cookieBanner .cb-opts{display:grid;gap:6px;margin:0 0 12px}#cookieBanner label{display:flex;gap:8px;align-items:flex-start}"
-        + "#cookieBanner .cb-btns{display:flex;gap:8px;flex-wrap:wrap}#cookieBanner button{border:1px solid #c5cdea;background:#fff;color:#1c2437;border-radius:10px;padding:10px 14px;font:600 14px 'Noto Sans Bengali','DM Sans',sans-serif;cursor:pointer}"
+        + "#cookieBanner .cb-btns{display:flex;gap:8px;flex-wrap:wrap}#cookieBanner button{border:1px solid #c5cdea;background:#fff;color:#1c2437;border-radius:10px;padding:10px 14px;font:600 14px 'Anek Bangla','Hind Siliguri','DM Sans',sans-serif;cursor:pointer}"
         + "#cookieBanner button.cb-primary{background:#2447d6;border-color:#2447d6;color:#fff}";
       document.head.appendChild(st);
     }
