@@ -58,6 +58,18 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // App tutorial videos: signed-in users read; only admins write.
+    match /tutorials/{vid} {
+      allow read: if request.auth != null;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['title', 'url', 'note', 'order', 'createdAt', 'updatedAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 100
+        && request.resource.data.url is string && request.resource.data.url.size() <= 500 && request.resource.data.url.matches('https://.+')
+        && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 300))
+        && (!('order' in request.resource.data) || request.resource.data.order is int);
+      allow delete: if isAdmin();
+    }
+
     // Recommended websites the admin adds for everyone. Anyone can read them; only admins change them.
     match /presetSites/{siteId} {
       allow read: if true;   // also shown on the public home page

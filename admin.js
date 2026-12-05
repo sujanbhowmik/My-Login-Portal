@@ -1,5 +1,6 @@
 // My Login Portal - Admin panel
 // Access is controlled by Firestore rules: only users with a document at admins/{uid} can read the user list.
+import { parseVideo } from "./video-embed.js";
 import { activateAppCheck } from "./appcheck.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
@@ -25,6 +26,7 @@ let users = [];
 let messages = [];
 let presets = [];
 let updates = [];
+let tuts = [];
 let messageFilter = "all";
 const EMAIL_RE = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
 let toastTimer = null;
@@ -166,7 +168,7 @@ function renderUsers() {
 function switchView(view) {
   document.querySelectorAll(".view").forEach(el => el.classList.toggle("hidden", el.id !== `view-${view}`));
   document.querySelectorAll(".nav-item[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
-  $("pageHeading").textContent = ({ users: "Users", messages: "Messages", payments: "Payments", updates: "Updates", presets: "Recommended websites", ads: "Ad banners", settings: "Settings" })[view] || "Users";
+  $("pageHeading").textContent = ({ users: "Users", messages: "Messages", payments: "Payments", updates: "Updates", tutorials: "Tutorial videos", presets: "Recommended websites", ads: "Ad banners", settings: "Settings" })[view] || "Users";
   $("sidebar").classList.remove("open");
 }
 
@@ -286,6 +288,64 @@ $("addUpdateBtn").addEventListener("click", () => openUpdateModal());
 $("closeUpdateBtn").addEventListener("click", closeUpdateModal);
 $("cancelUpdateBtn").addEventListener("click", closeUpdateModal);
 $("updateModal").addEventListener("click", e => { if (e.target === $("updateModal")) closeUpdateModal(); });
+
+// ---- Tutorial videos ----
+async function loadTuts() {
+  const snap = await getDocs(collection(db, "tutorials"));
+  tuts = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || String(a.title).localeCompare(String(b.title)));
+  renderTuts();
+}
+function renderTuts() {
+  const box = $("tutList"); box.innerHTML = "";
+  tuts.forEach((t, i) => {
+    const v = parseVideo(t.url);
+    const row = document.createElement("article"); row.className = "preset-row";
+    const num = document.createElement("span"); num.className = "preset-order"; num.textContent = t.order ?? i + 1;
+    const info = document.createElement("div"); info.className = "user-cell preset-info";
+    const n = document.createElement("strong"); n.textContent = t.title;
+    const s = document.createElement("small"); s.textContent = `${v?.platform || "Invalid link"} · ${hostOf(t.url)}`;
+    info.append(n, s);
+    const actions = document.createElement("div"); actions.className = "preset-actions";
+    const open = document.createElement("a"); open.className = "small-action"; open.href = v?.open || "#"; open.target = "_blank"; open.rel = "noopener noreferrer"; open.title = "Open"; open.textContent = "↗";
+    const edit = document.createElement("button"); edit.type = "button"; edit.className = "small-action"; edit.title = "Edit"; edit.textContent = "✎"; edit.addEventListener("click", () => openTutModal(t));
+    const del = document.createElement("button"); del.type = "button"; del.className = "small-action"; del.title = "Delete"; del.textContent = "⌫";
+    del.addEventListener("click", async () => {
+      if (!confirm(`Delete "${t.title}"?`)) return;
+      try { await deleteDoc(doc(db, "tutorials", t.id)); tuts = tuts.filter(x => x.id !== t.id); renderTuts(); toast("Video removed."); } catch (e) { toast(friendlyError(e), "error"); }
+    });
+    actions.append(open, edit, del); row.append(num, info, actions); box.append(row);
+  });
+  $("tutEmpty").classList.toggle("hidden", tuts.length > 0);
+  $("tutCount").textContent = `${tuts.length} tutorial video${tuts.length === 1 ? "" : "s"}`;
+}
+function openTutModal(t = null) {
+  $("tutForm").reset(); $("tutId").value = t?.id || "";
+  $("tutModalTitle").textContent = t ? "Edit video" : "Add video";
+  $("tutTitleIn").value = t?.title || ""; $("tutUrlIn").value = t?.url || ""; $("tutNoteIn").value = t?.note || ""; $("tutOrderIn").value = t?.order ?? tuts.length + 1;
+  $("tutDetect").textContent = ""; $("tutModal").classList.remove("hidden"); $("tutTitleIn").focus();
+}
+const closeTutModal = () => $("tutModal").classList.add("hidden");
+$("tutUrlIn").addEventListener("input", () => {
+  const v = parseVideo($("tutUrlIn").value);
+  $("tutDetect").textContent = !$("tutUrlIn").value ? "" : !v ? "⚠ Enter a full https:// link." : v.embed ? `✔ ${v.platform} video detected — plays inside the app.` : "ℹ Not YouTube/Facebook/Vimeo — it will open in a new tab.";
+});
+$("tutForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const title = $("tutTitleIn").value.trim().slice(0, 100), v = parseVideo($("tutUrlIn").value), note = $("tutNoteIn").value.trim().slice(0, 300);
+  const order = Math.min(999, Math.max(1, parseInt($("tutOrderIn").value, 10) || tuts.length + 1)), id = $("tutId").value;
+  if (!title) return toast("Enter a title.", "error");
+  if (!v) return toast("Enter a valid https:// video link.", "error");
+  const btn = $("saveTutBtn"); btn.disabled = true;
+  const payload = { title, url: v.open.slice(0, 500), note, order, updatedAt: serverTimestamp() };
+  try {
+    if (id) await updateDoc(doc(db, "tutorials", id), payload); else await addDoc(collection(db, "tutorials"), { ...payload, createdAt: serverTimestamp() });
+    closeTutModal(); await loadTuts(); toast(id ? "Video updated." : "Video added.");
+  } catch (err) { toast(friendlyError(err), "error"); } finally { btn.disabled = false; }
+});
+$("addTutBtn").addEventListener("click", () => openTutModal());
+$("closeTutBtn").addEventListener("click", closeTutModal);
+$("cancelTutBtn").addEventListener("click", closeTutModal);
+$("tutModal").addEventListener("click", e => { if (e.target === $("tutModal")) closeTutModal(); });
 
 // ---- Recommended (preset) websites shown to all users ----
 async function loadPresets() {
@@ -677,7 +737,7 @@ onAuthStateChanged(auth, async user => {
     $("adminEmail").textContent = user.email || "";
     $("adminAvatar").textContent = (name[0] || "A").toUpperCase();
     show("adminShell");
-    const r = await Promise.allSettled([loadUsers(), loadMessages(), loadPresets(), loadUpdates(), loadAds(), loadPayments(), loadBillingSettings(), loadContactSettings()]);
+    const r = await Promise.allSettled([loadUsers(), loadMessages(), loadPresets(), loadUpdates(), loadTuts(), loadAds(), loadPayments(), loadBillingSettings(), loadContactSettings()]);
     const bad = r.find(x => x.status === "rejected");
     if (bad) { console.error(bad.reason); toast(friendlyError(bad.reason), "error"); }
   } catch (e) {
