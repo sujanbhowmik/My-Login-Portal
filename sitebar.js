@@ -45,6 +45,7 @@
     + (page === "index" ? '' : '<a href="./">🏠 হোম পাতা</a>')
     + (page === "app" ? '<a class="sb-guest" id="sbLogin" href="./app.html#signup">🔑 লগইন / সাইন আপ</a>' : '')
     + (page === "admin" ? '<a href="./app.html">👤 ব্যবহারকারী পোর্টাল</a>' : '<button type="button" id="sbContact">✉ অ্যাডমিনকে বার্তা / যোগাযোগ</button>')
+    + (page === "admin" ? '' : '<a href="./install.html">📲 মোবাইল অ্যাপ ইনস্টল করুন</a>')
     + '<a href="./privacy.html">🔒 গোপনীয়তা নীতি</a>'
     + '<a href="./terms.html">📄 শর্তাবলি</a>'
     + (page === "admin" ? '' : '<button type="button" id="sbCookies">🍪 কুকি সেটিংস</button>')

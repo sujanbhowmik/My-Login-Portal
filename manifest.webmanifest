@@ -1,0 +1,23 @@
+{
+  "name": "My Portal",
+  "short_name": "My Portal",
+  "description": "বাংলাদেশের জরুরি সেবা, টিভি, সংবাদপত্র ও ভ্রমণ তথ্য — এক জায়গায়।",
+  "lang": "bn",
+  "dir": "ltr",
+  "start_url": "./app.html?source=pwa",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101828",
+  "theme_color": "#101828",
+  "categories": ["utilities", "news", "lifestyle"],
+  "icons": [
+    { "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "জরুরি যোগাযোগ", "url": "./app.html?source=shortcut", "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
