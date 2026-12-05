@@ -348,6 +348,7 @@
       <button id="payClose" class="pay-close hidden" type="button" aria-label="বন্ধ করুন">✕</button>
       <h2 id="payTitle">সাবস্ক্রিপশন</h2>
       <p id="payLead" class="pay-lead"></p>
+      <div class="pay-cols"><div class="pay-left">
       <ol class="pay-steps">
         <li>বিকাশ অ্যাপ খুলে <strong>Payment</strong>-এ এই নম্বরে <strong id="payAmount" translate="no"></strong> পাঠান: <strong id="payNumber" class="pay-number" translate="no"></strong> <button id="payCopy" type="button" class="pay-copy">কপি</button></li>
         <li>পেমেন্ট শেষে পাওয়া <strong>Transaction ID (TrxID)</strong> এবং আপনার বিকাশ নম্বর নিচে লিখে জমা দিন।</li>
@@ -357,6 +358,7 @@
         <a id="payLinkBtn" class="btn btn-primary pay-linkbtn hidden" target="_blank" rel="noopener noreferrer">বিকাশ পেমেন্ট লিংকে পেমেন্ট করুন ↗</a>
         <figure id="payQrBox" class="pay-qr hidden"><img id="payQrImg" alt="বাংলা QR কোড" width="180" height="180"><figcaption>বাংলা QR স্ক্যান করে পেমেন্ট করুন</figcaption></figure>
       </div>
+      </div><div class="pay-right">
       <form id="payForm">
         <label for="paySender">আপনার বিকাশ নম্বর</label>
         <input id="paySender" type="tel" inputmode="numeric" maxlength="16" placeholder="01XXXXXXXXX" required>
@@ -365,6 +367,8 @@
         <button id="paySubmit" class="btn btn-primary" type="submit">পেমেন্ট জমা দিন</button>
       </form>
       <p id="payStatus" class="video-status hidden" role="status" aria-live="polite"></p>
+      </div></div>
+      <div id="paySuccess" class="pay-success hidden" role="status" aria-live="polite"><div class="pay-tick" aria-hidden="true">✓</div><h3>Payment Successfully Received</h3><p>অভিনন্দন! আপনার সাবস্ক্রিপশন চালু হয়েছে। ড্যাশবোর্ডে নিয়ে যাওয়া হচ্ছে…</p></div>
       <div class="pay-links"><a href="./">খোলা পাতা দেখুন</a><button id="paySignOut" type="button">সাইন আউট</button></div>
     </div>
   </div>
