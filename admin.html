@@ -210,6 +210,13 @@
             <input id="billPrice" type="number" min="1" step="1" placeholder="10">
             <label for="billBkash">bKash number to pay</label>
             <input id="billBkash" type="tel" placeholder="01XXXXXXXXX">
+            <label class="check-row"><input id="billLinkOn" type="checkbox"> Show bKash payment link</label>
+            <label for="billLink">bKash payment link <span class="muted">(https)</span></label>
+            <input id="billLink" type="url" placeholder="https://request.pay.bka.sh/...">
+            <label class="check-row"><input id="billQrOn" type="checkbox"> Show Bangla QR</label>
+            <label for="billQrFile">Bangla QR image <span class="muted">(PNG/JPG, auto-resized)</span></label>
+            <input id="billQrFile" type="file" accept="image/png,image/jpeg,image/webp">
+            <div id="billQrBox" class="hidden" style="margin:8px 0"><img id="billQrImg" alt="Bangla QR preview" style="width:140px;height:140px;object-fit:contain;border:1px solid #e5e9f2;border-radius:10px;background:#fff"> <button id="billQrDel" class="btn btn-secondary" type="button">Remove QR</button></div>
             <label for="billTrial">Free trial (days)</label>
             <input id="billTrial" type="number" min="0" max="365" step="1" placeholder="7">
             <small id="billLaunch" class="muted"></small>

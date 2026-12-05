@@ -598,6 +598,21 @@ function wireAdCard(card, id) {
 
 // ---- Subscription settings and payments ----
 let payments = [];
+let billQr = "";
+function setQr(src) { billQr = src; $("billQrImg").src = src || ""; $("billQrBox").classList.toggle("hidden", !src); }
+$("billQrDel").addEventListener("click", () => { setQr(""); $("billQrFile").value = ""; $("billQrOn").checked = false; });
+$("billQrFile").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const bmp = await createImageBitmap(f);
+    const k = Math.min(1, 480 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+    let url = c.toDataURL("image/png"); if (url.length > 300000) url = c.toDataURL("image/jpeg", 0.88);
+    if (url.length > 380000) throw new Error("big");
+    setQr(url); toast("QR loaded. Press Save subscription settings.");
+  } catch { toast("Could not read that image. Try a smaller PNG or JPG.", "error"); e.target.value = ""; }
+});
 async function loadBillingSettings() {
   const snap = await getDoc(doc(db, "config", "billing"));
   const d = snap.exists() ? snap.data() : {};
@@ -605,6 +620,10 @@ async function loadBillingSettings() {
   $("billPrice").value = d.price ?? 10;
   $("billBkash").value = d.bkash || "01847163404";
   $("billTrial").value = d.trialDays ?? 7;
+  $("billLinkOn").checked = d.linkOn === undefined ? true : d.linkOn === true;
+  $("billLink").value = d.payLink === undefined ? "https://request.pay.bka.sh/XR1tD1xi" : (d.payLink || "");
+  $("billQrOn").checked = d.qrOn === true;
+  setQr(d.qrImage || "");
   const l = toDate(d.launchAt);
   $("billLaunch").textContent = d.enabled && l ? `Subscriptions started on ${fmt(l)}. Accounts created earlier get their free trial from this date.` : "";
 }
@@ -615,11 +634,15 @@ $("saveBillBtn").addEventListener("click", async () => {
   if (!(price > 0)) return toast("Enter a monthly price above 0.", "error");
   if (!(trialDays >= 0 && trialDays <= 365)) return toast("Free trial must be 0 to 365 days.", "error");
   if (bkash.replace(/\D/g, "").length < 10) return toast("Enter the bKash number.", "error");
+  const payLink = $("billLink").value.trim(), linkOn = $("billLinkOn").checked, qrOn = $("billQrOn").checked;
+  if (payLink && !/^https:\/\/[^\s]+$/.test(payLink)) return toast("The payment link must start with https://", "error");
+  if (linkOn && !payLink) return toast("Enter the payment link, or switch it off.", "error");
+  if (qrOn && !billQr) return toast("Upload the Bangla QR image, or switch it off.", "error");
   try {
     const ref = doc(db, "config", "billing");
     const prev = await getDoc(ref);
     const wasOn = prev.exists() && prev.data().enabled === true;
-    const data = { enabled, price, bkash, trialDays, updatedAt: serverTimestamp() };
+    const data = { enabled, price, bkash, trialDays, linkOn, payLink, qrOn, qrImage: billQr, updatedAt: serverTimestamp() };
     if (enabled && !wasOn) data.launchAt = serverTimestamp();   // trial for existing users starts when you switch on
     await setDoc(ref, data, { merge: true });
     toast("Subscription settings saved.");

@@ -505,6 +505,10 @@ function payStatus(text, type = "") {
 async function openPaywall(locked) {
   $("payAmount").textContent = `৳${window.MLPLang?.get() === "en" ? billing.price : bn(billing.price)}`;
   $("payNumber").textContent = billing.bkash;   // Latin digits: easy to type into bKash and never touched by the translator
+  const lk = billing.linkOn && billing.payLink, qr = billing.qrOn && billing.qrImage;
+  $("payLinkBtn").classList.toggle("hidden", !lk); if (lk) $("payLinkBtn").href = billing.payLink;
+  $("payQrBox").classList.toggle("hidden", !qr); if (qr) $("payQrImg").src = billing.qrImage;
+  $("payAlt").classList.toggle("hidden", !(lk || qr));
   $("payTitle").textContent = locked ? "ট্রায়াল শেষ — সাবস্ক্রিপশন নিন" : "সাবস্ক্রিপশন";
   $("payLead").textContent = locked
     ? `আপনার ${bn(billing.trialDays)} দিনের ফ্রি ট্রায়াল শেষ হয়েছে। সব ফিচার আবার চালু করতে মাসিক ৳${bn(billing.price)} দিন। পেমেন্ট না করা পর্যন্ত শুধু খোলা পাতা দেখা যাবে।`
