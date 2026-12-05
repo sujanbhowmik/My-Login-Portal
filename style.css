@@ -232,3 +232,19 @@ body[data-country]:not([data-country="BD"]) .bd-only{display:none!important}
 .update-x{border:1px solid #dfe5f1;background:#fff;border-radius:10px;width:36px;height:36px;font-size:16px;cursor:pointer;flex-shrink:0}
 .update-body{white-space:pre-wrap;word-break:break-word;font-size:calc(15px*var(--fs));line-height:1.75;color:#1c2437}.update-body a{color:#2447d6}
 .preset-more{display:block;width:100%;margin-top:12px;padding:13px 16px;border:1.5px dashed #8795f0;border-radius:12px;background:#f3f5ff;color:#2447d6;font:700 calc(14px*var(--fs)) inherit;font-family:inherit;cursor:pointer}.preset-more:hover{background:#e8ecff}
+
+/* Tutorial videos */
+.tut-section{margin:0 0 22px;font-family:'Anek Bangla','Hind Siliguri','DM Sans',sans-serif}
+.tut-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tut-card-btn{border:1px solid var(--line);background:#fff;border-radius:14px;padding:0;text-align:left;cursor:pointer;overflow:hidden;font-family:inherit;transition:transform .15s,box-shadow .15s}
+.tut-card-btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(15,23,42,.45)}
+.tut-thumb{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#1c2d86,#3a4fd6);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tut-thumb.tut-facebook{background:linear-gradient(135deg,#1877f2,#0b4fb3)}.tut-thumb.tut-youtube{background:#222}.tut-thumb.tut-vimeo{background:linear-gradient(135deg,#1ab7ea,#0b6b8c)}
+.tut-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tut-play{position:relative;width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;padding-left:3px}
+.tut-tag{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700}
+.tut-name{padding:10px 12px 12px;font-weight:600;font-size:calc(14px*var(--fs));line-height:1.45;color:var(--ink)}
+.tut-dialog{border:0;border-radius:18px;padding:0;width:min(860px,calc(100vw - 20px));box-shadow:0 30px 80px -20px rgba(15,23,42,.55)}.tut-dialog::backdrop{background:rgba(15,23,42,.65)}
+.tut-card{padding:16px 18px 18px;font-family:'Anek Bangla','Hind Siliguri','DM Sans',sans-serif}.tut-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}.tut-head h2{margin:0;font-size:calc(18px*var(--fs));line-height:1.4}
+.tut-frame{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.tut-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tut-note{margin:10px 0 0;color:#3b465e;font-size:calc(14px*var(--fs));line-height:1.6}.tut-open{display:inline-block;margin-top:8px;color:#2447d6;font-weight:600;font-size:calc(13px*var(--fs))}
