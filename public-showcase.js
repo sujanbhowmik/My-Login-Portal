@@ -4,6 +4,7 @@ import { getFirestore, collection, getDocs } from "https://www.gstatic.com/fireb
 import { firebaseConfig } from "./firebase-config.js";
 
 const $ = id => document.getElementById(id);
+const toBnNum = n => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
 const isWebUrl = u => /^https?:\/\//i.test(String(u || ""));
 const AD_VISIBLE = 3, AD_INTERVAL = 4000;
 const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -90,7 +91,17 @@ export async function loadHomeShowcase() {
   if (p.status === "fulfilled") {
     const presets = p.value.docs.map(d => d.data()).filter(s => isWebUrl(s.url))
       .sort((x, y) => (x.order ?? 999) - (y.order ?? 999) || String(x.name).localeCompare(String(y.name)));
-    presets.forEach(s => $("homePresetGrid").append(presetTile(s)));
-    $("homePresetSection").classList.toggle("hidden", presets.length === 0);
+    // Public page: only the 6 the admin ticked (or the first 6 if none is ticked); the rest need a subscription.
+    const picked = presets.filter(s => s.showPublic);
+    const shown = (picked.length ? picked : presets).slice(0, 6);
+    shown.forEach(s => $("homePresetGrid").append(presetTile(s)));
+    $("homePresetSection").classList.toggle("hidden", shown.length === 0);
+    const more = presets.length - shown.length;
+    if (more > 0) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "preset-more"; b.setAttribute("data-trial", "");
+      b.textContent = `🔒 আরও ${toBnNum(more)}টি সাইট দেখতে সাবস্ক্রাইব করুন`;
+      b.addEventListener("click", () => document.getElementById("trialDialog")?.showModal());
+      $("homePresetSection").append(b);
+    }
   } else console.warn("presets:", p.reason?.message);
 }

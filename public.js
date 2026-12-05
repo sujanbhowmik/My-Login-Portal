@@ -4,12 +4,14 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebas
 import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 import { setupAdsense } from "./adsense.js";
+import { startUpdates } from "./updates-bar.js";
 import { startNewsTicker } from "./news-ticker.js";
 import { loadHomeShowcase } from "./public-showcase.js";
 import { normalizeBilling, bn } from "./billing.js";
 
 setupAdsense();
 startNewsTicker();
+startUpdates();
 loadHomeShowcase().catch(e => console.warn("showcase:", e.message));
 
 // The sign-up dialog shows the trial and price the admin has set.

@@ -13,6 +13,7 @@ import {
   query, orderBy, where, serverTimestamp, setDoc, getDoc
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
+import { startUpdates } from "./updates-bar.js";
 import { startNewsTicker, stopNewsTicker, setNewsCountry } from "./news-ticker.js";
 import { mountProfileFields } from "./profile.js";
 import { activateAppCheck } from "./appcheck.js";
@@ -106,6 +107,7 @@ function switchView(view) {
 function showApp(user) {
   document.body.classList.add("signed-in");
   startNewsTicker();
+  startUpdates();
   renderEmergencyContacts();
   setupHospitals();
   setupTravel();
