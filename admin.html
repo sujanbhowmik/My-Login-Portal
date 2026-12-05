@@ -174,7 +174,7 @@
        </section>
 
        <section id="view-tutorials" class="view hidden">
-        <div class="page-title-row"><div><span class="eyebrow">FOR SIGNED-IN USERS</span><h1>Tutorial videos</h1><p>Paste a YouTube, Facebook or Vimeo video link. Users watch it inside the app (📚 অ্যাপ টিউটোরিয়াল section). Other https links open in a new tab.</p></div><button id="addTutBtn" class="btn btn-primary" type="button">+ Add video</button></div>
+        <div class="page-title-row"><div><span class="eyebrow">FOR SIGNED-IN USERS</span><h1>Tutorial videos</h1><p>Paste a YouTube, Facebook or Vimeo video link. Videos ticked "Show on the public home page" (e.g. what the app is) are visible to everyone; all other videos appear in the 📚 section of the dashboard after login. Other https links open in a new tab.</p></div><button id="addTutBtn" class="btn btn-primary" type="button">+ Add video</button></div>
         <div class="toolbar"><span class="muted" id="tutCount"></span></div>
         <div id="tutList" class="preset-admin-list"></div>
         <div id="tutEmpty" class="empty-state hidden"><div class="empty-illustration">▶</div><h3>No tutorial videos yet</h3><p>Add a video link and it appears on every user's dashboard.</p></div>
@@ -251,6 +251,7 @@
         <label for="tutTitleIn">Title (শিরোনাম)</label><input id="tutTitleIn" type="text" required maxlength="100" placeholder="e.g. কীভাবে অ্যাকাউন্ট খুলবেন">
         <label for="tutUrlIn">Video link (YouTube / Facebook / Vimeo)</label><input id="tutUrlIn" type="url" required maxlength="500" inputmode="url" placeholder="https://www.youtube.com/watch?v=…">
         <p id="tutDetect" class="muted" style="margin:-4px 0 8px"></p>
+        <label class="check-row" for="tutPublicIn"><input id="tutPublicIn" type="checkbox"> Show on the public home page <span class="muted">(use for "about the app" videos everyone can watch; unticked videos need login)</span></label>
         <label for="tutNoteIn">Short description <span class="muted">(optional)</span></label><input id="tutNoteIn" type="text" maxlength="300">
         <label for="tutOrderIn">Display order <span class="muted">(1 = first)</span></label><input id="tutOrderIn" type="number" min="1" max="999" step="1">
         <div class="modal-actions"><button id="cancelTutBtn" class="btn btn-secondary" type="button">Cancel</button><button id="saveTutBtn" class="btn btn-primary" type="submit">Save video</button></div>

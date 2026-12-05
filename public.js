@@ -5,6 +5,7 @@ import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13
 import { firebaseConfig } from "./firebase-config.js";
 import { setupAdsense } from "./adsense.js";
 import { startUpdates } from "./updates-bar.js";
+import { startTutorials } from "./tutorials.js";
 import { startNewsTicker } from "./news-ticker.js";
 import { loadHomeShowcase } from "./public-showcase.js";
 import { normalizeBilling, bn } from "./billing.js";
@@ -12,6 +13,7 @@ import { normalizeBilling, bn } from "./billing.js";
 setupAdsense();
 startNewsTicker();
 startUpdates();
+startTutorials(true);
 loadHomeShowcase().catch(e => console.warn("showcase:", e.message));
 
 // The sign-up dialog shows the trial and price the admin has set.

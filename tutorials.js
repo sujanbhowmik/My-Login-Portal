@@ -1,6 +1,6 @@
 // "অ্যাপ টিউটোরিয়াল" — videos (YouTube / Facebook / Vimeo / any link) the admin adds; viewed inside the dashboard.
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 import { parseVideo } from "./video-embed.js";
 
@@ -29,14 +29,16 @@ function play(t, v) {
   $("tutFrame").textContent = ""; $("tutFrame").append(f);
   d.showModal();
 }
-export async function startTutorials() {
+// publicOnly: home page (no login) shows only the videos the admin marked "app introduction"; the dashboard shows all.
+export async function startTutorials(publicOnly = false) {
   const box = $("tutSection"), grid = $("tutGrid");
   if (!box || loaded) return;
   loaded = true;
   let list = [];
   try {
     const db = getFirestore(getApps()[0] || initializeApp(firebaseConfig));
-    const snap = await getDocs(collection(db, "tutorials"));
+    const col = collection(db, "tutorials");
+    const snap = await getDocs(publicOnly ? query(col, where("showPublic", "==", true)) : col);
     list = snap.docs.map(d => d.data()).map(x => ({ title: String(x.title || ""), note: String(x.note || ""), order: x.order ?? 999, v: parseVideo(x.url) }))
       .filter(x => x.title && x.v).sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
   } catch (e) { console.warn("tutorials:", e.message); loaded = false; return; }

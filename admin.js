@@ -303,7 +303,7 @@ function renderTuts() {
     const num = document.createElement("span"); num.className = "preset-order"; num.textContent = t.order ?? i + 1;
     const info = document.createElement("div"); info.className = "user-cell preset-info";
     const n = document.createElement("strong"); n.textContent = t.title;
-    const s = document.createElement("small"); s.textContent = `${v?.platform || "Invalid link"} · ${hostOf(t.url)}`;
+    const s = document.createElement("small"); s.textContent = `${t.showPublic ? "🌐 Public page · " : "🔒 After login · "}${v?.platform || "Invalid link"} · ${hostOf(t.url)}`;
     info.append(n, s);
     const actions = document.createElement("div"); actions.className = "preset-actions";
     const open = document.createElement("a"); open.className = "small-action"; open.href = v?.open || "#"; open.target = "_blank"; open.rel = "noopener noreferrer"; open.title = "Open"; open.textContent = "↗";
@@ -321,7 +321,7 @@ function renderTuts() {
 function openTutModal(t = null) {
   $("tutForm").reset(); $("tutId").value = t?.id || "";
   $("tutModalTitle").textContent = t ? "Edit video" : "Add video";
-  $("tutTitleIn").value = t?.title || ""; $("tutUrlIn").value = t?.url || ""; $("tutNoteIn").value = t?.note || ""; $("tutOrderIn").value = t?.order ?? tuts.length + 1;
+  $("tutTitleIn").value = t?.title || ""; $("tutUrlIn").value = t?.url || ""; $("tutNoteIn").value = t?.note || ""; $("tutPublicIn").checked = !!t?.showPublic; $("tutOrderIn").value = t?.order ?? tuts.length + 1;
   $("tutDetect").textContent = ""; $("tutModal").classList.remove("hidden"); $("tutTitleIn").focus();
 }
 const closeTutModal = () => $("tutModal").classList.add("hidden");
@@ -336,7 +336,7 @@ $("tutForm").addEventListener("submit", async e => {
   if (!title) return toast("Enter a title.", "error");
   if (!v) return toast("Enter a valid https:// video link.", "error");
   const btn = $("saveTutBtn"); btn.disabled = true;
-  const payload = { title, url: v.open.slice(0, 500), note, order, updatedAt: serverTimestamp() };
+  const payload = { title, url: v.open.slice(0, 500), note, order, showPublic: $("tutPublicIn").checked, updatedAt: serverTimestamp() };
   try {
     if (id) await updateDoc(doc(db, "tutorials", id), payload); else await addDoc(collection(db, "tutorials"), { ...payload, createdAt: serverTimestamp() });
     closeTutModal(); await loadTuts(); toast(id ? "Video updated." : "Video added.");
