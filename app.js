@@ -582,7 +582,8 @@ $("payForm").addEventListener("submit", async e => {
   try {
     await setDoc(doc(db, "payments", trx), {
       uid: currentUser.uid, email: currentUser.email || "", name: (currentUser.displayName || "").slice(0, 100),
-      sender, amount: billing.price, status: "pending", createdAt: serverTimestamp()
+      sender, amount: billing.price, status: "pending",
+      method: (document.querySelector("input[name=payMethod]:checked")?.value) || "bkash_number", createdAt: serverTimestamp()
     });
     $("payTrx").value = "";
     watchPayment(trx);

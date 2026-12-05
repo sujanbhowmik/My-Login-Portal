@@ -360,6 +360,11 @@
       </div>
       </div><div class="pay-right">
       <form id="payForm">
+        <fieldset class="pay-method"><legend>কীভাবে পেমেন্ট করেছেন?</legend>
+          <label><input type="radio" name="payMethod" value="bkash_number" checked> বিকাশ নম্বরে</label>
+          <label><input type="radio" name="payMethod" value="bkash_link"> পেমেন্ট লিংকে</label>
+          <label><input type="radio" name="payMethod" value="bangla_qr"> বাংলা QR</label>
+        </fieldset>
         <label for="paySender">আপনার বিকাশ নম্বর</label>
         <input id="paySender" type="tel" inputmode="numeric" maxlength="16" placeholder="01XXXXXXXXX" required>
         <label for="payTrx">TrxID</label>
