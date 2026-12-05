@@ -48,17 +48,28 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // "আপডেটঃ" posts: anyone can read (also on the public home page); only admins write.
+    match /updates/{postId} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['title', 'body', 'createdAt', 'updatedAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
+        && request.resource.data.body is string && request.resource.data.body.size() <= 3000;
+      allow delete: if isAdmin();
+    }
+
     // Recommended websites the admin adds for everyone. Anyone can read them; only admins change them.
     match /presetSites/{siteId} {
       allow read: if true;   // also shown on the public home page
       allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['name', 'url', 'note', 'order', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['name', 'url', 'note', 'order', 'showPublic', 'createdAt', 'updatedAt'])
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
         && request.resource.data.url is string && request.resource.data.url.size() <= 2000
         && request.resource.data.url.matches('https?://.+')
         && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 100))
-        && (!('order' in request.resource.data) || request.resource.data.order is int);
+        && (!('order' in request.resource.data) || request.resource.data.order is int)
+        && (!('showPublic' in request.resource.data) || request.resource.data.showPublic is bool);
       allow delete: if isAdmin();
     }
 

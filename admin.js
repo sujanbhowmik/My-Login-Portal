@@ -24,6 +24,7 @@ const $ = (id) => document.getElementById(id);
 let users = [];
 let messages = [];
 let presets = [];
+let updates = [];
 let messageFilter = "all";
 const EMAIL_RE = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
 let toastTimer = null;
@@ -165,7 +166,7 @@ function renderUsers() {
 function switchView(view) {
   document.querySelectorAll(".view").forEach(el => el.classList.toggle("hidden", el.id !== `view-${view}`));
   document.querySelectorAll(".nav-item[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
-  $("pageHeading").textContent = ({ users: "Users", messages: "Messages", payments: "Payments", presets: "Recommended websites", ads: "Ad banners", settings: "Settings" })[view] || "Users";
+  $("pageHeading").textContent = ({ users: "Users", messages: "Messages", payments: "Payments", updates: "Updates", presets: "Recommended websites", ads: "Ad banners", settings: "Settings" })[view] || "Users";
   $("sidebar").classList.remove("open");
 }
 
@@ -232,6 +233,60 @@ async function removeMessage(m) {
   } catch (e) { toast(friendlyError(e), "error"); }
 }
 
+// ---- Updates ("আপডেটঃ" bar) ----
+async function loadUpdates() {
+  const snap = await getDocs(collection(db, "updates"));
+  updates = snap.docs.map(d => ({ id: d.id, ...d.data(), date: toDate(d.data().createdAt) }))
+    .sort((a, b) => (b.date?.getTime() || 0) - (a.date?.getTime() || 0));
+  renderUpdates();
+}
+function renderUpdates() {
+  const box = $("updateList"); box.innerHTML = "";
+  updates.forEach(u => {
+    const row = document.createElement("article"); row.className = "preset-row";
+    const info = document.createElement("div"); info.className = "user-cell preset-info";
+    const t = document.createElement("strong"); t.textContent = u.title;
+    const s = document.createElement("small"); s.textContent = `${fmt(u.date)} · ${(u.body || "").replace(/\s+/g, " ").slice(0, 90)}`;
+    info.append(t, s);
+    const actions = document.createElement("div"); actions.className = "preset-actions";
+    const edit = document.createElement("button"); edit.type = "button"; edit.className = "small-action"; edit.title = "Edit"; edit.textContent = "✎";
+    edit.addEventListener("click", () => openUpdateModal(u));
+    const del = document.createElement("button"); del.type = "button"; del.className = "small-action"; del.title = "Delete"; del.textContent = "⌫";
+    del.addEventListener("click", async () => {
+      if (!confirm(`Delete "${u.title}"?`)) return;
+      try { await deleteDoc(doc(db, "updates", u.id)); updates = updates.filter(x => x.id !== u.id); renderUpdates(); toast("Update deleted."); }
+      catch (e) { toast(friendlyError(e), "error"); }
+    });
+    actions.append(edit, del); row.append(info, actions); box.append(row);
+  });
+  $("updatesEmpty").classList.toggle("hidden", updates.length > 0);
+  $("updateCount").textContent = `${updates.length} update${updates.length === 1 ? "" : "s"} published`;
+}
+function openUpdateModal(u = null) {
+  $("updateForm").reset(); $("updateId").value = u?.id || "";
+  $("updateModalTitle").textContent = u ? "Edit update" : "New update";
+  $("saveUpdateBtn").textContent = u ? "Update" : "Publish";
+  $("updateTitleIn").value = u?.title || ""; $("updateBodyIn").value = u?.body || "";
+  $("updateModal").classList.remove("hidden"); $("updateTitleIn").focus();
+}
+const closeUpdateModal = () => $("updateModal").classList.add("hidden");
+$("updateForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const title = $("updateTitleIn").value.trim().slice(0, 120), body = $("updateBodyIn").value.trim().slice(0, 3000), id = $("updateId").value;
+  if (!title) return toast("Enter a title.", "error");
+  const btn = $("saveUpdateBtn"); btn.disabled = true;
+  try {
+    if (id) await updateDoc(doc(db, "updates", id), { title, body, updatedAt: serverTimestamp() });
+    else await addDoc(collection(db, "updates"), { title, body, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    closeUpdateModal(); await loadUpdates(); toast(id ? "Update saved." : "Update published.");
+  } catch (err) { toast(friendlyError(err), "error"); }
+  finally { btn.disabled = false; }
+});
+$("addUpdateBtn").addEventListener("click", () => openUpdateModal());
+$("closeUpdateBtn").addEventListener("click", closeUpdateModal);
+$("cancelUpdateBtn").addEventListener("click", closeUpdateModal);
+$("updateModal").addEventListener("click", e => { if (e.target === $("updateModal")) closeUpdateModal(); });
+
 // ---- Recommended (preset) websites shown to all users ----
 async function loadPresets() {
   const snap = await getDocs(collection(db, "presetSites"));
@@ -251,7 +306,7 @@ function renderPresets() {
     img.onerror = () => { img.src = "./assets/default-icon.svg"; };
     const info = document.createElement("div"); info.className = "user-cell preset-info";
     const name = document.createElement("strong"); name.textContent = p.name;
-    const url = document.createElement("small"); url.textContent = hostOf(p.url) + (p.note ? ` · ${p.note}` : "");
+    const url = document.createElement("small"); url.textContent = (p.showPublic ? "🌐 Public page · " : "") + hostOf(p.url) + (p.note ? ` · ${p.note}` : "");
     info.append(name, url);
     const actions = document.createElement("div"); actions.className = "preset-actions";
     const open = document.createElement("a"); open.className = "small-action"; open.href = /^https?:\/\//i.test(p.url) ? p.url : "#";
@@ -265,7 +320,7 @@ function renderPresets() {
     box.append(row);
   });
   $("presetsEmpty").classList.toggle("hidden", presets.length > 0);
-  $("presetCount").textContent = `${presets.length} recommended website${presets.length === 1 ? "" : "s"} shown to all users`;
+  $("presetCount").textContent = `${presets.length} recommended website${presets.length === 1 ? "" : "s"} for subscribers · ${presets.filter(p => p.showPublic).length}/6 on the public home page`;
 }
 function openPresetModal(p = null) {
   $("presetForm").reset();
@@ -276,6 +331,7 @@ function openPresetModal(p = null) {
   $("presetUrl").value = p?.url || "";
   $("presetNote").value = p?.note || "";
   $("presetOrder").value = p?.order ?? presets.length + 1;
+  $("presetPublic").checked = !!p?.showPublic;
   $("presetModal").classList.remove("hidden");
   $("presetName").focus();
 }
@@ -298,7 +354,9 @@ $("presetForm").addEventListener("submit", async e => {
   $("presetUrl").value = url;
   const btn = $("savePresetBtn"); btn.disabled = true;
   const id = $("presetId").value;
-  const payload = { name, url, note, order, updatedAt: serverTimestamp() };
+  const showPublic = $("presetPublic").checked;
+  if (showPublic && presets.filter(p => p.showPublic && p.id !== id).length >= 6) { btn.disabled = false; return toast("Only 6 websites can be shown on the public page. Untick another one first.", "error"); }
+  const payload = { name, url, note, order, showPublic, updatedAt: serverTimestamp() };
   try {
     if (id) await updateDoc(doc(db, "presetSites", id), payload);
     else await addDoc(collection(db, "presetSites"), { ...payload, createdAt: serverTimestamp() });
@@ -619,7 +677,7 @@ onAuthStateChanged(auth, async user => {
     $("adminEmail").textContent = user.email || "";
     $("adminAvatar").textContent = (name[0] || "A").toUpperCase();
     show("adminShell");
-    const r = await Promise.allSettled([loadUsers(), loadMessages(), loadPresets(), loadAds(), loadPayments(), loadBillingSettings(), loadContactSettings()]);
+    const r = await Promise.allSettled([loadUsers(), loadMessages(), loadPresets(), loadUpdates(), loadAds(), loadPayments(), loadBillingSettings(), loadContactSettings()]);
     const bad = r.find(x => x.status === "rejected");
     if (bad) { console.error(bad.reason); toast(friendlyError(bad.reason), "error"); }
   } catch (e) {

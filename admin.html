@@ -92,6 +92,7 @@
         <button class="nav-item" type="button" data-view="messages"><span class="nav-icon">✉</span> Messages <span id="unreadBadge" class="nav-badge hidden">0</span></button>
         <button class="nav-item" type="button" data-view="payments"><span class="nav-icon">৳</span> Payments <span id="payBadge" class="nav-badge hidden">0</span></button>
         <button class="nav-item" type="button" data-view="ads"><span class="nav-icon">▭</span> Ad banners</button>
+        <button class="nav-item" type="button" data-view="updates"><span class="nav-icon">📰</span> Updates (আপডেট)</button>
         <button class="nav-item" type="button" data-view="presets"><span class="nav-icon">★</span> Recommended sites</button>
         <button class="nav-item" type="button" data-view="settings"><span class="nav-icon">⚙</span> Settings</button>
         <a class="nav-item" href="./app.html" style="text-decoration:none"><span class="nav-icon">⌂</span> User portal</a>
@@ -164,6 +165,13 @@
         <div id="adsEmpty" class="empty-state hidden"><div class="empty-illustration">▭</div><h3>No banners yet</h3><p>Add up to 10 banners. They appear as a slider on every user's dashboard.</p><button id="emptyAddAdBtn" class="btn btn-primary" type="button">＋ Add first banner</button></div>
        </section>
 
+       <section id="view-updates" class="view hidden">
+        <div class="page-title-row"><div><span class="eyebrow">FOR ALL VISITORS</span><h1>Updates (আপডেট)</h1><p>Posts appear in the scrolling "আপডেটঃ" bar below the news ticker on the home page and every user's dashboard. Visitors tap a title to read the full text.</p></div><button id="addUpdateBtn" class="btn btn-primary" type="button">+ New update</button></div>
+        <div class="toolbar"><span class="muted" id="updateCount"></span></div>
+        <div id="updateList" class="preset-admin-list"></div>
+        <div id="updatesEmpty" class="empty-state hidden"><div class="empty-illustration">📰</div><h3>No updates yet</h3><p>Write a title and details, then publish.</p></div>
+       </section>
+
        <section id="view-presets" class="view hidden">
         <div class="page-title-row"><div><span class="eyebrow">FOR ALL USERS</span><h1>Recommended websites</h1><p>These website buttons appear on every user's dashboard. Users can open them but cannot edit or delete them.</p></div><button id="addPresetBtn" class="btn btn-primary" type="button">＋ Add website</button></div>
         <div class="toolbar"><span class="muted" id="presetCount"></span></div>
@@ -215,6 +223,18 @@
     </div>
   </div>
 
+  <div id="updateModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="updateModalTitle">
+    <div class="modal-card">
+      <div class="modal-head"><div><span class="eyebrow">আপডেট</span><h2 id="updateModalTitle">New update</h2></div><button id="closeUpdateBtn" class="icon-btn" type="button" aria-label="Close">✕</button></div>
+      <form id="updateForm">
+        <input id="updateId" type="hidden">
+        <label for="updateTitleIn">Title (শিরোনাম)</label><input id="updateTitleIn" type="text" required maxlength="120" placeholder="e.g. নতুন ফিচার: ভ্রমণ তথ্য যোগ হয়েছে">
+        <label for="updateBodyIn">Details (বিস্তারিত বর্ণনা)</label><textarea id="updateBodyIn" rows="9" maxlength="3000" placeholder="Write the full details here. Web links (https://…) become clickable."></textarea>
+        <div class="modal-actions"><button id="cancelUpdateBtn" class="btn btn-secondary" type="button">Cancel</button><button id="saveUpdateBtn" class="btn btn-primary" type="submit">Publish</button></div>
+      </form>
+    </div>
+  </div>
+
   <div id="presetModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="presetModalTitle">
     <div class="modal-card">
       <div class="modal-head"><div><span class="eyebrow">RECOMMENDED WEBSITE</span><h2 id="presetModalTitle">Add a website</h2></div><button id="closePresetBtn" class="icon-btn" type="button" aria-label="Close">×</button></div>
@@ -223,6 +243,7 @@
         <label for="presetName">Website name</label><input id="presetName" type="text" required maxlength="60" placeholder="e.g. Company Email" required>
         <label for="presetUrl">Website URL</label><input id="presetUrl" type="text" required inputmode="url" autocapitalize="off" spellcheck="false" maxlength="2000" placeholder="example.com/login" data-auto-https required><small class="field-hint">https:// is added automatically</small>
         <label for="presetNote">Short note <span class="muted">(optional)</span></label><input id="presetNote" type="text" maxlength="100" placeholder="e.g. Official webmail login">
+        <label class="check-row" for="presetPublic"><input id="presetPublic" type="checkbox"> Show on the public home page <span class="muted">(max 6; the rest need a subscription)</span></label>
         <label for="presetOrder">Display order <span class="muted">(1 = first)</span></label><input id="presetOrder" type="number" min="1" max="999" step="1" placeholder="1">
         <div class="modal-actions"><button id="cancelPresetBtn" class="btn btn-secondary" type="button">Cancel</button><button id="savePresetBtn" class="btn btn-primary" type="submit">Save website</button></div>
       </form>
