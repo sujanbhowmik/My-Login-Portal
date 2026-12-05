@@ -267,3 +267,8 @@ body[data-country]:not([data-country="BD"]) .bd-only{display:none!important}
   .upd-row .tut-section{flex:0 0 340px;border-left:1px solid var(--line)}
   .upd-row:has(.updates-bar.hidden) .tut-section{flex:1 1 auto;max-width:560px;border-left:0}
 }
+
+.pay-alt{display:flex;flex-direction:column;align-items:center;gap:12px;margin:4px 0 14px;padding:14px;border:1px dashed #b9c3f5;border-radius:14px;background:#f6f8ff}
+.pay-alt.hidden,.pay-linkbtn.hidden,.pay-qr.hidden{display:none}
+.pay-linkbtn{display:block;text-align:center;text-decoration:none;width:100%}
+.pay-qr{margin:0;text-align:center}.pay-qr img{width:180px;height:180px;object-fit:contain;background:#fff;border:1px solid #e5e9f2;border-radius:12px;padding:6px}.pay-qr figcaption{margin-top:6px;font-size:calc(13px*var(--fs));color:#3b465e;font-weight:600}

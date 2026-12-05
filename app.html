@@ -353,6 +353,10 @@
         <li>পেমেন্ট শেষে পাওয়া <strong>Transaction ID (TrxID)</strong> এবং আপনার বিকাশ নম্বর নিচে লিখে জমা দিন।</li>
         <li>অ্যাডমিন যাচাই করলে ৩০ দিনের জন্য সব ফিচার চালু হবে।</li>
       </ol>
+      <div id="payAlt" class="pay-alt hidden"><small class="muted">অথবা সরাসরি পেমেন্ট করুন</small>
+        <a id="payLinkBtn" class="btn btn-primary pay-linkbtn hidden" target="_blank" rel="noopener noreferrer">বিকাশ পেমেন্ট লিংকে পেমেন্ট করুন ↗</a>
+        <figure id="payQrBox" class="pay-qr hidden"><img id="payQrImg" alt="বাংলা QR কোড" width="180" height="180"><figcaption>বাংলা QR স্ক্যান করে পেমেন্ট করুন</figcaption></figure>
+      </div>
       <form id="payForm">
         <label for="paySender">আপনার বিকাশ নম্বর</label>
         <input id="paySender" type="tel" inputmode="numeric" maxlength="16" placeholder="01XXXXXXXXX" required>
