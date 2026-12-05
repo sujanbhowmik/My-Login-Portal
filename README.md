@@ -143,5 +143,10 @@ How payment works (there is no automatic charging, bKash needs its own API appro
 - **Secrets:** the Firebase web `apiKey` in `firebase-config.js` is public by design. Protect the project with Firestore rules, App Check, and by restricting the API key to your site's domain in Google Cloud Console → APIs & Services → Credentials.
 - `sitemap.xml`, `robots.txt`, `404.html`, `terms.html`, `privacy.html`, Open Graph image (`assets/og-image.png`) and favicons are included. If you move to a custom domain, update the URLs in `sitemap.xml`, `robots.txt` and the `canonical` / `og:` tags.
 
+## Build & deploy (minified + obfuscated)
+The readable source stays in this repo. `.github/workflows/deploy.yml` runs `npm run build` (see `build.mjs`) and publishes `dist/` — minified HTML/CSS and obfuscated JS — to GitHub Pages on every push to `main`.
+**One-time setup:** repo → Settings → Pages → *Build and deployment* → Source: **GitHub Actions**. Local test: `npm install && npm run build`, then serve `dist/`.
+`adsense-config.js` and `appcheck-config.js` are copied unobfuscated so you can read/edit them. Obfuscation only makes copied code harder to read; it is not encryption.
+
 ## Code copying
 This is a static site, so the browser must download its HTML/JS/CSS — nobody can make it truly uncopyable. `protect.js` only deters casual copying (right-click, text selection, view-source/dev-tools shortcuts). For real protection: keep rules in Firestore (already done), restrict the API key by domain, and claim your rights in the footer/Terms (already there). A minify + obfuscate build step can be added if you want the source harder to read.
