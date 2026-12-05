@@ -235,7 +235,7 @@ body[data-country]:not([data-country="BD"]) .bd-only{display:none!important}
 
 /* Tutorial videos */
 .tut-section{margin:0 0 22px;font-family:'Anek Bangla','Hind Siliguri','DM Sans',sans-serif}
-.tut-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tut-grid{position:relative}.tut-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:14px;-webkit-overflow-scrolling:touch}.tut-track::-webkit-scrollbar{display:none}.tut-slide{flex:0 0 100%;scroll-snap-align:start;min-width:0}.tut-slide .tut-card-btn{width:100%;display:block}
 .tut-card-btn{border:1px solid var(--line);background:#fff;border-radius:14px;padding:0;text-align:left;cursor:pointer;overflow:hidden;font-family:inherit;transition:transform .15s,box-shadow .15s}
 .tut-card-btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(15,23,42,.45)}
 .tut-thumb{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#1c2d86,#3a4fd6);display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -248,3 +248,22 @@ body[data-country]:not([data-country="BD"]) .bd-only{display:none!important}
 .tut-card{padding:16px 18px 18px;font-family:'Anek Bangla','Hind Siliguri','DM Sans',sans-serif}.tut-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}.tut-head h2{margin:0;font-size:calc(18px*var(--fs));line-height:1.4}
 .tut-frame{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.tut-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .tut-note{margin:10px 0 0;color:#3b465e;font-size:calc(14px*var(--fs));line-height:1.6}.tut-open{display:inline-block;margin-top:8px;color:#2447d6;font-weight:600;font-size:calc(13px*var(--fs))}
+
+.tut-nav{position:absolute;top:calc(50% - 28px);transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:var(--ink);font-size:22px;line-height:1;box-shadow:0 4px 14px rgba(15,23,42,.3);cursor:pointer;z-index:2}.tut-nav:hover{color:var(--primary)}.tut-prev{left:8px}.tut-next{right:8px}
+.tut-dots{display:flex;justify-content:center;gap:6px;margin-top:8px}.tut-dot{width:7px;height:7px;border-radius:999px;border:0;padding:0;background:#cdd3e1;cursor:pointer;transition:width .25s,background .25s}.tut-dot.active{width:20px;background:var(--primary)}
+.tut-section .section-heading{margin-bottom:8px}.tut-section .section-heading h2{font-size:calc(17px*var(--fs));margin:0}.tut-section .section-heading p{margin:2px 0 0;font-size:calc(12.5px*var(--fs));color:var(--muted)}
+.tut-public{max-width:640px;margin:0 auto 22px}
+/* dashboard: updates + tutorial slider — side by side on desktop, stacked on mobile */
+.upd-row{display:flex;flex-direction:column}
+.upd-row .tut-section{margin:0;padding:12px 14px 14px;background:#fff;border-bottom:1px solid var(--line)}
+.upd-row .tut-section.hidden{display:none}
+@media(min-width:900px){
+  .upd-row{flex-direction:row;align-items:stretch}
+  .upd-row .updates-bar{flex:1;min-width:0;border-bottom:1px solid var(--line)}
+  .upd-row:has(.tut-section:not(.hidden)) .updates-viewport{position:relative;height:auto;-webkit-mask-image:none;mask-image:none}
+  .upd-row:has(.tut-section:not(.hidden)) .updates-track{position:absolute;left:0;right:0;top:0}
+  .upd-row:has(.tut-section:not(.hidden)) .updates-bar.is-scrolling .updates-viewport{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 8px,#000 calc(100% - 8px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 8px,#000 calc(100% - 8px),transparent 100%)}
+  .upd-row:has(.tut-section:not(.hidden)) .update-item{height:calc(44px*var(--fs))}
+  .upd-row .tut-section{flex:0 0 340px;border-left:1px solid var(--line)}
+  .upd-row:has(.updates-bar.hidden) .tut-section{flex:1 1 auto;max-width:560px;border-left:0}
+}
