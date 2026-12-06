@@ -565,7 +565,7 @@ function renderSubBar() {
 }
 $("subBarBtn").addEventListener("click", () => openPaywall(false));
 $("payClose").addEventListener("click", () => { stopPayWatch(); $("paywall").classList.add("hidden"); });
-$("paySignOut").addEventListener("click", () => signOut(auth));
+$("paySignOut").addEventListener("click", () => doSignOut());
 $("payCopy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(billing.bkash); $("payCopy").textContent = "কপি হয়েছে"; } catch { /* ignore */ }
 });
@@ -751,13 +751,17 @@ $("resetPasswordBtn").addEventListener("click", async () => {
   try { await sendPasswordResetEmail(auth, email); toast("Password reset email sent."); }
   catch (e) { toast(friendlyError(e), "error"); }
 });
-async function doSignOut() { try { await signOut(auth); toast("Signed out."); } catch (e) { toast(friendlyError(e), "error"); } }
+async function doSignOut() { try { await signOut(auth); location.replace("./"); } catch (e) { toast(friendlyError(e), "error"); } }
 $("sidebarSignOut").addEventListener("click", doSignOut);
 $("settingsSignOut").addEventListener("click", doSignOut);
 
 onAuthStateChanged(auth, async user => {
   currentUser = user;
-  if (!user) { hideApp(); return; }
+  if (!user) {
+    // The open (public) page is always the front door; the login form only shows when asked for (#signup).
+    if (!/#(signup|login)/.test(location.hash)) { location.replace("./"); return; }
+    hideApp(); return;
+  }
   try {
     await refreshUserData();
   } catch (e) {

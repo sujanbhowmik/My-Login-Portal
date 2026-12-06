@@ -3,7 +3,7 @@
   "name": "My Portal",
   "short_name": "My Portal",
   "description": "বাংলাদেশের জরুরি সেবা, টিভি, সংবাদপত্র ও ভ্রমণ তথ্য — এক জায়গায়।",
-  "start_url": "./app.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "prefer_related_applications": false,
