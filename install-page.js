@@ -7,7 +7,7 @@
     if (I.standalone()) { txt.textContent = "✅ আপনি ইতিমধ্যে অ্যাপ হিসেবে ব্যবহার করছেন।"; txt.className = "ok"; btn.classList.add("hidden"); return; }
     if (I.prompt) { txt.textContent = "নিচের বোতাম চাপলেই ইনস্টল হবে।"; btn.classList.remove("hidden"); return; }
     if (I.ios()) { txt.textContent = "iPhone/iPad-এ নিচের \"Safari\" নিয়ম অনুসরণ করুন (শেয়ার → Add to Home Screen)।"; btn.classList.add("hidden"); return; }
-    txt.textContent = "বোতাম না এলে Chrome মেনু (⋮) → Install app / Add to Home screen চাপুন।"; btn.classList.add("hidden");
+    txt.textContent = "বোতাম না এলে Chrome মেনু (⋮) → Install app চাপুন (Add to Home screen নয়)।"; btn.classList.add("hidden");
   }
   btn.addEventListener("click", function () { window.MLPInstall.install().then(function (ok) { if (ok) { txt.textContent = "✅ ইনস্টল হচ্ছে…"; btn.classList.add("hidden"); } }); });
   document.addEventListener("mlp-installable", refresh); document.addEventListener("mlp-installed", refresh);
