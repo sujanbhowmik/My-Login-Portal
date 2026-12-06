@@ -17,5 +17,9 @@
     (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { $("copyBtn").textContent = "কপি হয়েছে"; }).catch(function () { $("appUrl").select(); });
   });
   if (navigator.share) { $("shareBtn").classList.remove("hidden"); $("shareBtn").addEventListener("click", function () { navigator.share({ title: "My Portal", url: $("appUrl").value }).catch(function () {}); }); }
+  // Separate Android / iPhone buttons: Android installs directly when Chrome allows it, otherwise shows the steps.
+  $("goAndroid").addEventListener("click", function (e) {
+    if (window.MLPInstall.prompt) { e.preventDefault(); btn.click(); }
+  });
   refresh();
 })();
