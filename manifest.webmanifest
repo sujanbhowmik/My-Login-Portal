@@ -8,6 +8,7 @@
   "scope": "./",
   "id": "./",
   "display": "standalone",
+  "prefer_related_applications": false,
   "orientation": "portrait",
   "background_color": "#101828",
   "theme_color": "#101828",
