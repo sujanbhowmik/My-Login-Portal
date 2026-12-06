@@ -42,7 +42,7 @@
   .card{background:#fff;border:1px solid #e5e9f2;border-radius:16px;padding:18px 20px;margin:14px 0}.card h2{margin:0 0 6px}
     .btn{display:inline-block;border:0;border-radius:12px;background:#5369e8;color:#fff;font:700 16px 'Anek Bangla','Hind Siliguri',sans-serif;padding:12px 20px;cursor:pointer;text-decoration:none}.btn.alt{background:#eef2ff;color:#4338ca}
     .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.url{flex:1;min-width:200px;border:1px solid #e1e6ef;border-radius:10px;padding:10px 12px;font:600 14px 'DM Sans',sans-serif;background:#fafbff;color:#1c2437;direction:ltr}
-    ol{padding-left:22px;margin:6px 0}li{margin:4px 0}.hidden{display:none}.ok{color:#15803d;font-weight:700}
+    ol{padding-left:22px;margin:6px 0}li{margin:4px 0}.hidden{display:none}.card:target{border-color:#5369e8;box-shadow:0 0 0 3px #dbe1ff}.ok{color:#15803d;font-weight:700}
   </style>
 </head>
 <body>
@@ -56,11 +56,11 @@
     <div class="row"><button class="btn" id="installBtn" type="button">📲 অ্যাপ ইনস্টল করুন</button></div>
   </section>
 
-  <section class="card">
+  <section class="card" id="android">
     <h2>🤖 Android (Chrome)</h2>
     <ol><li>Chrome-এ এই লিংক খুলুন।</li><li>উপরে ডানে <strong>⋮</strong> মেনু চাপুন।</li><li><strong>Install app</strong> (বা <strong>Add to Home screen</strong>) বেছে নিন।</li><li>Install চাপুন। হোম স্ক্রিনে "My Portal" আইকন আসবে।</li></ol>
   </section>
-  <section class="card">
+  <section class="card" id="ios">
     <h2>🍎 iPhone / iPad (Safari)</h2>
     <ol><li>অবশ্যই <strong>Safari</strong>-তে এই লিংক খুলুন।</li><li>নিচের <strong>শেয়ার</strong> বোতাম (⬆️ বক্স) চাপুন।</li><li>নিচে স্ক্রল করে <strong>Add to Home Screen</strong> চাপুন।</li><li>Add চাপুন। হোম স্ক্রিনে আইকন আসবে।</li></ol>
   </section>
