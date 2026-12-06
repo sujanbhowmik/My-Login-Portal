@@ -60,7 +60,7 @@
   var login = bar.querySelector("#sbLogin");
   // Signed-in visitors (flag set by the app) see "Dashboard" instead of "Login / Sign up" on the public pages.
   var signedIn = false; try { signedIn = localStorage.getItem("mlp_signed_in") === "1"; } catch (e) {}
-  if (login && signedIn && page === "index") { login.href = "./app.html"; login.textContent = "📊 ড্যাশবোর্ডে যান"; }
+  if (login && signedIn && page === "index") { login.href = "./app.html#login"; login.textContent = "📊 ড্যাশবোর্ডে যান"; }
   if (login) login.addEventListener("click", function (e) { toggle(false); var ev = new CustomEvent("sb:login", { cancelable: true }); window.dispatchEvent(ev); if (ev.defaultPrevented) e.preventDefault(); });
   var ck = bar.querySelector("#sbCookies");
   if (ck) ck.addEventListener("click", function () { toggle(false); if (window.MLPConsent) window.MLPConsent.open(); });
