@@ -760,7 +760,8 @@ onAuthStateChanged(auth, async user => {
   try { if (user) localStorage.setItem("mlp_signed_in", "1"); else localStorage.removeItem("mlp_signed_in"); } catch (e) {}
   if (!user) {
     // The open (public) page is always the front door; the login form only shows when asked for (#signup).
-    if (!/#(signup|login)/.test(location.hash)) { location.replace("./"); return; }
+    var fromSite = false; try { fromSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+         if (!fromSite && !/#(signup|login)/.test(location.hash)) { location.replace("./"); return; }
     hideApp(); return;
   }
   try {
