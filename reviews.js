@@ -15,13 +15,13 @@ function ensureDialog() {
     + '<div class="rv-pick" id="rvPick" role="radiogroup" aria-label="রেটিং"></div>'
     + '<textarea id="rvText" maxlength="500" rows="4" placeholder="অ্যাপটি কেমন লাগছে? কয়েক লাইনে লিখুন…"></textarea>'
     + '<p id="rvMsg" class="rv-msg" role="status"></p>'
-    + '<div class="rv-actions"><button type="button" class="rv-primary" id="rvSend">রিভিউ জমা দিন</button><button type="button" class="rv-secondary" id="rvSkip">এখন নয়</button></div>';
+    + '<div class="rv-actions"><button type="button" class="rv-primary" id="rvSend">রিভিউ জমা দিন</button></div>';
   document.body.append(d);
   const pick = $("rvPick");
   for (let i = 1; i <= 5; i++) { const b = document.createElement("button"); b.type = "button"; b.dataset.v = i; b.textContent = "★"; b.setAttribute("aria-label", i + " তারা"); pick.append(b); }
   pick.addEventListener("click", e => { const b = e.target.closest("button"); if (b) setRate(+b.dataset.v); });
   d.addEventListener("click", e => { if (e.target === d) d.close(); });
-  $("rvX").addEventListener("click", () => d.close());
+  $("rvX").addEventListener("click", () => { d.close(); if (d._skip) d._skip(); });
   return d;
 }
 let rate = 0;
@@ -33,11 +33,10 @@ export async function openReviewForm(opts) {
   $("rvTitle").textContent = opts.flash ? "⭐ অ্যাপটি কেমন লাগছে?" : "⭐ অ্যাপ সম্পর্কে আপনার মতামত";
   $("rvLead").textContent = opts.flash ? "আপনার রিভিউ আমাদের উন্নতিতে সাহায্য করবে। অ্যাডমিন দেখে অনুমোদন করলে তা প্রকাশ হবে।" : "অ্যাডমিন দেখে অনুমোদন করলে আপনার রিভিউ প্রকাশ হবে।";
   $("rvMsg").textContent = ""; $("rvText").value = ""; setRate(0);
-  $("rvSkip").textContent = opts.flash ? "বাদ দিন" : "বাতিল";
   let old = null;
   try { const s = await getDoc(doc(db, "reviews", user.uid)); if (s.exists()) old = s.data(); } catch (e) {}
   if (old) { $("rvText").value = old.text || ""; setRate(old.rating || 0); $("rvMsg").textContent = old.status === "approved" ? "আগের রিভিউ প্রকাশিত আছে। বদলালে আবার অনুমোদনের জন্য যাবে।" : "আপনার আগের রিভিউ অনুমোদনের অপেক্ষায় আছে।"; }
-  $("rvSkip").onclick = () => { d.close(); if (opts.onSkip) opts.onSkip(); };
+  d._skip = opts.onSkip || null; // the ✕ button closes the pop-up (and drops an admin request)
   $("rvSend").onclick = async () => {
     const text = $("rvText").value.trim();
     if (!rate) { $("rvMsg").textContent = "তারা দিয়ে রেটিং বাছাই করুন।"; return; }
