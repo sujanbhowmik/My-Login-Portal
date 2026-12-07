@@ -294,3 +294,6 @@ body[data-country]:not([data-country="BD"]) .bd-only{display:none!important}
 
 .get-app-ic svg{width:30px;height:30px;display:block}
 :target{scroll-margin-top:calc(var(--sb-h,0px) + 12px)}
+/* Tabs: let labels wrap and add rows instead of overflowing on phones */
+@media(max-width:900px){.hosp-tabs button{height:auto;min-height:42px;white-space:normal;padding:8px 6px;line-height:1.3;overflow-wrap:anywhere}}
+@media(max-width:560px){.hosp-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
