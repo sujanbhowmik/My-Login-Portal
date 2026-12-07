@@ -15,6 +15,7 @@ import {
 import { firebaseConfig } from "./firebase-config.js";
 import { startUpdates } from "./updates-bar.js";
 import { startTutorials } from "./tutorials.js";
+import { maybeAskReview } from "./reviews.js";
 import { startNewsTicker, stopNewsTicker, setNewsCountry } from "./news-ticker.js";
 import { mountProfileFields } from "./profile.js";
 import { activateAppCheck } from "./appcheck.js";
@@ -607,6 +608,7 @@ async function refreshUserData() {
   showApp(currentUser);
   renderSubBar();
   loadContactInfo();
+  maybeAskReview(currentUser);
   const results = await Promise.allSettled([loadSettings(), loadSites(), loadPresets(), loadAds(), saveUserProfile(currentUser)]);
   const failed = results.find(r => r.status === "rejected");
   if (failed) {
