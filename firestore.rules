@@ -48,6 +48,32 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // App reviews: one per user (document id = uid). Only approved ones are public; the admin approves and may edit.
+    match /reviews/{userId} {
+      allow read: if resource.data.status == 'approved' || isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'rating', 'text', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 500
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60;
+      allow update: if (isOwner(userId) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'rating', 'text', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 500
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60)
+        || (isAdmin() && request.resource.data.keys().hasOnly(['uid', 'name', 'rating', 'text', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.status in ['pending', 'approved']);
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+    // "Please review" requests the admin sends; the user removes it when they review or dismiss.
+    match /reviewRequests/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create, update: if isAdmin() && request.resource.data.keys().hasOnly(['uid', 'sentAt']);
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
     // "আপডেটঃ" posts: anyone can read (also on the public home page); only admins write.
     match /updates/{postId} {
       allow read: if true;

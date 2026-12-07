@@ -170,7 +170,7 @@ function renderUsers() {
 function switchView(view) {
   document.querySelectorAll(".view").forEach(el => el.classList.toggle("hidden", el.id !== `view-${view}`));
   document.querySelectorAll(".nav-item[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
-  $("pageHeading").textContent = ({ users: "Users", messages: "Messages", payments: "Payments", updates: "Updates", tutorials: "Tutorial videos", reminders: "Reminders", presets: "Recommended websites", ads: "Ad banners", settings: "Settings" })[view] || "Users";
+  $("pageHeading").textContent = ({ users: "Users", messages: "Messages", payments: "Payments", updates: "Updates", tutorials: "Tutorial videos", reviews: "Reviews", reminders: "Reminders", presets: "Recommended websites", ads: "Ad banners", settings: "Settings" })[view] || "Users";
   $("sidebar").classList.remove("open");
 }
 
@@ -290,6 +290,77 @@ $("addUpdateBtn").addEventListener("click", () => openUpdateModal());
 $("closeUpdateBtn").addEventListener("click", closeUpdateModal);
 $("cancelUpdateBtn").addEventListener("click", closeUpdateModal);
 $("updateModal").addEventListener("click", e => { if (e.target === $("updateModal")) closeUpdateModal(); });
+
+
+// ---- Reviews ----
+let reviews = [], reqSet = new Set();
+async function loadReviews() {
+  const [rs, qs] = await Promise.all([getDocs(collection(db, "reviews")), getDocs(collection(db, "reviewRequests"))]);
+  reviews = rs.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.status === "pending" ? 0 : 1) - (b.status === "pending" ? 0 : 1) || (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
+  reqSet = new Set(qs.docs.map(d => d.id));
+  renderReviews();
+}
+function btn(txt, title, fn) { const b = document.createElement("button"); b.type = "button"; b.className = "small-action"; b.title = title; b.textContent = txt; b.addEventListener("click", fn); return b; }
+function renderReviews() {
+  const box = $("rvAdminList"); box.innerHTML = "";
+  const pend = reviews.filter(r => r.status !== "approved").length;
+  $("rvBadge").textContent = pend; $("rvBadge").classList.toggle("hidden", pend === 0);
+  reviews.forEach(r => {
+    const row = document.createElement("article"); row.className = "preset-row";
+    const num = document.createElement("span"); num.className = "preset-order"; num.textContent = "★" + (r.rating || 0);
+    const info = document.createElement("div"); info.className = "user-cell preset-info";
+    const n = document.createElement("strong"); n.textContent = `${r.name || "User"} — ${r.status === "approved" ? "✅ Published" : "⏳ Waiting for approval"}`;
+    const s = document.createElement("small"); s.style.whiteSpace = "normal"; s.textContent = r.text || ""; info.append(n, s);
+    const act = document.createElement("div"); act.className = "preset-actions";
+    act.append(
+      btn(r.status === "approved" ? "⏸" : "✔", r.status === "approved" ? "Unpublish" : "Approve", () => saveReview(r, { status: r.status === "approved" ? "pending" : "approved" })),
+      btn("✎", "Edit", () => openRvModal(r)),
+      btn("⌫", "Delete", async () => { if (!confirm("Delete this review?")) return; try { await deleteDoc(doc(db, "reviews", r.id)); reviews = reviews.filter(x => x.id !== r.id); renderReviews(); toast("Review deleted."); } catch (e) { toast(friendlyError(e), "error"); } }));
+    row.append(num, info, act); box.append(row);
+  });
+  $("rvAdminEmpty").classList.toggle("hidden", reviews.length > 0);
+  $("rvCount").textContent = `${reviews.length} review${reviews.length === 1 ? "" : "s"} · ${pend} waiting`;
+  const reviewed = new Set(reviews.map(r => r.id)), no = users.filter(u => !reviewed.has(u.id));
+  const nb = $("rvNoList"); nb.innerHTML = "";
+  no.forEach(u => {
+    const row = document.createElement("article"); row.className = "preset-row";
+    const info = document.createElement("div"); info.className = "user-cell preset-info";
+    const n = document.createElement("strong"); n.textContent = u.name || (u.email || "").split("@")[0] || "User";
+    const s = document.createElement("small"); s.textContent = u.email || ""; info.append(n, s);
+    const act = document.createElement("div"); act.className = "preset-actions";
+    act.append(reqSet.has(u.id) ? btn("✓ Requested", "Cancel request", () => sendReq(u.id, false)) : btn("📨 Request", "Send review request", () => sendReq(u.id, true)));
+    row.append(info, act); nb.append(row);
+  });
+  $("rvNoCount").textContent = ` ${no.length} user${no.length === 1 ? "" : "s"}`;
+}
+async function sendReq(uid, on) {
+  try { if (on) { await setDoc(doc(db, "reviewRequests", uid), { uid, sentAt: serverTimestamp() }); reqSet.add(uid); } else { await deleteDoc(doc(db, "reviewRequests", uid)); reqSet.delete(uid); } renderReviews(); toast(on ? "Request sent — the user sees it next time they open the app." : "Request cancelled."); }
+  catch (e) { toast(friendlyError(e), "error"); }
+}
+$("rvReqAll").addEventListener("click", async () => {
+  const reviewed = new Set(reviews.map(r => r.id)), todo = users.filter(u => !reviewed.has(u.id) && !reqSet.has(u.id));
+  if (!todo.length) return toast("Everyone has been asked already.");
+  if (!confirm(`Send a review request to ${todo.length} user(s)?`)) return;
+  try { for (const u of todo) { await setDoc(doc(db, "reviewRequests", u.id), { uid: u.id, sentAt: serverTimestamp() }); reqSet.add(u.id); } renderReviews(); toast(`Requests sent to ${todo.length} user(s).`); }
+  catch (e) { renderReviews(); toast(friendlyError(e), "error"); }
+});
+async function saveReview(r, patch) {
+  const d = { uid: r.uid || r.id, name: r.name || "User", rating: r.rating, text: r.text, status: r.status, createdAt: r.createdAt || serverTimestamp(), updatedAt: serverTimestamp(), ...patch };
+  try { await setDoc(doc(db, "reviews", r.id), d); await loadReviews(); toast(d.status === "approved" ? "Review is published." : "Review saved."); } catch (e) { toast(friendlyError(e), "error"); }
+}
+function openRvModal(r) {
+  $("rvId").value = r.id; $("rvNameIn").value = r.name || ""; $("rvRateIn").value = r.rating || 5; $("rvTextIn").value = r.text || ""; $("rvOkIn").checked = r.status === "approved";
+  $("rvModal").classList.remove("hidden"); $("rvTextIn").focus();
+}
+const closeRvModal = () => $("rvModal").classList.add("hidden");
+$("rvForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const r = reviews.find(x => x.id === $("rvId").value); if (!r) return;
+  await saveReview(r, { name: $("rvNameIn").value.trim().slice(0, 60), rating: Math.min(5, Math.max(1, parseInt($("rvRateIn").value, 10) || 5)), text: $("rvTextIn").value.trim().slice(0, 500), status: $("rvOkIn").checked ? "approved" : "pending" });
+  closeRvModal();
+});
+$("closeRvBtn").addEventListener("click", closeRvModal); $("cancelRvBtn").addEventListener("click", closeRvModal);
+$("rvModal").addEventListener("click", e => { if (e.target === $("rvModal")) closeRvModal(); });
 
 // ---- Tutorial videos ----
 async function loadTuts() {
@@ -764,7 +835,8 @@ onAuthStateChanged(auth, async user => {
     $("adminEmail").textContent = user.email || "";
     $("adminAvatar").textContent = (name[0] || "A").toUpperCase();
     show("adminShell");
-    const r = await Promise.allSettled([loadUsers(), loadMessages(), loadPresets(), loadUpdates(), loadTuts(), loadAds(), loadPayments(), loadBillingSettings(), loadContactSettings(), loadSubs()]);
+    const r = await Promise.allSettled([loadUsers(), loadMessages(), loadPresets(), loadUpdates(), loadTuts(), loadReviews(), loadAds(), loadPayments(), loadBillingSettings(), loadContactSettings(), loadSubs()]);
+    renderReviews();
     const bad = r.find(x => x.status === "rejected");
     if (bad) { console.error(bad.reason); toast(friendlyError(bad.reason), "error"); }
   } catch (e) {
