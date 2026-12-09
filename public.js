@@ -25,6 +25,7 @@ function showTerms(b) {
   $("trialTerms").classList.toggle("hidden", !b.enabled);
   $("trialTitle").textContent = b.enabled ? `🎁 ${bn(b.trialDays)} দিনের ফ্রি ট্রায়াল` : "লগইন বা একাউন্ট";
   $("trialDays").textContent = bn(b.trialDays);
+  const ad = $("aboutDays"); if (ad) ad.textContent = bn(b.trialDays);
   $("trialPrice").textContent = `৳${bn(b.price)}`;
   $("trialBkash").textContent = bn(b.bkash);
 }
@@ -32,7 +33,7 @@ showTerms(normalizeBilling({ enabled: false }));
 const pubApp = initializeApp(firebaseConfig);
 await activateAppCheck(pubApp);
 getDoc(doc(getFirestore(pubApp), "config", "billing"))
-  .then(s => showTerms(normalizeBilling(s.exists() ? s.data() : {})))
+  .then(s => { const b = normalizeBilling(s.exists() ? s.data() : {}); showTerms(b); startVisitorFlash(b); })
   .catch(e => console.warn("billing:", e.message));
 document.querySelectorAll("[data-trial]").forEach(b => b.addEventListener("click", () => dlg.showModal()));
 dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
@@ -61,3 +62,23 @@ window.addEventListener("sb:contact", e => { e.preventDefault(); openContact(); 
 window.addEventListener("sb:login", e => { e.preventDefault(); dlg.showModal(); });
 if (location.hash === "#contact") openContact();
 cd.addEventListener("click", e => { if (e.target === cd) cd.close(); });
+
+// Visitors without an account: a while after they start scrolling, offer the free trial / subscription (once a day at most).
+function startVisitorFlash(b) {
+  try {
+    if (!b.enabled) return;
+    if (localStorage.getItem("mlp_signed_in") === "1") return;
+    if (Date.now() - (+localStorage.getItem("mlp_vf") || 0) < 864e5) return;
+  } catch (e) {}
+  $("visitDays").textContent = $("visitDays2").textContent = bn(b.trialDays);
+  const vd = $("visitDialog"); let timer = 0;
+  const done = () => { try { localStorage.setItem("mlp_vf", String(Date.now())); } catch (e) {} };
+  vd.addEventListener("close", done);
+  vd.addEventListener("click", e => { if (e.target === vd) vd.close(); });
+  const onScroll = () => {
+    if (window.scrollY < 250 || timer) return;
+    window.removeEventListener("scroll", onScroll);
+    timer = setTimeout(() => { if (!document.querySelector("dialog[open]")) vd.showModal(); }, 8000);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+}
