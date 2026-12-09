@@ -25,6 +25,7 @@ function showTerms(b) {
   $("trialTerms").classList.toggle("hidden", !b.enabled);
   $("trialTitle").textContent = b.enabled ? `🎁 ${bn(b.trialDays)} দিনের ফ্রি ট্রায়াল` : "লগইন বা একাউন্ট";
   $("trialDays").textContent = bn(b.trialDays);
+  const ad = $("aboutDays"); if (ad) ad.textContent = bn(b.trialDays);
   $("trialPrice").textContent = `৳${bn(b.price)}`;
   $("trialBkash").textContent = bn(b.bkash);
 }
