@@ -608,7 +608,8 @@ async function refreshUserData() {
   showApp(currentUser);
   renderSubBar();
   loadContactInfo();
-  maybeAskReview(currentUser);
+  let wantSub = false; try { wantSub = sessionStorage.getItem("mlp_want_sub") === "1"; sessionStorage.removeItem("mlp_want_sub"); } catch (e) {}
+  if (wantSub) openPaywall(false); else maybeAskReview(currentUser);
   const results = await Promise.allSettled([loadSettings(), loadSites(), loadPresets(), loadAds(), saveUserProfile(currentUser)]);
   const failed = results.find(r => r.status === "rejected");
   if (failed) {
@@ -617,7 +618,8 @@ async function refreshUserData() {
     toast(friendlyError(failed.reason), "error");
   }
 }
-if (location.hash === "#signup") setAuthMode("signup");   // from the public page
+if (location.hash === "#signup-subscribe") { try { sessionStorage.setItem("mlp_want_sub", "1"); } catch (e) {} }
+if (location.hash === "#signup" || location.hash === "#signup-subscribe") setAuthMode("signup");   // from the public page
 $("authSwitchBtn").addEventListener("click", () => setAuthMode(authMode === "signin" ? "signup" : "signin"));
 $("authForm").addEventListener("submit", async e => {
   e.preventDefault();
